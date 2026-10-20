@@ -48,6 +48,129 @@ def pearson_corr_per_feature(a: np.ndarray, b: np.ndarray) -> np.ndarray:
     return r
 
 
+def active_conditioned_pearson(
+    a: np.ndarray, b: np.ndarray, min_active_tokens: int = 10
+) -> np.ndarray:
+    """Per-feature Pearson correlation restricted to tokens where the feature
+    fires in either condition: (a[:, f] > 0) | (b[:, f] > 0).
+
+    Why this exists: for a sparse SAE feature, all-token Pearson is dominated
+    by the shared (0, 0) mass and converges to the *uncentered cosine* over
+    the firing tokens -- it ignores how the feature's magnitude varies *when
+    it fires*. Conditioning on the union of firing tokens removes the shared
+    zeros, so the score measures (i) misfires (one side 0, the other > 0) and
+    (ii) magnitude fidelity on co-firing tokens. Note: unlike the zero-
+    inflation folk argument, all-token Pearson does NOT depend on the token
+    budget N at fixed firing rate (see tests/test_survival_metrics.py); this
+    metric is a *different* (stricter) estimand, not a "corrected" version of
+    Duan (2026)'s metric, so its rates must not be compared to Duan's bands.
+
+    Returns NaN where fewer than `min_active_tokens` tokens are in the union,
+    or where either side has zero variance on the union.
+    """
+    union = (a > 0) | (b > 0)
+    n = union.sum(axis=0).astype(np.float64)
+    # a and b are 0 outside their own support, and the union contains both
+    # supports, so sums over the union equal sums over all tokens.
+    a64 = a.astype(np.float64, copy=False)
+    b64 = b.astype(np.float64, copy=False)
+    sa, sb = a64.sum(axis=0), b64.sum(axis=0)
+    saa, sbb, sab = (a64 ** 2).sum(axis=0), (b64 ** 2).sum(axis=0), (a64 * b64).sum(axis=0)
+    return _pearson_from_sums(n, sa, sb, saa, sbb, sab, min_n=min_active_tokens)
+
+
+def _pearson_from_sums(n, sa, sb, saa, sbb, sab, min_n: int = 2) -> np.ndarray:
+    """Pearson r from per-feature sufficient statistics (float64 arrays)."""
+    with np.errstate(invalid="ignore", divide="ignore"):
+        cov = sab - sa * sb / n
+        va = saa - sa ** 2 / n
+        vb = sbb - sb ** 2 / n
+        r = cov / np.sqrt(va * vb)
+    # Relative tolerance: catastrophic cancellation can leave tiny nonzero
+    # variance for a constant vector.
+    eps = 1e-12
+    bad = (n < min_n) | (va <= eps * np.maximum(saa, eps)) | (vb <= eps * np.maximum(sbb, eps))
+    r = np.where(bad, np.nan, r)
+    return np.clip(r, -1.0, 1.0)
+
+
+def jaccard_firing_overlap(a: np.ndarray, b: np.ndarray) -> np.ndarray:
+    """Per-feature Jaccard overlap of firing sets:
+    |{t: a_t > 0} & {t: b_t > 0}| / |{t: a_t > 0} | {t: b_t > 0}|.
+
+    Directly measures threshold-crossing (on/off) fidelity, independent of
+    magnitude and of the shared-zero mass. NaN if the feature never fires in
+    either condition.
+    """
+    fa, fb = a > 0, b > 0
+    inter = (fa & fb).sum(axis=0).astype(np.float64)
+    union = (fa | fb).sum(axis=0).astype(np.float64)
+    with np.errstate(invalid="ignore", divide="ignore"):
+        return np.where(union > 0, inter / union, np.nan)
+
+
+def nonsurvived_set_overlap(
+    r_a: np.ndarray, r_b: np.ndarray, mask: np.ndarray | None = None, ts: float = 0.9
+) -> dict:
+    """Compares which features two compression conditions fail to preserve.
+
+    Mirrors Duan (2026) Sec. 3.6 (Jaccard of non-survived sets, r <= ts, plus
+    Spearman of damage scores d = 1 - r) and adds the two things that make the
+    Jaccard interpretable:
+      * `jaccard_null`: expected Jaccard if the two non-survived sets were
+        independent random draws of the same sizes. Jaccard is mechanically
+        large when both sets are large (e.g. 50% Wanda pruning destroys most
+        features), so the raw value alone cannot support a "shared
+        vulnerability" claim.
+      * `hypergeom_p`: one-sided P(overlap >= observed) under that null.
+    """
+    from scipy import stats
+
+    if mask is None:
+        mask = np.ones(r_a.shape, dtype=bool)
+    valid = mask & ~np.isnan(r_a) & ~np.isnan(r_b)
+    ra, rb = r_a[valid], r_b[valid]
+    n = int(valid.sum())
+    A, B = ra <= ts, rb <= ts
+    na, nb, inter = int(A.sum()), int(B.sum()), int((A & B).sum())
+    union = int((A | B).sum())
+    exp_inter = na * nb / n if n else float("nan")
+    exp_union = na + nb - exp_inter
+    rho = stats.spearmanr(1 - ra, 1 - rb).statistic if n > 2 else float("nan")
+    return {
+        "n_features": n,
+        "n_nonsurvived_a": na,
+        "n_nonsurvived_b": nb,
+        "intersection": inter,
+        "jaccard": inter / union if union else float("nan"),
+        "jaccard_null": exp_inter / exp_union if exp_union else float("nan"),
+        "hypergeom_p": float(stats.hypergeom.sf(inter - 1, n, na, nb)) if n else float("nan"),
+        "spearman_damage": float(rho),
+    }
+
+
+def survival_summary(r: np.ndarray, ts: float = 0.9, td: float = 0.5) -> dict:
+    """Duan (2026) three-band summary over features with defined r:
+    survived r > ts, degraded td <= r <= ts, damaged r < td.
+
+    (Duan uses strict r > ts for survival; `classify_survival` below keeps the
+    project's original r >= ts convention for backward compatibility. The
+    difference only matters for exact ties.)
+    """
+    r = r[~np.isnan(r)]
+    n = len(r)
+    if n == 0:
+        return {"n": 0}
+    return {
+        "n": n,
+        "survived_pct": round(100 * float((r > ts).mean()), 3),
+        "degraded_pct": round(100 * float(((r >= td) & (r <= ts)).mean()), 3),
+        "damaged_pct": round(100 * float((r < td).mean()), 3),
+        "mean": round(float(r.mean()), 5),
+        "median": round(float(np.median(r)), 5),
+    }
+
+
 def classify_survival(
     r: np.ndarray, ts: float = 0.9, td: float = 0.5
 ) -> np.ndarray:

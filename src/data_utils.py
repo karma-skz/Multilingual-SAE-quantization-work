@@ -137,3 +137,81 @@ def build_equalized_token_chunks(
         chunks.append(tokenizer.decode(current_tokens[:remaining]))
 
     return chunks
+
+
+# ---------------------------------------------------------------------------
+# Long-context token streams for the formal Phase-0 replication
+# ---------------------------------------------------------------------------
+
+WIKITEXT_FILES = {
+    "train": "wikitext-2-raw-v1/train-00000-of-00001.parquet",
+    "validation": "wikitext-2-raw-v1/validation-00000-of-00001.parquet",
+    "test": "wikitext-2-raw-v1/test-00000-of-00001.parquet",
+}
+
+
+def load_wikitext_token_stream(tokenizer, split: str = "test", max_tokens: int | None = None) -> list[int]:
+    """WikiText-2-raw `split` as one continuous token stream (no special
+    tokens), the corpus Duan (2026) evaluates on.
+
+    Reads the split's parquet directly (see run_quantization_survival_demo.py
+    for why not `datasets.load_dataset`). Lines are joined verbatim, so
+    section headers and blank lines stay in, as in the standard WikiText
+    perplexity recipe. The test split is ~290k Gemma tokens; for Duan's 500k
+    budget pass split="test+train". Asking for more tokens than the split
+    holds raises rather than silently evaluating fewer.
+    """
+    import pandas as pd
+    from huggingface_hub import hf_hub_download
+
+    parts = []
+    for sp in split.split("+"):  # e.g. "test+train" for budgets beyond ~290k
+        path = hf_hub_download(
+            repo_id="Salesforce/wikitext",
+            repo_type="dataset",
+            filename=WIKITEXT_FILES[sp],
+            cache_dir=str(DATA_DIR / "hf_cache"),
+        )
+        parts.append("".join(pd.read_parquet(path)["text"].tolist()))
+    text = "".join(parts)
+    ids = tokenizer(text, add_special_tokens=False)["input_ids"]
+    if max_tokens is not None:
+        if len(ids) < max_tokens:
+            raise ValueError(f"wikitext-2 {split} has {len(ids)} tokens < requested {max_tokens}")
+        ids = ids[:max_tokens]
+    return ids
+
+
+@dataclass(frozen=True)
+class Window:
+    input_ids: list[int]  # tokens fed to the model (BOS excluded)
+    score_start: int  # first position (in input_ids) whose features/loss are scored
+
+
+def make_windows(token_ids: list[int], mode: str, window: int, stride: int | None = None) -> list[Window]:
+    """Splits a token stream into model inputs; every stream token is scored
+    exactly once.
+
+    mode="chunked": non-overlapping blocks of `window` tokens, each with a
+      fresh context (Duan (2026)'s feature-extraction protocol, L=256 for
+      Gemma).
+    mode="sliding": windows of `window` tokens advancing by `stride`; only
+      the `stride` newly introduced tokens of each window are scored, so each
+      scored token sees >= window - stride tokens of context (the first
+      window scores all of its tokens).
+    """
+    n = len(token_ids)
+    if mode == "chunked":
+        return [Window(token_ids[s:s + window], 0) for s in range(0, n, window)]
+    if mode != "sliding":
+        raise ValueError(f"unknown context mode {mode!r}")
+    if stride is None or not 0 < stride <= window:
+        raise ValueError("sliding mode needs 0 < stride <= window")
+    out = [Window(token_ids[:window], 0)]
+    end = min(window, n)
+    while end < n:
+        new_end = min(end + stride, n)
+        start = max(0, new_end - window)
+        out.append(Window(token_ids[start:new_end], end - start))
+        end = new_end
+    return out

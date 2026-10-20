@@ -97,3 +97,68 @@ class TopKSAE(torch.nn.Module):
     @torch.no_grad()
     def decode(self, feats: torch.Tensor) -> torch.Tensor:
         return feats @ self.W_dec + self.b_dec
+
+    @classmethod
+    def from_pretrained(
+        cls,
+        repo_id: str = "seonglae/Llama-3.2-1B-sae",
+        sae_id: str = "Llama-3.2-1B_blocks.12.hook_resid_pre_14336_topk_48_0.0002_42_faithful-llama3.2-1b_512",
+        cache_dir: str | None = None,
+    ) -> "TopKSAE":
+        """Loads a SAELens-format TopK SAE (`<sae_id>/cfg.json` +
+        `<sae_id>/sae_weights.safetensors`) without depending on sae_lens.
+
+        The default is the FaithfulSAE (Cho et al., 2025) Llama-3.2-1B SAE at
+        blocks.12.hook_resid_pre, width 14,336, k=48. `cfg` is kept on the
+        returned module so callers can check hook site / BOS / context size.
+        """
+        import json
+
+        from safetensors.torch import load_file
+
+        cfg_path = hf_hub_download(repo_id=repo_id, filename=f"{sae_id}/cfg.json", cache_dir=cache_dir)
+        w_path = hf_hub_download(repo_id=repo_id, filename=f"{sae_id}/sae_weights.safetensors", cache_dir=cache_dir)
+        with open(cfg_path, encoding="utf-8") as fh:
+            cfg = json.load(fh)
+        if cfg.get("architecture") != "topk":
+            raise ValueError(f"{sae_id}: expected architecture 'topk', got {cfg.get('architecture')!r}")
+        if not cfg.get("apply_b_dec_to_input", False):
+            # encode() subtracts b_dec before the encoder (SAELens semantics
+            # for apply_b_dec_to_input=True); refuse rather than silently
+            # mis-encode an SAE trained without it.
+            raise ValueError(f"{sae_id}: apply_b_dec_to_input=False is not supported")
+        if cfg.get("normalize_activations", "none") != "none":
+            raise ValueError(f"{sae_id}: activation normalization {cfg['normalize_activations']!r} not supported")
+        state = load_file(w_path)
+        d_model, d_sae = state["W_enc"].shape
+        sae = cls(d_model=d_model, d_sae=d_sae, k=int(cfg["activation_fn_kwargs"]["k"]))
+        with torch.no_grad():
+            for name in ("W_enc", "W_dec", "b_enc", "b_dec"):
+                getattr(sae, name).copy_(state[name].float())
+        sae.cfg = cfg
+        sae.eval()
+        return sae
+
+
+class TopKGateView(torch.nn.Module):
+    """Re-reads a JumpReLU SAE's encoder through a TopK gate instead of its
+    learned per-feature thresholds.
+
+    Gate ablation for the cross-model comparison: Gemma-2-2B+JumpReLU vs
+    Llama-3.2-1B+TopK changes the model, the SAE training data, the depth
+    fraction (12/26 vs 12/16) and the gate all at once. Holding Gemma's
+    encoder directions fixed and swapping only the gate isolates the gate.
+    Caveat for the write-up: the TopK-gated dictionary was never trained, so
+    it is a measurement probe, not an interpretable SAE in its own right.
+    """
+
+    def __init__(self, sae: JumpReLUSAE, k: int):
+        super().__init__()
+        self.sae = sae
+        self.k = k
+
+    @torch.no_grad()
+    def encode(self, acts: torch.Tensor) -> torch.Tensor:
+        pre = torch.nn.functional.relu(acts.to(self.sae.W_enc.dtype) @ self.sae.W_enc + self.sae.b_enc)
+        vals, idx = pre.topk(self.k, dim=-1)
+        return torch.zeros_like(pre).scatter_(-1, idx, vals)

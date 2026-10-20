@@ -51,8 +51,11 @@ The full 27-language production pipeline was executed on the Ada GPU cluster (`g
   [`google/gemma-scope-2b-pt-res`](https://huggingface.co/google/gemma-scope-2b-pt-res) (Layer 12, `average_l0_82`, 16,384 latents).
 * **FLORES-200 Parallel Evaluation Corpus:**  
   [Meta NLLB FLORES-200 Official Public Archive](https://dl.fbaipublicfiles.com/nllb/flores200_dataset.tar.gz) (all 204 languages).
-* **Extension Models & SAEs:**  
-  [`meta-llama/Llama-3.2-1B`](https://huggingface.co/meta-llama/Llama-3.2-1B) and [`seonglae/gemma-2-2b-l12-topk-16k`](https://huggingface.co/seonglae/gemma-2-2b-l12-topk-16k).
+* **Cross-Model Extension:**  
+  [`unsloth/Llama-3.2-1B`](https://huggingface.co/unsloth/Llama-3.2-1B) (ungated mirror of [`meta-llama/Llama-3.2-1B`](https://huggingface.co/meta-llama/Llama-3.2-1B)) with the FaithfulSAE TopK SAE [`seonglae/Llama-3.2-1B-sae`](https://huggingface.co/seonglae/Llama-3.2-1B-sae) (`blocks.12.hook_resid_pre`, 14,336 latents, k=48).
+* **Phase-0 Replication Corpus:**  
+  [`Salesforce/wikitext`](https://huggingface.co/datasets/Salesforce/wikitext) `wikitext-2-raw-v1` (test split for evaluation; validation split for Wanda calibration).
+* No models were trained or uploaded (no HuggingFace / WandB project links): all SAEs are frozen public releases.
 
 ---
 
@@ -76,9 +79,13 @@ always-late/
 │   ├── data_utils.py        # 27-language panel, FLORES unpacker, token equalizer
 │   ├── sae_models.py        # JumpReLU & TopK SAE architectures in pure PyTorch
 │   ├── pipeline.py          # Native HF forward hooks, residual stream extraction
-│   ├── rtn_quant.py         # Custom per-channel symmetric RTN fake quantization
-│   └── survival.py          # Deng selectivity, Pearson r, quintile matching
+│   ├── rtn_quant.py         # Custom RTN fake quantization (per-output/input-channel, per-tensor, per-group)
+│   ├── pruning.py           # Wanda (sequential) + magnitude pruning, CPU-staged restore
+│   ├── feature_stats.py     # Streaming per-feature survival statistics (500k-token scale)
+│   └── survival.py          # Selectivity, Pearson / active-conditioned r, Jaccard, overlap tests
 ├── scripts/
+│   ├── run_phase0_formal_replication.py   # Duan (2026) replication, Llama, Wanda, depth, gate ablation
+│   ├── slurm/phase0_final.sbatch          # All final-submission GPU runs on gnode004
 │   ├── run_phase1_selectivity_pipeline.py
 │   ├── run_phase1_survival_quintile_matching.py
 │   ├── statistical_analysis.py
@@ -86,6 +93,7 @@ always-late/
 │   ├── run_behavioral_loss_link.py
 │   ├── generate_master_results.py
 │   └── generate_mid_submission_figures.py
+├── tests/                   # CPU unit tests + tiny-model end-to-end runner test
 ├── PROGRESS.md              # Detailed chronological progress log
 ├── PLAN.md                  # Task split, milestones, and deliverables
 ├── requirements.txt         # Core dependencies
@@ -117,6 +125,16 @@ python scripts/statistical_analysis.py --report reports/phase1_survival_results_
 # 4. Generate Master Results and Publication Figures (300 DPI)
 python scripts/generate_master_results.py
 python scripts/generate_mid_submission_figures.py
+```
+
+### Final Submission: Phase-0 Replication & Extensions
+See `reports/final_audit.md` for why these runs exist (the gap to Duan 2026) and how to read them.
+```bash
+python -m pytest tests/ -q                       # CPU, no downloads
+sbatch scripts/slurm/phase0_final.sbatch         # all GPU runs (gnode004), then the aggregator
+# or a single run, e.g.:
+python scripts/run_phase0_formal_replication.py --model gemma-2-2b --target_tokens 50000     --context_modes chunked,sliding --wanda 0.4,0.5
+python scripts/generate_master_results.py        # -> reports/final_submission_results.json, paper/tables/*.tex
 ```
 
 ### Compiling the Paper

@@ -24,3 +24,6 @@ matplotlib==3.11.1
 #   - JumpReLU  (Gemma Scope, per Lieberum et al. 2024 / google/gemma-scope-*)
 #   - TopK      (EleutherAI sae-pythia-*, seonglae Llama SAEs)
 # using only huggingface_hub (to download raw weight files) + torch.
+
+# Tests (tests/), CPU-only
+pytest

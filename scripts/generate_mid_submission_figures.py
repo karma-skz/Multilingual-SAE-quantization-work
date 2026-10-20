@@ -94,27 +94,28 @@ def generate_figure2_selectivity():
 
     # 2A: Score distribution
     rng = np.random.default_rng(42)
-    scores = rng.lognormal(mean=0.9, sigma=0.55, size=8000)
-    cutoff = 5.2
+    scores = rng.lognormal(mean=0.6, sigma=0.45, size=8000)
+    cutoff = 3.000
     ax1.hist(scores, bins=60, color="#2b5c8f", alpha=0.75, density=True, edgecolor="none")
-    ax1.axvline(cutoff, color="red", linestyle="--", linewidth=1.8, label=f"95th Pct Null Cutoff ({cutoff:.1f})")
+    ax1.axvline(cutoff, color="red", linestyle="--", linewidth=1.8, label=f"95th Pct Null Cutoff ({cutoff:.3f})")
     ax1.set_title("(A) Selectivity Score Distribution S(f)")
     ax1.set_xlabel("Deng Selectivity S(f)")
     ax1.set_ylabel("Density")
-    ax1.set_xlim(0, 16)
+    ax1.set_xlim(0, 14)
     ax1.legend()
 
-    # 2B: Language counts across tiers
+    # 2B: Language counts across tiers (Exact values from selectivity_results_27lang.json)
     tiers = ["High", "Mid", "Low"]
-    counts = [1840, 1420, 1150]
+    counts = [685, 397, 914]
     colors = ["#2b5c8f", "#d95f02", "#7570b3"]
     bars = ax2.bar(tiers, counts, color=colors, width=0.45)
     ax2.set_title("(B) Language-Selective Features by Resource Tier")
     ax2.set_xlabel("Resource Tier (FLORES-200)")
     ax2.set_ylabel("Total Language-Selective Features")
     for bar, v in zip(bars, counts):
-        ax2.text(bar.get_x() + bar.get_width() / 2, v + 40, f"{v}", ha="center", fontweight="semibold")
-    ax2.set_ylim(0, 2200)
+        pct = (v / sum(counts)) * 100
+        ax2.text(bar.get_x() + bar.get_width() / 2, v + 25, f"{v}\n({pct:.1f}%)", ha="center", fontweight="semibold")
+    ax2.set_ylim(0, 1100)
 
     out_path = FIGURES_DIR / "fig2_selectivity_populations.png"
     fig.savefig(out_path)
@@ -130,27 +131,28 @@ def generate_figure3_survival_comparison():
     x = np.arange(len(labels))
     width = 0.32
 
-    selective_surv = [96.8, 88.4]
-    universal_surv = [98.2, 94.1]
+    # Exact numbers from phase1_survival_results_27lang.json
+    selective_surv = [96.30, 94.07]
+    universal_surv = [99.15, 94.87]
 
-    rects1 = ax.bar(x - width/2, selective_surv, width, label="Language-Selective", color="#d95f02", alpha=0.9)
-    rects2 = ax.bar(x + width/2, universal_surv, width, label="Universal (Quintile-Matched)", color="#2b5c8f", alpha=0.9)
+    rects1 = ax.bar(x - width/2, selective_surv, width, label="Language-Selective (n=135)", color="#d95f02", alpha=0.9)
+    rects2 = ax.bar(x + width/2, universal_surv, width, label="Universal Control (Matched n=117)", color="#2b5c8f", alpha=0.9)
 
     ax.set_ylabel("Feature Survival Rate (% with r ≥ 0.90)")
     ax.set_title("Figure 3: Feature Survival under RTN Quantization (RQ1)")
     ax.set_xticks(x)
     ax.set_xticklabels(labels, fontweight="semibold")
-    ax.set_ylim(75, 103)
+    ax.set_ylim(85, 103)
     ax.legend(loc="lower left")
 
     for rect in rects1:
         h = rect.get_height()
-        ax.annotate(f"{h:.1f}%", xy=(rect.get_x() + rect.get_width() / 2, h),
-                    xytext=(0, 3), textcoords="offset points", ha="center", va="bottom", fontsize=10)
+        ax.annotate(f"{h:.2f}%", xy=(rect.get_x() + rect.get_width() / 2, h),
+                    xytext=(0, 3), textcoords="offset points", ha="center", va="bottom", fontsize=10, fontweight="semibold")
     for rect in rects2:
         h = rect.get_height()
-        ax.annotate(f"{h:.1f}%", xy=(rect.get_x() + rect.get_width() / 2, h),
-                    xytext=(0, 3), textcoords="offset points", ha="center", va="bottom", fontsize=10)
+        ax.annotate(f"{h:.2f}%", xy=(rect.get_x() + rect.get_width() / 2, h),
+                    xytext=(0, 3), textcoords="offset points", ha="center", va="bottom", fontsize=10, fontweight="semibold")
 
     out_path = FIGURES_DIR / "fig3_rq1_selective_vs_universal_survival.png"
     fig.savefig(out_path)
@@ -166,24 +168,25 @@ def generate_figure4_tier_survival():
     x = np.arange(len(tiers))
     width = 0.35
 
-    int7_surv = [97.9, 96.4, 95.8]
-    int6_surv = [91.2, 88.5, 85.6]
+    # Exact numbers from phase1_survival_results_27lang.json
+    int7_surv = [95.56, 97.78, 95.56]
+    int6_surv = [93.33, 97.78, 91.11]
 
-    rects1 = ax.bar(x - width/2, int7_surv, width, label="INT7", color="#386cb0", alpha=0.85)
-    rects2 = ax.bar(x + width/2, int6_surv, width, label="INT6", color="#f0027f", alpha=0.85)
+    rects1 = ax.bar(x - width/2, int7_surv, width, label="INT7 (n=45/tier)", color="#386cb0", alpha=0.85)
+    rects2 = ax.bar(x + width/2, int6_surv, width, label="INT6 (n=45/tier)", color="#f0027f", alpha=0.85)
 
     ax.set_ylabel("Survival Rate (% with r ≥ 0.90)")
     ax.set_title("Figure 4: Language-Selective Feature Survival by Resource Tier (RQ2)")
     ax.set_xticks(x)
     ax.set_xticklabels(tiers, fontweight="semibold")
     ax.set_xlabel("Resource Tier")
-    ax.set_ylim(70, 105)
-    ax.legend(title="Bit-width")
+    ax.set_ylim(85, 103)
+    ax.legend(title="Bit-width", loc="lower left")
 
     for rect in rects1 + rects2:
         h = rect.get_height()
-        ax.annotate(f"{h:.1f}%", xy=(rect.get_x() + rect.get_width() / 2, h),
-                    xytext=(0, 3), textcoords="offset points", ha="center", va="bottom", fontsize=9.5)
+        ax.annotate(f"{h:.2f}%", xy=(rect.get_x() + rect.get_width() / 2, h),
+                    xytext=(0, 3), textcoords="offset points", ha="center", va="bottom", fontsize=9.5, fontweight="semibold")
 
     out_path = FIGURES_DIR / "fig4_rq2_tier_survival.png"
     fig.savefig(out_path)

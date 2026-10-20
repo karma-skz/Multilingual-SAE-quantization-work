@@ -24,6 +24,9 @@ class ModelConfig:
     layer: int = 12
     dtype: torch.dtype = torch.bfloat16
     device: str = "cpu"
+    # None keeps the transformers default (what all mid-submission runs used).
+    # Gemma-2 applies attention-logit soft-capping only under "eager".
+    attn_implementation: str | None = None
 
 
 class ResidualCapture:
@@ -42,10 +45,37 @@ class ResidualCapture:
         self._handle.remove()
 
 
+class ResidualPreCapture:
+    """Captures the residual stream *entering* `model.model.layers[layer]`
+    (SAELens `blocks.{layer}.hook_resid_pre`), e.g. for the seonglae
+    Llama-3.2-1B SAEs. Equivalent to resid_post of layer-1."""
+
+    def __init__(self, model: torch.nn.Module, layer: int):
+        self.activation: torch.Tensor | None = None
+        target = model.model.layers[layer]
+        self._handle = target.register_forward_pre_hook(self._hook, with_kwargs=True)
+
+    def _hook(self, module, args, kwargs):
+        self.activation = args[0] if args else kwargs["hidden_states"]
+
+    def remove(self):
+        self._handle.remove()
+
+
+def make_capture(model: torch.nn.Module, layer: int, site: str = "post"):
+    """site: "post" (Gemma Scope resid_post) or "pre" (SAELens resid_pre)."""
+    if site == "post":
+        return ResidualCapture(model, layer)
+    if site == "pre":
+        return ResidualPreCapture(model, layer)
+    raise ValueError(f"unknown residual site {site!r}")
+
+
 def load_model_and_tokenizer(cfg: ModelConfig):
     tokenizer = AutoTokenizer.from_pretrained(cfg.model_id)
+    extra = {"attn_implementation": cfg.attn_implementation} if cfg.attn_implementation else {}
     model = AutoModelForCausalLM.from_pretrained(
-        cfg.model_id, torch_dtype=cfg.dtype, cache_dir="data/hf_cache"
+        cfg.model_id, torch_dtype=cfg.dtype, cache_dir="data/hf_cache", **extra
     )
     model.to(cfg.device)
     model.eval()

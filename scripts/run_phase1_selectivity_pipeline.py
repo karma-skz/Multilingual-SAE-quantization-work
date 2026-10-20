@@ -127,9 +127,9 @@ def run_selectivity_pipeline(
         n_sel = int(lang_mask.sum())
         tier_counts[info.tier] += n_sel
 
-        top5_features = [
-            int(idx) for idx in np.argsort(raw_s)[::-1] if lang_mask[idx]
-        ][:5]
+        # All selective features peaking in this language, most selective first.
+        selective_ids = [int(idx) for idx in np.argsort(raw_s)[::-1] if lang_mask[idx]]
+        top5_features = selective_ids[:5]
 
         lang_results[lang_code] = {
             "name": info.name,
@@ -138,6 +138,7 @@ def run_selectivity_pipeline(
             "tokens": actual_tokens_per_lang[lang_code],
             "n_selective_features": n_sel,
             "top5_selective_feature_ids": top5_features,
+            "selective_feature_ids": selective_ids,
         }
         print(f"  {lang_code:10s} | Tier: {info.tier:4s} | Script: {info.script:10s} | Selective Features: {n_sel}")
 
@@ -159,6 +160,20 @@ def run_selectivity_pipeline(
 
     out_path = REPO_ROOT / output_file
     out_path.parent.mkdir(parents=True, exist_ok=True)
+    # Per-feature table (S, peak language, support, per-language dev firing rates) for the
+    # survival script's universal-pool definition and offline re-analysis.
+    table_path = out_path.with_name(out_path.stem + "_features.npz")
+    np.savez_compressed(
+        table_path,
+        languages=np.array(languages),
+        selectivity_S=raw_s.astype(np.float32),
+        s_tilde=s_tilde.astype(np.float32),
+        peak_lang_idx=peak_lang_idx.astype(np.int16),
+        supported=supported_mask,
+        is_selective=is_selective,
+        rate_by_lang=rate_matrix.astype(np.float32),
+    )
+    summary["feature_table_npz"] = str(table_path.relative_to(REPO_ROOT)).replace("\\", "/")
     out_path.write_text(json.dumps(summary, indent=2))
     print(f"\nSaved full results to: {out_path}")
     print(f"Summary by Tier: High={tier_counts['high']} | Mid={tier_counts['mid']} | Low={tier_counts['low']}")
