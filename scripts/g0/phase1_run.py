@@ -264,7 +264,11 @@ def main(argv=None):
     ap.add_argument("--association-sentence-streams", default="eq,all", help="D-035: streams that also get per-sentence shards (eq, all or eq,all); the aggregate profiles of both streams are always saved. Fewer streams save disk")
     ap.add_argument("--association-sums-dtype", choices=["float64", "float32"], default="float64", help="D-035: dtype of the per-sentence sums (aggregates stay float64)")
     ap.add_argument("--association-baseline", help="D-035: the ORIGINAL mask/eq run directory (its selectivity.pt supplies the frozen feature union); required with --association-profiles")
+    ap.add_argument("--fidelity", action="store_true", help="proposed amendment (DECISIONS.md M-2): also collect JOINT full-precision / quantized firing statistics (firing-set Jaccard, active-conditioned Pearson) per language and stream into <stream>/fidelity/; survival results unchanged; mask regime only")
+    ap.add_argument("--fidelity-min-union", type=int, default=10, help="M-2: active-conditioned Pearson is undefined below this many union-of-firing tokens")
     a = ap.parse_args(argv)
+    if a.fidelity and a.regime != "mask":
+        ap.error("fidelity collection is defined for the mask regime only (D-028)")
     if a.association_baseline and not a.association_profiles:
         ap.error("--association-baseline needs --association-profiles")
     if a.association_profiles:
@@ -355,8 +359,15 @@ def main(argv=None):
         sink = ac.make_sink(Path(a.out), a.regime, names, n_feat, a.bits, a.association_baseline, equal_budget=keep_test is not None, subset=bool(a.languages),
                             sentence_streams=a.association_sentence_streams.split(","), sums_dtype=a.association_sums_dtype)
         log("association collection on: conditions", sink.conditions, "streams", sink.streams, "sentence features", int(sink.sentence_features.numel()))
+    fid_sink = None
+    if a.fidelity:
+        import phase1_fidelity as fid
+        fid_sink = fid.FidelitySink(len(names), n_feat, ["FP"] + [f"INT{b}" for b in a.bits], streams=("eq", "all") if keep_test is not None else ("all",),
+                                    min_union=a.fidelity_min_union)
+        log("fidelity collection on: streams", fid_sink.streams, "min_union", a.fidelity_min_union)
+    profile_sink = sink if fid_sink is None else (fid_sink if sink is None else fid.TeeSink(sink, fid_sink))
     results = run_survival(forward, encode, quantize, restore, devtest, a.regime, bos, pad, n_feat, a.bits, device=DEVICE, batch_size=a.batch_size, max_tokens=a.max_tokens,
-                           nll_fn=tl_window_nll(lambda lg, tk: model.loss_fn(lg, tk)) if a.loss == "tl" else None, keep=keep_test, profile_sink=sink)
+                           nll_fn=tl_window_nll(lambda lg, tk: model.loss_fn(lg, tk)) if a.loss == "tl" else None, keep=keep_test, profile_sink=profile_sink)
     log("survival pass done; peak GPU memory GB:", torch.cuda.max_memory_allocated() / 1e9 if torch.cuda.is_available() else 0.0)
     if sink is not None:
         manifest = sink.finalize()
@@ -371,6 +382,12 @@ def main(argv=None):
         from pathlib import Path
         save_outputs(Path(a.out) / "eq", {**meta, "stream": "eq"}, res_eq, a.bits, names, n_feat, FIRING_THRESHOLD, report_eq)
         save_outputs(Path(a.out) / "all", {**meta, "stream": "all"}, res_all, a.bits, names, n_feat, FIRING_THRESHOLD, report)
+    if fid_sink is not None:
+        from pathlib import Path
+        for s in fid_sink.streams:
+            base = Path(a.out) / s if res_eq is not None else Path(a.out)
+            fid_sink.save(base / "fidelity", s, names, FIRING_THRESHOLD)
+        log("fidelity sidecar written:", [str((Path(a.out) / s if res_eq is not None else Path(a.out)) / "fidelity") for s in fid_sink.streams])
     log("saved", a.out)
 
 
