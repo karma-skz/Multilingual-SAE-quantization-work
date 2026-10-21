@@ -105,6 +105,7 @@ def encode_texts(
         enc = {k: v.to(device) for k, v in enc.items()}
         model(**enc)
         resid = capture.activation  # [1, seq_len, d_model]
+        capture.activation = None
         feats = sae.encode(resid[0])  # [seq_len, d_sae]
         all_feats.append(feats.float().cpu())
     return torch.cat(all_feats, dim=0)

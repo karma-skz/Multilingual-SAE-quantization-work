@@ -75,11 +75,15 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import sys
 import time
 from contextlib import contextmanager
 from pathlib import Path
+
+# Prevent CUDA allocator fragmentation on constrained GPUs (e.g. 11GB RTX 2080 Ti)
+os.environ.setdefault("PYTORCH_CUDA_ALLOC_CONF", "expandable_segments:True")
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO_ROOT))
@@ -179,8 +183,10 @@ def forward(model, ids: list[int], bos_id: int, device, with_loss: bool) -> floa
     if not with_loss:
         model(input_ids=x, logits_to_keep=1, use_cache=False)
         return 0.0
-    logits = model(input_ids=x, logits_to_keep=T - 1, use_cache=False).logits[0, :-1].float()
-    return float(torch.nn.functional.cross_entropy(logits, x[0, 2:], reduction="sum"))
+    logits = model(input_ids=x, logits_to_keep=T - 1, use_cache=False).logits[0, :-1]
+    nll = float(torch.nn.functional.cross_entropy(logits, x[0, 2:], reduction="sum"))
+    del logits
+    return nll
 
 
 def _layer_of(name: str) -> int | None:

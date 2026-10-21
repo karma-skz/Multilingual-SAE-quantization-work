@@ -5,7 +5,7 @@
 # ~1-2 GPU-hours in total; every run is independent and resumable by tag.
 #SBATCH --job-name=alwayslate-phase0
 #SBATCH --partition=u22
-#SBATCH --nodelist=gnode004
+# #SBATCH --nodelist=gnode004
 #SBATCH --gres=gpu:1
 #SBATCH --cpus-per-task=8
 #SBATCH --mem=64G
@@ -17,6 +17,8 @@ set -euo pipefail
 cd "${SLURM_SUBMIT_DIR:-$(dirname "$0")/../..}"
 # source activate <env>   # needs transformers>=4.50 (requirements.txt pins 5.17.0)
 export HF_HOME="$PWD/data/hf_cache"
+export PYTORCH_CUDA_ALLOC_CONF="expandable_segments:True"
+mkdir -p data/hf_cache reports paper/tables
 python -m pytest tests/ -q          # CPU unit + smoke tests first; abort on failure
 
 R=scripts/run_phase0_formal_replication.py

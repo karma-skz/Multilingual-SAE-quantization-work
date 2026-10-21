@@ -32,10 +32,14 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import os
 import sys
 import time
 from contextlib import contextmanager, nullcontext
 from pathlib import Path
+
+# Prevent CUDA allocator fragmentation on constrained GPUs (e.g. 11GB RTX 2080 Ti)
+os.environ.setdefault("PYTORCH_CUDA_ALLOC_CONF", "expandable_segments:True")
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO_ROOT))
@@ -135,10 +139,11 @@ class Forwarder:
         if self.compute_loss:
             p_min = max(first, 1)  # position 0 has no prediction
             k = T - p_min + 1
-            logits = self.model(input_ids=x, logits_to_keep=k).logits[0, :-1].float()
+            logits = self.model(input_ids=x, logits_to_keep=k).logits[0, :-1]
             targets = x[0, p_min:]
             nll = float(torch.nn.functional.cross_entropy(logits, targets, reduction="sum"))
             n_pred = int(targets.numel())
+            del logits
         else:
             handle = self.model.model.layers[self.deepest].register_forward_hook(self._raise)
             try:
@@ -160,6 +165,8 @@ class Forwarder:
                 st["sxx"] += float((x ** 2).sum())
                 st["n"] += x.shape[0]
                 st["l0"] += int((f > 0).sum())
+        for cap in self.captures.values():
+            cap.activation = None
         return feats, nll, n_pred
 
     def recon_summary(self) -> dict:
@@ -315,6 +322,7 @@ def main():
             fp_n += n
             for name, f in feats.items():
                 fp_store[name].append(f.to_sparse().cpu())
+            del feats
         fp_ppl = math.exp(fp_nll / fp_n) if fp_n else None
         recon = fwd.recon_summary()
         fwd.recon = None
@@ -340,6 +348,7 @@ def main():
                     for name, f in feats.items():
                         accs[name].update(fp_store[name][wi].to(device).to_dense(), f)
                     seen += feats[readouts[0]["name"]].shape[0]
+                    del feats
                     while checkpoints and seen >= checkpoints[0]:
                         for name, acc in accs.items():
                             snaps[name][checkpoints[0]] = acc.state()
