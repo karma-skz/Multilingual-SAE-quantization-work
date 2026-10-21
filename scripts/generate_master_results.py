@@ -194,9 +194,9 @@ def _replication_table(run) -> str:
     cap = (rf"\textbf{{Phase-0 replication}} on Gemma-2-2B layer 12 (Gemma Scope 16k), WikiText-2, {ntok or 0:,} tokens. "
            r"Survived = \% of FP-active features with $c_j>0.9$. ``Duan'' is \citet{duan2026perplexity} Table~1 "
            r"(chunked, $L{=}256$, 500k tokens); ours is chunked $L{=}256$ with BOS. Act.-cond.\ restricts Pearson to tokens where the feature fires in "
-           r"either model; $J$ is the per-feature firing-set Jaccard. Only the all-token columns are comparable to Duan.")
+           r"either model; $\mathcal{J}$ is the per-feature firing-set Jaccard. Only the all-token columns are comparable to Duan.")
     return _table(cap, "tab:phase0_replication", "lcccccc",
-                  ["Bits", "Duan", "Survived", r"Med.\ $c_j$", "Act.-cond.", r"Med.\ $J$", r"$\Delta$PPL\%"], rows)
+                  ["Bits", "Duan", "Survived", r"Med.\ $c_j$", "Act.-cond.", r"Med.\ $\mathcal{J}$", r"$\Delta$PPL\%"], rows)
 
 
 def _reconciliation_table(runs) -> str | None:
@@ -244,9 +244,10 @@ def _cross_model_table(runs) -> str | None:
             r = _ro(run, MODE, f"RTN_INT{b}", ro)
             row += [_pct(_get(r, "pearson_all", "survived_pct")), _num(_get(r, "jaccard", "median"))]
         rows.append(row)
-    header = ["Bits"] + [h for name, *_ in cols for h in (f"{name} surv.", "$J$")]
-    return _table(r"\textbf{Cross-model / cross-gate survival} under per-output-channel RTN (chunked; Gemma $L{=}256$, Llama $L{=}512$, the SAE's training context). Gemma vs.\ Llama differ "
-                  r"in model, SAE training data, depth fraction (12/26 vs.\ 12/16) and gate; the Gemma TopK-gate "
+    header = ["Bits"] + [h for name, *_ in cols for h in (f"{name} surv.", r"$\mathcal{J}$")]
+    return _table(r"\textbf{Cross-model / cross-gate survival} under per-output-channel RTN (chunked; Gemma $L{=}256$, Llama $L{=}512$, the SAE's training context). "
+                  r"Surv.: \% of FP-active features with $c_j>0.9$; $\mathcal{J}$: median per-feature firing-set Jaccard. Gemma vs.\ Llama differ "
+                  r"in model, SAE training data, depth (read-out after 13 of 26 vs.\ 12 of 16 blocks) and gate; the Gemma TopK-gate "
                   r"column changes \emph{only} the gate.",
                   "tab:cross_model", "l" + "cc" * len(cols), header, rows, wide=True)
 
@@ -269,8 +270,9 @@ def _pruning_table(run, ro=MAIN_RO, mode=MODE) -> str | None:
                      "$<$0.001" if p is not None and p < 1e-3 else _num(p), _num(o["spearman_damage"])])
     if len(rows) == 1:
         return None
-    return _table(r"\textbf{Quantization vs.\ pruning.} Overlap of non-survived ($c_j\le0.9$) feature sets between "
-                  r"RTN INT6 and each pruning condition. $J_0$: expected Jaccard for independent sets of the same "
+    return _table(r"\textbf{Quantization vs.\ pruning} (Gemma-2-2B L12, chunked). $\Delta$PPL: perplexity change relative to FP; "
+                  r"Surv.: \% of FP-active features with $c_j>0.9$. $J$: Jaccard overlap of the non-survived ($c_j\le0.9$) feature sets of "
+                  r"RTN INT6 and each pruning condition; $J_0$: expected Jaccard for independent sets of the same "
                   r"sizes; $p$: hypergeometric test of excess overlap; $\rho$: Spearman of damage scores $1-c_j$. "
                   r"Raw $J$ is only meaningful relative to $J_0$ and at matched $\Delta$PPL \citep{duan2026perplexity}.",
                   "tab:pruning_overlap", "lcccccc",
@@ -418,13 +420,13 @@ def _matched_table(m) -> str | None:
     return _table(
         rf"\textbf{{Selective vs.\ matched universal survival}} ({n:,} pairs, Gemma-2-2B L12, FLORES \texttt{{devtest}}, "
         r"each pair scored on the selective feature's peak-language tokens). Surv.: \% with score $>0.9$ for all-token "
-        r"$c_j$ and firing-set Jaccard $J$. Disc.: discordant pairs (only selective survives / only universal survives), "
+        r"$c_j$ and firing-set Jaccard $\mathcal{J}$. Disc.: discordant pairs (only selective survives / only universal survives), "
         r"exact McNemar $p$. OR: odds ratio for selectivity in a logistic regression on the matched pairs with log "
         r"rate, peak and mean activation as covariates (near-separation at high bit-widths; read as approximate). "
         rf"Standardized mean differences after matching: log rate {smd.get('log_rate', float('nan')):.2f}, "
         rf"log peak {smd.get('log_peak', float('nan')):.2f}.",
         "tab:matched_survival", "lccccccc",
-        ["Bits", r"Sel.\ $c_j$", r"Univ.\ $c_j$", "Disc.", "$p$", r"Sel.\ $J$", r"Univ.\ $J$", "OR ($p$)"], rows,
+        ["Bits", r"Sel.\ $c_j$", r"Univ.\ $c_j$", "Disc.", "$p$", r"Sel.\ $\mathcal{J}$", r"Univ.\ $\mathcal{J}$", "OR ($p$)"], rows,
         wide=True)
 
 

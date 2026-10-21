@@ -5,7 +5,7 @@
 \begin{adjustbox}{max width=\linewidth}
 \begin{tabular}{lccccccc}
 \toprule
-Bits & Sel.\ $c_j$ & Univ.\ $c_j$ & Disc. & $p$ & Sel.\ $J$ & Univ.\ $J$ & OR ($p$) \\
+Bits & Sel.\ $c_j$ & Univ.\ $c_j$ & Disc. & $p$ & Sel.\ $\mathcal{J}$ & Univ.\ $\mathcal{J}$ & OR ($p$) \\
 \midrule
 INT7 & 99.9 & 99.8 & 3/1 & 0.625 & 80.8 & 69.8 & 3.75 (0.365) \\
 INT6 & 95.6 & 93.7 & 101/64 & 0.005 & 38.2 & 24.0 & 1.38 (0.084) \\
@@ -14,6 +14,6 @@ INT4 & 24.8 & 14.7 & 333/136 & $<\!10^{-19}$ & 3.6 & 0.7 & 2.17 ($<\!10^{-9}$) \
 \bottomrule
 \end{tabular}
 \end{adjustbox}
-\caption{\textbf{Selective vs.\ matched universal survival} (1,953 pairs, Gemma-2-2B L12, FLORES \texttt{devtest}, each pair scored on the selective feature's peak-language tokens). Surv.: \% with score $>0.9$ for all-token $c_j$ and firing-set Jaccard $J$. Disc.: discordant pairs (only selective survives / only universal survives), exact McNemar $p$. OR: odds ratio for selectivity in a logistic regression on the matched pairs with log rate, peak and mean activation as covariates (near-separation at high bit-widths; read as approximate). Standardized mean differences after matching: log rate 0.24, log peak 0.01.}
+\caption{\textbf{Selective vs.\ matched universal survival} (1,953 pairs, Gemma-2-2B L12, FLORES \texttt{devtest}, each pair scored on the selective feature's peak-language tokens). Surv.: \% with score $>0.9$ for all-token $c_j$ and firing-set Jaccard $\mathcal{J}$. Disc.: discordant pairs (only selective survives / only universal survives), exact McNemar $p$. OR: odds ratio for selectivity in a logistic regression on the matched pairs with log rate, peak and mean activation as covariates (near-separation at high bit-widths; read as approximate). Standardized mean differences after matching: log rate 0.24, log peak 0.01.}
 \label{tab:matched_survival}
 \end{table*}

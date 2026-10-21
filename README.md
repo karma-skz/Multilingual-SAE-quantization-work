@@ -81,7 +81,7 @@ The informative comparison is at **matched perplexity**. Per-input-channel INT6 
 | INT4 | 28.5 | 28.0 | 11.3 |
 
 - **Swapping only the gate changes little**, so gating is not what makes features fragile.
-- **Llama is more fragile**, but model, SAE training data and relative depth (12/16 vs. 12/26) all differ, so that contrast is descriptive.
+- **Llama is more fragile**, but model, SAE training data and relative depth (read-out after 12 of 16 blocks vs. 13 of 26) all differ, so that contrast is descriptive.
 - **Depth is non-monotone:** at INT4, layer 3 keeps 59.8% of features, layer 12 28.5%, and layer 20 35.1%.
 
 ### 4. Causal restoration (RQ3), RTN INT6, 27 FLORES languages
@@ -197,7 +197,8 @@ Before rerunning Phase 1, delete any stale `reports/selectivity_results_27lang_v
 ```bash
 python scripts/run_phase0_formal_replication.py --model gemma-2-2b --target_tokens 50000 \
     --context_modes chunked --layers 3,12,20 --topk_gate_k 82 \
-    --granularities per_output_channel,per_input_channel,per_tensor --wanda 0.4,0.5 --magnitude 0.1625
+    --granularities per_output_channel,per_input_channel,per_tensor --wanda 0.4,0.5 --magnitude 0.1625 \
+    --budget_checkpoints 2048,10000,25000
 python scripts/run_feature_restoration_patching.py --tag gemma-2-2b_int6
 python scripts/run_feature_restoration_patching.py --tag gemma-2-2b_int6_upto12 --quant_scope upto_layer
 python scripts/run_phase1_selectivity_pipeline.py --tokens 1500 --output reports/selectivity_results_27lang_v2.json

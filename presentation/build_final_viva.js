@@ -209,7 +209,7 @@ s.addChart(pres.charts.LINE, [
 }));
 noteCard(s, "gate card", 8.65, 1.45, 4.08, 1.4, "Gate swap only", "Same Gemma encoder read through TopK: 97.2% → 95.7% at INT6.");
 noteCard(s, "llama card", 8.65, 3.0, 4.08, 1.6, "Llama-3.2-1B is more fragile", "87.8% at INT6, 11.3% at INT4 (14,336-latent TopK SAE, FVU 0.27).");
-noteCard(s, "caveat card", 8.65, 4.75, 4.08, 1.95, "Descriptive contrast", "Model, SAE data and depth (12/16 vs. 12/26) all differ. Depth is non-monotone: INT4 survival L3 59.8, L12 28.5, L20 35.1.", C.accent3);
+noteCard(s, "caveat card", 8.65, 4.75, 4.08, 1.95, "Descriptive contrast", "Model, SAE data and depth (13 of 26 vs. 12 of 16 blocks) all differ. Depth is non-monotone: INT4 survival L3 59.8, L12 28.5, L20 35.1.", C.accent3);
 s.addNotes("Gemma JumpReLU vs Llama TopK confounds several things at once, so we added a clean gate ablation: the same Gemma layer-12 encoder read through a TopK(82) gate instead of its learned thresholds. Survival barely moves (97.2 to 95.7 at INT6), so the gate is not what makes features fragile. Llama-3.2-1B with seonglae's FaithfulSAE (14,336 latents, k=48, blocks.12.hook_resid_pre) follows the same graded curve but is more fragile; the SAE reconstructs well (FVU 0.27, L0 exactly 48), so this is not a loading artefact. Across Gemma depth, layer 12 is the most fragile of the three layers.");
 
 // ================================================================ 6. Restoration

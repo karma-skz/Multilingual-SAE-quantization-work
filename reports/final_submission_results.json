@@ -2,7 +2,7 @@
   "project_title": "Does Compression Forget Language? Language-Specific Feature Survival Under Quantization and Pruning in Multilingual LLMs",
   "institution": "IIIT Hyderabad",
   "submission_stage": "Final Submission",
-  "generated_at": "2026-10-21 19:50:41",
+  "generated_at": "2026-10-21 22:52:13",
   "hardware_and_environment": {
     "primary_model": "Gemma-2-2B (unsloth/gemma-2-2b bf16 mirror)",
     "sae_suite": "Gemma Scope (google/gemma-scope-2b-pt-res)",

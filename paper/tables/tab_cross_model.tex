@@ -5,7 +5,7 @@
 \begin{adjustbox}{max width=\linewidth}
 \begin{tabular}{lcccccc}
 \toprule
-Bits & Gemma JumpReLU surv. & $J$ & Gemma TopK-gate surv. & $J$ & Llama TopK surv. & $J$ \\
+Bits & Gemma JumpReLU surv. & $\mathcal{J}$ & Gemma TopK-gate surv. & $\mathcal{J}$ & Llama TopK surv. & $\mathcal{J}$ \\
 \midrule
 INT8 & 100.0 & 0.959 & 100.0 & 0.954 & 99.7 & 0.950 \\
 INT7 & 100.0 & 0.929 & 99.9 & 0.922 & 96.7 & 0.911 \\
@@ -15,6 +15,6 @@ INT4 & 28.5 & 0.497 & 28.0 & 0.493 & 11.3 & 0.269 \\
 \bottomrule
 \end{tabular}
 \end{adjustbox}
-\caption{\textbf{Cross-model / cross-gate survival} under per-output-channel RTN (chunked; Gemma $L{=}256$, Llama $L{=}512$, the SAE's training context). Gemma vs.\ Llama differ in model, SAE training data, depth fraction (12/26 vs.\ 12/16) and gate; the Gemma TopK-gate column changes \emph{only} the gate.}
+\caption{\textbf{Cross-model / cross-gate survival} under per-output-channel RTN (chunked; Gemma $L{=}256$, Llama $L{=}512$, the SAE's training context). Surv.: \% of FP-active features with $c_j>0.9$; $\mathcal{J}$: median per-feature firing-set Jaccard. Gemma vs.\ Llama differ in model, SAE training data, depth (read-out after 13 of 26 vs.\ 12 of 16 blocks) and gate; the Gemma TopK-gate column changes \emph{only} the gate.}
 \label{tab:cross_model}
 \end{table*}

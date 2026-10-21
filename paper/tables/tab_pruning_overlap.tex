@@ -14,6 +14,6 @@ Magnitude 16\% & 5.1 & 82.7 & 0.160 & 0.025 & $<$0.001 & 0.957 \\
 \bottomrule
 \end{tabular}
 \end{adjustbox}
-\caption{\textbf{Quantization vs.\ pruning.} Overlap of non-survived ($c_j\le0.9$) feature sets between RTN INT6 and each pruning condition. $J_0$: expected Jaccard for independent sets of the same sizes; $p$: hypergeometric test of excess overlap; $\rho$: Spearman of damage scores $1-c_j$. Raw $J$ is only meaningful relative to $J_0$ and at matched $\Delta$PPL \citep{duan2026perplexity}.}
+\caption{\textbf{Quantization vs.\ pruning} (Gemma-2-2B L12, chunked). $\Delta$PPL: perplexity change relative to FP; Surv.: \% of FP-active features with $c_j>0.9$. $J$: Jaccard overlap of the non-survived ($c_j\le0.9$) feature sets of RTN INT6 and each pruning condition; $J_0$: expected Jaccard for independent sets of the same sizes; $p$: hypergeometric test of excess overlap; $\rho$: Spearman of damage scores $1-c_j$. Raw $J$ is only meaningful relative to $J_0$ and at matched $\Delta$PPL \citep{duan2026perplexity}.}
 \label{tab:pruning_overlap}
 \end{table}
