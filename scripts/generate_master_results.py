@@ -121,6 +121,12 @@ PAPER_TABLES_DIR = REPO_ROOT / "paper" / "tables"
 DUAN_GEMMA_SURVIVED = {8: 99.090, 7: 81.257, 6: 51.302, 5: 27.716, 4: 12.402}
 BITS = [8, 7, 6, 5, 4]
 MAIN_RO = "L12_jumprelu"
+# All tables read the chunked (L=256) pass. In the first cluster run the
+# sliding-window pass (W=2048, scored positions 1536-2047) put the layer-12/20
+# Gemma Scope SAEs off-distribution (they were trained at context 1024): FP
+# reconstruction FVU 1.34 / 2.95 vs 0.23 chunked. `fp_sae_reconstruction` in
+# each run JSON records this; sliding numbers are reported only in the JSON.
+MODE = "chunked"
 
 
 def _load_phase0_runs() -> dict[str, dict]:
@@ -173,19 +179,19 @@ def _replication_table(run) -> str:
         c = f"RTN_INT{b}"
         rows.append([
             f"INT{b}", _pct(DUAN_GEMMA_SURVIVED[b]),
-            _pct(_get(_ro(run, "chunked", c, MAIN_RO), "pearson_all", "survived_pct")),
-            _pct(_get(_ro(run, "sliding", c, MAIN_RO), "pearson_all", "survived_pct")),
-            _pct(_get(_ro(run, "sliding", c, MAIN_RO), "pearson_active", "survived_pct")),
-            _num(_get(_ro(run, "sliding", c, MAIN_RO), "jaccard", "median")),
-            _pct(_get(_cond(run, "sliding", c), "delta_ppl_pct")),
+            _pct(_get(_ro(run, MODE, c, MAIN_RO), "pearson_all", "survived_pct")),
+            _num(_get(_ro(run, MODE, c, MAIN_RO), "pearson_all", "median")),
+            _pct(_get(_ro(run, MODE, c, MAIN_RO), "pearson_active", "survived_pct")),
+            _num(_get(_ro(run, MODE, c, MAIN_RO), "jaccard", "median")),
+            _pct(_get(_cond(run, MODE, c), "delta_ppl_pct")),
         ])
-    ntok = _get(_ro(run, "sliding", "RTN_INT8", MAIN_RO), "n_tokens") or _get(_ro(run, "chunked", "RTN_INT8", MAIN_RO), "n_tokens")
+    ntok = _get(_ro(run, MODE, "RTN_INT8", MAIN_RO), "n_tokens")
     cap = (rf"\textbf{{Phase-0 replication}} on Gemma-2-2B layer 12 (Gemma Scope 16k), WikiText-2, {ntok or 0:,} tokens. "
            r"Survived = \% of FP-active features with $c_j>0.9$. ``Duan'' is \citet{duan2026perplexity} Table~1 "
-           r"(chunked, $L{=}256$, 500k tokens). Act.-cond.\ restricts Pearson to tokens where the feature fires in "
+           r"(chunked, $L{=}256$, 500k tokens); ours is chunked $L{=}256$ with BOS. Act.-cond.\ restricts Pearson to tokens where the feature fires in "
            r"either model; $J$ is the per-feature firing-set Jaccard. Only the all-token columns are comparable to Duan.")
     return _table(cap, "tab:phase0_replication", "lcccccc",
-                  ["Bits", "Duan", "Ours chunk.", "Ours slid.", "Act.-cond.", r"Med.\ $J$", r"$\Delta$PPL\%"], rows)
+                  ["Bits", "Duan", "Survived", r"Med.\ $c_j$", "Act.-cond.", r"Med.\ $J$", r"$\Delta$PPL\%"], rows)
 
 
 def _reconciliation_table(runs) -> str | None:
@@ -230,17 +236,17 @@ def _cross_model_table(runs) -> str | None:
     for b in BITS:
         row = [f"INT{b}"]
         for _, run, ro in cols:
-            r = _ro(run, "sliding", f"RTN_INT{b}", ro)
+            r = _ro(run, MODE, f"RTN_INT{b}", ro)
             row += [_pct(_get(r, "pearson_all", "survived_pct")), _num(_get(r, "jaccard", "median"))]
         rows.append(row)
     header = ["Bits"] + [h for name, *_ in cols for h in (f"{name} surv.", "$J$")]
-    return _table(r"\textbf{Cross-model / cross-gate survival} under RTN (sliding window). Gemma vs.\ Llama differ "
+    return _table(r"\textbf{Cross-model / cross-gate survival} under per-output-channel RTN (chunked; Gemma $L{=}256$, Llama $L{=}512$, the SAE's training context). Gemma vs.\ Llama differ "
                   r"in model, SAE training data, depth fraction (12/26 vs.\ 12/16) and gate; the Gemma TopK-gate "
                   r"column changes \emph{only} the gate.",
                   "tab:cross_model", "l" + "cc" * len(cols), header, rows, wide=True)
 
 
-def _pruning_table(run, ro=MAIN_RO, mode="sliding") -> str | None:
+def _pruning_table(run, ro=MAIN_RO, mode=MODE) -> str | None:
     overlaps = _get(run, "results", mode, "rtn_vs_pruning_overlap", ro)
     if not overlaps:
         return None
@@ -267,7 +273,7 @@ def _pruning_table(run, ro=MAIN_RO, mode="sliding") -> str | None:
 
 
 def _token_budget_table(run) -> str | None:
-    mode = "chunked" if _get(run, "results", "chunked") else "sliding"
+    mode = MODE
     rows = []
     for b in (7, 6):
         r = _ro(run, mode, f"RTN_INT{b}", MAIN_RO)
@@ -290,9 +296,9 @@ def _layer_table(run) -> str | None:
                     key=lambda r: int(r[1:].split("_")[0]))
     if len(layers) < 2:
         return None
-    rows = [[f"INT{b}"] + [_pct(_get(_ro(run, "sliding", f"RTN_INT{b}", ro), "pearson_all", "survived_pct"))
+    rows = [[f"INT{b}"] + [_pct(_get(_ro(run, MODE, f"RTN_INT{b}", ro), "pearson_all", "survived_pct"))
                            for ro in layers] for b in BITS]
-    return _table(r"\textbf{Survival across depth} (Gemma Scope 16k residual SAEs, sliding window). Error "
+    return _table(r"\textbf{Survival across depth} (Gemma Scope 16k residual SAEs, per-output-channel RTN, chunked). Error "
                   r"accumulates with depth, so compare selective-vs-universal contrasts within a layer, not raw rates.",
                   "tab:layers", "l" + "c" * len(layers),
                   ["Bits"] + [f"Layer {ro[1:].split('_')[0]}" for ro in layers], rows)
@@ -372,6 +378,51 @@ def _restoration_tables(tag, run) -> dict[str, str | None]:
     return out
 
 
+def _fmt_p(p) -> str:
+    if p is None:
+        return "--"
+    if p < 1e-3:
+        exp = int(f"{p:.0e}".split("e")[1])
+        return rf"$<\!10^{{{exp + 1}}}$"
+    return f"{p:.3f}"
+
+
+def _matched_table(m) -> str | None:
+    """RQ1: selective vs. rate-and-peak-matched universal features, paired on
+    identical tokens (reports/phase1_survival_results_27lang_matched.json)."""
+    R = m.get("results_by_bitwidth", {})
+    rows = []
+    for b in BITS:
+        r = R.get(f"INT{b}")
+        if not r or b == 8:
+            continue
+        pa, ja = r["by_metric"]["pearson_all"], r["by_metric"]["jaccard"]
+        lr = _get(r, "logistic_regression", "pearson_all", "matched_pairs", "coefficients", "is_selective")
+        rows.append([
+            f"INT{b}",
+            _pct(pa["selective"]["survived_pct"]), _pct(pa["matched_universal"]["survived_pct"]),
+            f'{pa["mcnemar_survival"]["sel_only"]}/{pa["mcnemar_survival"]["univ_only"]}',
+            _fmt_p(pa["mcnemar_survival"]["p_value"]),
+            _pct(ja["selective"]["survived_pct"]), _pct(ja["matched_universal"]["survived_pct"]),
+            "--" if lr is None else f'{lr["odds_ratio"]:.2f} ({_fmt_p(lr["p_value"])})',
+        ])
+    if not rows:
+        return None
+    n = m.get("n_matched_pairs")
+    smd = _get(m, "balance_smd", "after_matching") or {}
+    return _table(
+        rf"\textbf{{Selective vs.\ matched universal survival}} ({n:,} pairs, Gemma-2-2B L12, FLORES \texttt{{devtest}}, "
+        r"each pair scored on the selective feature's peak-language tokens). Surv.: \% with score $>0.9$ for all-token "
+        r"$c_j$ and firing-set Jaccard $J$. Disc.: discordant pairs (only selective survives / only universal survives), "
+        r"exact McNemar $p$. OR: odds ratio for selectivity in a logistic regression on the matched pairs with log "
+        r"rate, peak and mean activation as covariates (near-separation at high bit-widths; read as approximate). "
+        rf"Standardized mean differences after matching: log rate {smd.get('log_rate', float('nan')):.2f}, "
+        rf"log peak {smd.get('log_peak', float('nan')):.2f}.",
+        "tab:matched_survival", "lccccccc",
+        ["Bits", r"Sel.\ $c_j$", r"Univ.\ $c_j$", "Disc.", "$p$", r"Sel.\ $J$", r"Univ.\ $J$", "OR ($p$)"], rows,
+        wide=True)
+
+
 def generate_final_results(output_file: str = "reports/final_submission_results.json") -> dict:
     master = generate_master_results()  # mid-submission file, unchanged
     master["submission_stage"] = "Final Submission"
@@ -398,6 +449,11 @@ def generate_final_results(output_file: str = "reports/final_submission_results.
     master["experiments"]["feature_restoration_patching"] = restoration
     for tag, run in restoration.items():
         tables |= _restoration_tables(tag, run)
+    matched_path = REPORTS_DIR / "phase1_survival_results_27lang_matched.json"
+    if matched_path.exists():
+        matched = json.loads(matched_path.read_text(encoding="utf-8"))
+        master["experiments"]["phase1_matched_survival"] = matched
+        tables["tab_matched_survival.tex"] = _matched_table(matched)
     PAPER_TABLES_DIR.mkdir(parents=True, exist_ok=True)
     written = []
     for name, tex in tables.items():

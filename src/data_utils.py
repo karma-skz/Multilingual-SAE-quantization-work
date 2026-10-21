@@ -65,8 +65,24 @@ PANEL_27: dict[str, LanguageInfo] = {
     "lao_Laoo": LanguageInfo("lao_Laoo", "Lao", "low", "Lao"),
 }
 
-# Alias cmn_Hans -> zho_Hans for backwards compatibility
+# The 27 canonical panel codes. Iterate over this, never over PANEL_27 itself:
+# PANEL_27 also holds the cmn_Hans alias below, so list(PANEL_27) has 28
+# entries with Mandarin twice (a bug that double-weighted Mandarin in the
+# selectivity mean and permutation null of one run).
+PANEL_LANGS: list[str] = list(PANEL_27)
+
+# Alias cmn_Hans -> zho_Hans for backwards compatibility (lookups only)
 PANEL_27["cmn_Hans"] = PANEL_27["zho_Hans"]
+
+
+def canonical_languages(codes) -> list[str]:
+    """Maps aliases to their canonical code and drops duplicates, keeping order."""
+    out: list[str] = []
+    for c in codes:
+        canon = PANEL_27[c].code if c in PANEL_27 else c
+        if canon not in out:
+            out.append(canon)
+    return out
 
 
 def ensure_flores_dataset(data_dir: Path = DATA_DIR) -> Path:

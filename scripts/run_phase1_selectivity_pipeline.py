@@ -26,7 +26,14 @@ sys.path.insert(0, str(REPO_ROOT))
 import numpy as np
 import torch
 
-from src.data_utils import PANEL_27, build_equalized_token_chunks, ensure_flores_dataset, load_sentences
+from src.data_utils import (
+    PANEL_27,
+    PANEL_LANGS,
+    build_equalized_token_chunks,
+    canonical_languages,
+    ensure_flores_dataset,
+    load_sentences,
+)
 from src.pipeline import ModelConfig, ResidualCapture, encode_texts, load_model_and_tokenizer, load_sae
 from src.survival import (
     compute_shuffled_null_threshold,
@@ -50,9 +57,9 @@ def run_selectivity_pipeline(
     if device is None:
         device = "cuda" if torch.cuda.is_available() else "cpu"
 
-    if languages is None:
-        # Default to full 27 panel if available, or allow subset
-        languages = list(PANEL_27.keys())
+    # Default to the canonical 27-language panel (not PANEL_27's keys, which
+    # include the cmn_Hans alias); de-duplicate any user-supplied alias too.
+    languages = canonical_languages(languages if languages is not None else PANEL_LANGS)
 
     print(f"=== Running Phase 1 Selectivity Extraction ===")
     print(f"Device: {device} | Languages: {len(languages)} | Target Tokens/Lang: {target_tokens_per_lang}")

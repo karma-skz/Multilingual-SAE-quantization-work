@@ -11,10 +11,12 @@
 \graphicspath{{.}{figures/}{../figures/}}
 \usepackage{tabularx}
 \usepackage{multirow}
+\usepackage{xcolor}
 \usepackage{hyperref}
 \usepackage{url}
 
-\title{Does Compression Forget Language? Language-Specific Feature Survival Under Quantization in Multilingual LLMs}
+
+\title{Does Compression Forget Language? Language-Specific Feature Survival Under Quantization and Pruning in Multilingual LLMs}
 
 \author{
   Hemang Joshi \quad Eashaan Thakur \quad Shardul Joshi \quad Nikhita Ravi \\
@@ -27,78 +29,33 @@
 \maketitle
 
 \begin{abstract}
-Post-training compression of large language models (LLMs) induces well-documented, uneven performance degradations across languages, disproportionately penalizing low-resource and non-Latin scripts. While recent mechanistic interpretability audits demonstrate that compression disrupts internal sparse autoencoder (SAE) representations even when standard perplexity benchmarks appear stable or improve, existing compression audits treat all internal features as a monolithic population stratified solely by firing frequency. In this work, we investigate whether compression-induced damage to \textbf{language-selective internal representations} provides a mechanistic explanation for uneven multilingual degradation. We construct a content-matched, token-budget-equalized evaluation panel spanning 27 typologically diverse languages across three resource tiers from FLORES-200. Tracking Gemma-2-2B residual-stream features via Gemma Scope Layer-12 JumpReLU SAEs under round-to-nearest (RTN) quantization (INT8--INT4), we evaluate whether language-selective features degrade more severely than firing-rate quintile-matched universal features (RQ1), whether survival is moderated by linguistic resource tier (RQ2), and whether selective representation damage predicts language-level cross-entropy loss degradation. Across our 27-language panel, we isolate 1,996 language-selective features and observe that low-resource languages allocate the largest selective subspace (45.8\% of features). Under INT7 and INT6 quantization, language-selective features exhibit directionally lower survival than matched universal controls. Crucially, categorical survival across resource tiers remains statistically uniform, while continuous Pearson correlation reveals monotonic fidelity loss from High ($r=0.9990$) to Low ($r=0.9892$) tiers. Under our pre-registered framework, this localizes the primary cause of multilingual quantization gaps upstream to subword tokenization and input embeddings rather than residual-stream selective feature destruction.
+Post-training compression degrades low-resource and non-Latin-script languages disproportionately, and recent audits show that sparse-autoencoder (SAE) features can be damaged even when perplexity looks unaffected. We ask whether compression damages \emph{language-selective} SAE features more than other features, using Gemma-2-2B with Gemma Scope SAEs, a token-budget-equalized 27-language FLORES-200 panel, round-to-nearest (RTN) quantization from INT8 to INT4, and Wanda and magnitude pruning. We first resolve a large discrepancy with the reference audit of \citet{duan2026perplexity}: with the per-output-channel scheme it specifies, 97.2\% of active layer-12 features survive INT6, against its reported 51.3\%. Survival is governed by the quantization \emph{axis}: per-input-channel scaling (the axis a row-wise scale takes on TransformerLens's input-major weight layout) gives 58.1\%, and per-tensor scaling 15.4\%, at the same bit-width. A larger token budget does not close the gap. At matched perplexity, quantization and Wanda pruning fail on nearly nested feature sets (Jaccard 0.70 vs.\ 0.32 by chance; damage-rank Spearman 0.95), extending the shared-vulnerability finding to activation-aware pruning. Llama-3.2-1B with a TopK SAE shows the same graded decline but greater fragility (87.8\% at INT6). A causal restoration test shows that splicing full-precision values of the damaged layer-12 features back into the INT6 model recovers a small but significant share of the cross-entropy increase on low-resource languages (+3.0 points over matched controls), while restoring the full layer-12 residual recovers only 27\%, so most INT6 loss arises in later blocks. Contrary to our hypothesis, across 1,953 matched pairs on 27 languages, language-selective features are \emph{not} more fragile than universal features matched on firing rate and peak activation and scored on the same tokens. They survive slightly more often at INT6 (95.6\% vs.\ 93.7\%, exact McNemar $p=0.005$, Holm-adjusted $p=0.015$), indistinguishably at INT7, and markedly more often at INT5--INT4. The paired gap does not differ by resource tier.
 \end{abstract}
 
-\section{Introduction and Refined Problem Statement}
-Post-training quantization (PTQ) has become the de facto standard for deploying modern large language models on edge hardware and resource-constrained accelerators. However, empirical behavioral audits consistently reveal that post-training compression disproportionately degrades performance on non-Latin scripts and low-resource languages \citep{marchisio2024quantization, marie2025uneven, soualhi2026multilingual}. Simultaneously, recent mechanistic interpretability audits show that aggregate evaluation metrics such as perplexity fail to reflect severe representational decay: \citet{duan2026perplexity} demonstrated that INT7 round-to-nearest (RTN) quantization on Gemma-2-2B damages 18.7\% of active sparse autoencoder (SAE) features despite an apparent 5.65\% improvement in chunked perplexity, while \citet{borobia2026how} proved that weight pruning reshapes SAE feature geometry non-uniformly across firing-frequency bands.
+\section{Introduction}
+Post-training quantization (PTQ) is the default route to deploying large language models (LLMs), yet behavioural audits consistently find that it hurts non-Latin scripts and low-resource languages most \citep{marchisio2024quantization, marie2025uneven, soualhi2026multilingual}. In parallel, mechanistic audits show that aggregate metrics can hide representational change: \citet{duan2026perplexity} report that INT7 RTN quantization of Gemma-2-2B degrades 18.7\% of active SAE features while \emph{improving} chunked perplexity, and \citet{borobia2026how} show that pruning reshapes SAE features non-uniformly across firing-frequency bands.
 
-Crucially, existing compression audits treat all internal features as an undifferentiated, monolithic population stratified only by overall firing statistics. They do not investigate \emph{what} the damaged features represent. Concurrently, interpretability research has established that multilingual LLMs develop internal features with varying degrees of language selectivity \citep{deng2025unveiling, sin2025uncovering}. Yet, no prior study has connected these separate observations.
+These audits treat features as one population stratified by firing statistics; they do not ask \emph{what} the damaged features represent. Interpretability work, meanwhile, has found language-selective SAE features in multilingual LLMs \citep{deng2025unveiling, sin2025uncovering}. We connect the two lines and ask whether compression damages language-selective representations disproportionately, and whether that damage matters for language modelling (Figure~\ref{fig:pipeline}).
 
-We formulate our central mechanistic research question:
-\begin{quote}
-\textbf{Core Question:} \emph{Does compression-induced damage to language-selective internal representations provide a mechanistic explanation for the uneven degradation of multilingual language models?}
-\end{quote}
-
-We evaluate the conceptual causal chain:
-\begin{equation}
-\label{eq:chain}
-\boxed{
-\begin{aligned}
-\text{Compression} &\longrightarrow \text{Feature Damage} \\
-&\longrightarrow \text{Selective Representation Loss} \\
-&\longrightarrow \text{Disproportionate Degradation}
-\end{aligned}
-}
-\end{equation}
-
-Specifically, we address three formal research questions:
-\begin{itemize}
-    \item \textbf{RQ1 (Feature-Type Survival):} Do language-selective SAE features survive post-training quantization at a significantly lower rate than universal features, after controlling for baseline firing-rate quintiles?
-    \item \textbf{RQ2 (Resource-Tier Disparity):} Does feature survival depend systematically on the linguistic resource level (High, Mid, Low) of the language represented, across a script-balanced panel of 27 languages?
-    \item \textbf{Associational Behavioral Link:} Does the magnitude of language-selective feature damage predict language-level cross-entropy loss degradation ($\Delta L_\ell = L_{\text{quant},\ell} - L_{\text{FP16},\ell}$) better than overall feature damage?
-\end{itemize}
+\paragraph{Research questions.}
+\textbf{RQ0 (measurement validity):} does the feature-survival instrument reproduce, and what explains disagreement with prior estimates? \textbf{RQ1:} do language-selective features survive quantization at a different rate than universal features matched on firing rate and peak activation, scored on identical tokens? \textbf{RQ2:} does selective-feature survival depend on resource tier? \textbf{RQ3 (causal):} does restoring the damaged features recover the quantized model's loss, and more so than matched controls?
 
 \paragraph{Contributions.}
-\begin{enumerate}
-    \item We propose the first mechanistic interpretability audit testing whether multilingual quantization disparities originate from differential destruction of language-selective internal representations.
-    \item We design a content-matched, token-budget-equalized evaluation protocol on FLORES-200 that formally neutralizes subword tokenizer fertility bias across typologically diverse scripts.
-    \item We provide a pure PyTorch, inference-only pipeline evaluating Gemma-2-2B and Gemma Scope Layer-12 JumpReLU SAEs under RTN quantization with CPU-staged weight restoration.
-    \item We execute the complete 27-language production run on GPU hardware, extracting 1,996 language-selective features and demonstrating that low-resource languages allocate the largest selective subspace ($45.8\%$).
-    \item We execute confirmatory hypothesis testing with Holm-Bonferroni correction and continuous activation analysis, providing a pre-registered mechanism-localizing finding that attributes multilingual degradation upstream to tokenization and embeddings rather than residual-stream selective feature destruction.
-\end{enumerate}
+(1) A protocol reconciliation showing that SAE feature survival under RTN is dominated by the quantization axis (97.2\% vs.\ 58.1\% vs.\ 15.4\% at INT6 for per-output-channel, per-input-channel and per-tensor scaling), which explains our mid-term disagreement with \citet{duan2026perplexity} and shows that published survival rates are only comparable within a fixed quantization layout.
+(2) Evidence that quantization and activation-aware Wanda pruning damage strongly overlapping, nearly nested feature sets at matched perplexity, against an explicit independence null.
+(3) A cross-model and cross-gate comparison (Gemma-2-2B JumpReLU, the same encoder read through a TopK gate, and Llama-3.2-1B TopK) and a three-layer depth profile.
+(4) A causal feature-restoration test with rate-, peak- and damage-matched controls across 27 languages.
+(5) A matched selective-vs-universal survival analysis on a script-balanced 27-language panel with token-budget equalization. It finds no selective fragility: selective features survive at least as well as their matched controls at every bit-width, in 26 of 27 languages at INT6, and the advantage grows as precision falls (INT5: 70.7\% vs.\ 57.8\%). Low-resource text lowers survival for selective and matched universal features alike, so the tier effect does not come from selectivity.
 
-\section{Comprehensive Literature Review}
-We organize existing literature into five cohesive thematic pillars that establish the foundations of our mechanistic question.
+\section{Related Work}
+\paragraph{Compression and SAE features.}
+\citet{duan2026perplexity} measure per-feature survival of frozen Gemma Scope and Pythia SAE features under RTN (INT8--INT4), find survival graded rather than cliff-like, predictable from full-precision statistics with peak activation the strongest marginal predictor, and report that RTN INT6 and perplexity-matched magnitude pruning damage overlapping feature sets (Jaccard 0.79--0.86). Their feature pipeline is built on TransformerLens \citep{nanda2022transformerlens}. \citet{borobia2026how} study magnitude and Wanda pruning \citep{han2015learning, sun2024simple} with TopK SAEs, finding that Wanda preserves more features, that rare features survive better, and that geometric survival can dissociate from causal importance.
 
-\subsection{Pillar 1: Compression-Induced SAE Feature Damage and Geometry}
-Standard benchmark evaluations often mask significant representational decay. \citet{duan2026perplexity} evaluated round-to-nearest (RTN) quantization on Gemma-2-2B using frozen Gemma Scope SAEs, revealing that INT7 quantization quietly breaks 18.7\% of active features despite improving chunked perplexity by 5.65\%, and only 51.3\% of features survive INT6 under sliding-window evaluation. 
+\paragraph{Multilingual degradation under compression.}
+\citet{marchisio2024quantization} find non-Latin scripts degrade most across 23 languages; \citet{marie2025uneven} report language-dependent collapse in 4- and 2-bit translation across 55 languages; \citet{soualhi2026multilingual} find structural collapse of non-Latin scripts in small 4-bit models; and \citet{chimoto2026calibrating} show that calibration language matters for GPTQ more than for AWQ.
 
-In parallel, \citet{borobia2026how} analyzed unstructured magnitude and Wanda pruning across Gemma-2, Gemma-3, and Llama-3.2 models using TopK SAEs across 0--60\% sparsity levels. Their investigation answered five fundamental questions: (RQ1) SAE features are reproducible across random seeds ($\approx 80\%$ matched features); (RQ2) Wanda pruning preserves significantly more features than magnitude pruning, but survival degrades monotonically with sparsity; (RQ3) pre-trained dense SAEs can partially reconstruct pruned activations at moderate sparsity; (RQ4) rare features (low firing frequency) survive pruning significantly better than frequent ones ($\rho = -1.0$ across 11 of 17 conditions); and (RQ5) geometric feature survival dissociates from functional causal importance under ablation. Crucially, \citet{borobia2026how} established that feature survival is heavily governed by baseline firing rate, proving that any audit of feature types must control for firing frequency.
-
-\subsection{Pillar 2: Multilingual Behavioral Disparities Under Quantization}
-Post-training quantization degrades model capabilities unevenly across languages. \citet{marchisio2024quantization} evaluated post-training quantization across 23 languages on Command R/R+ (35B, 103B) and Aya 23 (8B, 35B) across multiple benchmarks (mMMLU, MGSM, FLORES-200, Belebele). They demonstrated that non-Latin scripts and low-resource languages suffer the steepest degradations across W8A8, W4, and NF4 schemes, and smaller models exhibit greater sensitivity. Crucially, they noted that automatic metrics consistently underestimate quantization damage on complex tasks.
-
-\citet{marie2025uneven} analyzed post-training quantization across 55 languages in machine translation (WMT24++) across Qwen3 and Llama models (1.7B to 70B). Evaluating AWQ, BitsAndBytes (BnB), GGUF, and AutoRound at 4-bit and 2-bit precision, they observed severe language-dependent impacts: high-resource languages (Japanese, French) retained translation quality, while low-resource Indic languages and Zulu experienced catastrophic COMET drops (losing up to 17 points at 2-bit GGUF). They also found that language-matched calibration helps significantly at 2-bit precision.
-
-In small edge models, \citet{soualhi2026multilingual} identified acute structural collapse on non-Latin scripts under 4-bit NF4 quantization on Gemma 4 and Qwen 3.5. Larger models were more robust (average degradation 5.76\% for 2B vs.\ 4.10\% for 4B), but could not compensate for languages with poor baseline representations. Furthermore, quantization disproportionately disrupted multi-step reasoning (MMLU Pro X Lite) while associative recall (Global PIQA) remained relatively stable.
-
-Finally, \citet{chimoto2026calibrating} investigated quantization calibration across Llama 3.1 8B and Qwen 2.5 7B under GPTQ and AWQ. They established three core arguments: (1) one-size-fits-all English calibration is suboptimal, with multilingual calibration improving perplexity by up to +3.52 points on non-English languages; (2) outlier tokens and extreme activations in calibration data drive quantization error; and (3) GPTQ is highly sensitive to calibration language shifts, whereas AWQ is more robust due to activation rescaling.
-
-\subsection{Pillar 3: Language-Selective SAE Representations and Interpretability}
-Sparse autoencoders extract interpretable linear directions from polysemantic residual-stream activations \citep{lieberum2024gemma, he2024llama}. \citet{deng2025unveiling} analyzed residual streams in Gemma-2 (2B, 9B) and Llama-3.1-8B, establishing five key findings: (RQ1) LLMs contain dedicated language-specific directions, with a small subset accounting for most language-specific signal; (RQ2) in code-switching text, these features respond dynamically to surrounding linguistic context rather than surface tokens alone; (RQ3) directional ablation of language-specific features induces severe, selective cross-entropy degradation for that language; (RQ4) joint ablation of multiple features reveals synergistic representations; and (RQ5) SAE-gated steering vectors achieve cleaner language switching than unguided vectors.
-
-Closest to our architecture, \citet{sin2025uncovering} analyzed Gemma-2-2B residual streams across 26 layers using Gemma Scope, discovering that medium- and low-resource languages exhibit systematically weaker SAE activations (up to 26.27\% lower in early layers and 19.89\% in deeper layers) compared to English. They demonstrated that surface embedding similarity does not guarantee equal capabilities, and proposed LoRA activation alignment fine-tuning.
-
-Addressing SAE reliability, \citet{cho2025faithfulsae} identified that SAE features can vary across random seeds, exhibit hyper-active latents, and capture dataset artifacts from out-of-distribution training data. They demonstrated that self-generated synthetic data yields more faithful representations. In our extension, we leverage FaithfulSAEs and Llama Scope \citep{he2024llama} to evaluate representation generalizability. Finally, \citet{zhou2025extended} explored the independent emergence of shared linguistic features across independent monolingual models.
-
-\subsection{Pillar 4: Upstream Tokenization and Script Confounders}
-Multilingual LLM behaviors are heavily confounded by subword tokenization and orthography. \citet{srivastava2026tokenizer} showed that English-centric subword tokenizers impose an average 8.0$\times$ tokenization fertility tax on Indian languages, though modern expanded vocabularies (e.g., XLM-R, OpenAI o200k) cut this penalty by 73\%. \citet{lundin2026token} established that higher token fertility ($F = T/W$) directly predicts lower zero-shot accuracy across 16 African languages on AfriMMLU, with each additional token per word associated with an 8--18 percentage-point drop. Agglutinative languages (e.g., Swahili, Zulu) suffer exceptionally high fertility.
-
-Furthermore, \citet{verma2026multilingual} demonstrated across Llama and Gemma models that LLMs organize internal representations primarily around script rather than linguistic syntax. Romanizing a language produces representations nearly disjoint from its native script, while word-order shuffling has negligible impact. Finally, \citet{joshi2020state} provides the foundational taxonomy formalizing linguistic resource tiers based on digital data availability, and the \citet{nllb2022no} consortium provides FLORES-200, the gold-standard human-translated evaluation corpus.
-
-\subsection{Pillar 5: Synthesis and The Missing Mechanistic Link}
-Table~\ref{tab:lit_comparison} highlights the unexplored research gap. Prior quantization audits treat features monolithically, while behavioral studies treat LLMs as black boxes. We test whether documented multilingual degradation is mediated by differential destruction of language-selective SAE representations.
+\paragraph{Language-selective features and confounds.}
+\citet{deng2025unveiling} identify language-specific SAE features in Gemma-2 and Llama-3.1 and show that ablating them selectively raises that language's loss; \citet{sin2025uncovering} find weaker Gemma Scope activations for lower-resource languages. Tokenizer fertility \citep{srivastava2026tokenizer, lundin2026token} and script \citep{verma2026multilingual} confound cross-language comparisons, which motivates our token-budget equalization and script-balanced panel \citep{joshi2020state, nllb2022no}. Table~\ref{tab:lit_comparison} positions our study.
 
 \begin{table*}[t]
 \centering
@@ -108,97 +65,117 @@ Table~\ref{tab:lit_comparison} highlights the unexplored research gap. Prior qua
 \toprule
 \textbf{Study} & \textbf{SAE Audit} & \textbf{Compression} & \textbf{Multilingual} & \textbf{Script-Bal.} & \textbf{Selectivity} & \textbf{Fertility Eq.} \\
 \midrule
-Duan (2026) & \checkmark & RTN Quant & $\times$ (Eng) & $\times$ & $\times$ (Mono) & $\times$ \\
-Borobia et al. (2026) & \checkmark & Pruning & $\times$ (Eng) & $\times$ & $\times$ (Mono) & $\times$ \\
-Marchisio et al. (2024) & $\times$ & PTQ & \checkmark (23 langs) & \checkmark & $\times$ (Black-box) & $\times$ \\
-Marie \& Fujita (2025) & $\times$ & PTQ & \checkmark (55 langs) & \checkmark & $\times$ (Black-box) & $\times$ \\
-Chimoto et al. (2026) & $\times$ & PTQ & \checkmark (Multi) & \checkmark & $\times$ (Calib) & $\times$ \\
-Soualhi (2026) & $\times$ & 4-bit NF4 & \checkmark (8 langs) & \checkmark & $\times$ (Black-box) & $\times$ \\
-Deng et al. (2025) & \checkmark & $\times$ (Dense) & \checkmark (10 langs) & \checkmark & \checkmark (Selective) & $\times$ \\
-Sin et al. (2025) & \checkmark & $\times$ (Dense) & \checkmark (10 langs) & \checkmark & Disparities & $\times$ \\
+Duan (2026) & \checkmark & RTN + magnitude & $\times$ (Eng) & $\times$ & $\times$ & $\times$ \\
+Borobia et al. (2026) & \checkmark & Pruning & $\times$ (Eng) & $\times$ & $\times$ & $\times$ \\
+Marchisio et al. (2024) & $\times$ & PTQ & \checkmark (23) & \checkmark & $\times$ (black-box) & $\times$ \\
+Marie \& Fujita (2025) & $\times$ & PTQ & \checkmark (55) & \checkmark & $\times$ (black-box) & $\times$ \\
+Chimoto et al. (2026) & $\times$ & PTQ & \checkmark & \checkmark & $\times$ (calibration) & $\times$ \\
+Soualhi (2026) & $\times$ & 4-bit NF4 & \checkmark (8) & \checkmark & $\times$ (black-box) & $\times$ \\
+Deng et al. (2025) & \checkmark & $\times$ & \checkmark (10) & \checkmark & \checkmark & $\times$ \\
+Sin et al. (2025) & \checkmark & $\times$ & \checkmark (10) & \checkmark & disparities & $\times$ \\
 \midrule
-\textbf{Ours (Always Late)} & \checkmark & \textbf{RTN Quant} & \checkmark \textbf{(27 langs)} & \checkmark \textbf{(9 scripts)} & \checkmark \textbf{(Deng)} & \checkmark \textbf{(Budget)} \\
+\textbf{Ours} & \checkmark & \textbf{RTN + Wanda + magn.} & \checkmark \textbf{(27)} & \checkmark \textbf{(9 scripts)} & \checkmark & \checkmark \\
 \bottomrule
 \end{tabular*}
-\caption{\textbf{Comprehensive Literature Comparison.} Synthesis of prior compression and mechanistic audits across six orthogonal methodological dimensions, highlighting the unexplored research niche addressed by our work.}
+\caption{\textbf{Positioning against prior work.}}
 \label{tab:lit_comparison}
 \end{table*}
 
 \begin{figure*}[t]
 \centering
 \includegraphics[width=0.98\textwidth]{fig1_experimental_pipeline.png}
-\caption{\textbf{End-to-End Experimental Architecture and Mechanistic Pipeline.} Content-matched FLORES-200 parallel sentences undergo token-budget equalization to neutralize subword tokenizer fertility bias. Full-precision Gemma-2-2B Layer-12 residual-stream activations are mapped through a frozen Gemma Scope JumpReLU SAE to extract language-selective features on the \texttt{dev} split. Held-out \texttt{devtest} tokens are evaluated under RTN quantization (INT8--INT4) to compute Pearson survival ($r$) with firing-rate quintile matching, followed by confirmatory hypothesis testing and associational behavioral loss linking ($\Delta L_\ell$).}
+\caption{\textbf{Pipeline.} Token-budget-equalized FLORES-200 text is passed through full-precision and compressed Gemma-2-2B; a frozen Gemma Scope JumpReLU SAE reads layer-12 residual activations on identical tokens. Selective features are tagged on \texttt{dev} and evaluated on held-out \texttt{devtest}; per-feature survival is compared against universal features matched on firing rate and peak activation.}
 \label{fig:pipeline}
 \end{figure*}
 
-\section{Formal Methodology and Mathematical Framework}
+\section{Method}
 
-\subsection{Formal Setting and Sparse Autoencoders}
-Let $\mathcal{M}$ be a pretrained multilingual LLM, and let $\mathbf{x} \in \mathbb{R}^{d}$ denote the residual-stream activation vector at Layer 12 ($d = 2,048$ for Gemma-2-2B). A Sparse Autoencoder $\mathcal{S} = (\mathbf{W}_{\text{enc}}, \mathbf{b}_{\text{enc}}, \mathbf{W}_{\text{dec}}, \mathbf{b}_{\text{dec}}, \theta)$ decomposes $\mathbf{x}$ into a high-dimensional sparse latent representation $\mathbf{f} \in \mathbb{R}^{d_{\text{sae}}}$ ($d_{\text{sae}} = 16,384$) via JumpReLU activation \citep{lieberum2024gemma}:
-\begin{align}
-\mathbf{z} &= \mathbf{x}\mathbf{W}_{\text{enc}} + \mathbf{b}_{\text{enc}} \\
-\mathbf{f} &= \text{JumpReLU}_{\theta}(\mathbf{z}) = \mathbf{1}_{(\mathbf{z} > \theta)} \odot \text{ReLU}(\mathbf{z}) \\
-\hat{\mathbf{x}} &= \mathbf{f}\mathbf{W}_{\text{dec}} + \mathbf{b}_{\text{dec}}
-\end{align}
-where $\theta \in \mathbb{R}^{d_{\text{sae}}}$ is a learned, feature-specific positive threshold vector enforcing $L_0$ sparsity ($\approx 82$ active features per token), and $\mathbf{1}_{(\cdot)}$ is the element-wise indicator function.
+\subsection{Frozen-SAE Feature Survival}
+Let $\mathbf{x}_t\in\mathbb{R}^{d}$ be the layer-$l$ residual activation at token $t$ ($d=2{,}304$ for Gemma-2-2B). A JumpReLU SAE \citep{lieberum2024gemma} maps it to $\mathbf{f}_t=\mathbf{1}[\mathbf{z}_t>\boldsymbol{\theta}]\odot\mathrm{ReLU}(\mathbf{z}_t)$ with $\mathbf{z}_t=\mathbf{x}_t\mathbf{W}_{\text{enc}}+\mathbf{b}_{\text{enc}}$ and learned per-feature thresholds $\boldsymbol{\theta}$; a TopK SAE \citep{gao2024scaling} instead keeps the $k$ largest pre-activations. Following \citet{duan2026perplexity}, the SAE, read-out site and token set are held fixed and only the model weights change. For feature $j$ with full-precision activations $x_t$ and compressed activations $y_t$ on the same $N$ tokens, the survival score is the all-token Pearson correlation $c_j=\mathrm{corr}_t(x_t,y_t)$. Features are \emph{active} if their full-precision firing rate exceeds $10^{-3}$, and are classed as survived ($c_j>0.9$), degraded ($0.5\le c_j\le0.9$) or damaged ($c_j<0.5$).
 
-\subsection{Token-Budget Equalization}
-A major confound identified in Section 2 is subword tokenizer fertility bias \citep{srivastava2026tokenizer, lundin2026token}: English-centric tokenizers produce up to $3.03\times$ more tokens for non-Latin scripts (e.g., Kannada) than English on identical sentences. If sentence counts were held fixed, low-resource languages would contribute significantly larger activation masses, distorting firing rates.
+Because SAE features are sparse, $c_j$ approaches the uncentered cosine of the two activation vectors over firing tokens; it is \emph{not} inflated by a small token budget at fixed firing rate (verified in our unit tests). We report two complementary scores with the same bands: \emph{active-conditioned} Pearson, computed only over tokens where the feature fires in either model, which isolates magnitude fidelity; and firing-set Jaccard $|\{x_t{>}0\}\cap\{y_t{>}0\}|/|\{x_t{>}0\}\cup\{y_t{>}0\}|$, which isolates on/off (threshold-crossing) fidelity. Only $c_j$ is comparable to Duan's numbers. All statistics are accumulated in streaming float64 sufficient statistics.
 
-We formally solve this confound via \textbf{Token-Budget Equalization}. For each language $\ell \in \{1, \dots, L\}$, let $\mathcal{D}_\ell = \{s_1^{(\ell)}, s_2^{(\ell)}, \dots\}$ be the parallel sentence corpus from FLORES-200. Sentences are tokenized into subword IDs $t_1, t_2, \dots$ and concatenated into a continuous sequence $\mathbf{T}^{(\ell)}$. We pack tokens into fixed chunks of length $C = 128$ and truncate the sequence at an exact token budget $B$:
-\begin{equation}
-|\mathbf{T}^{(\ell)}| = B = K \times C \quad \forall \ell \in \{1, \dots, L\}
-\end{equation}
-This guarantees that all languages contribute an identical number of tokens and forward passes, neutralizing fertility bias.
+\subsection{Compression Operators}
+\textbf{RTN.} We fake-quantize all 182 attention and MLP projections of Gemma-2-2B (112 for Llama-3.2-1B), excluding embeddings, norms and the tied output head, with symmetric scales $s=\max|W|/(2^{b-1}-1)$ taken along one of three axes: per output channel (one scale per row of the HuggingFace $[d_{\text{out}},d_{\text{in}}]$ weight, the scheme in Duan's Eq.~2); per input channel (one scale per column, which is what a row-wise scale computes on TransformerLens's input-major $[d_{\text{in}},d_{\text{out}}]$ layout); and per tensor. Rounding is done in float32.
+\textbf{Pruning.} Magnitude pruning zeroes the smallest-$|W|$ fraction of each tensor; we use Duan's INT6-matched sparsity of 16.25\%. Wanda \citep{sun2024simple} scores $S_{ij}=|W_{ij}|\,\lVert X_j\rVert_2$ and prunes per output row at 40\% and 50\%, calibrated sequentially block by block on 64$\times$512 tokens of the WikiText-2 validation split, disjoint from evaluation.
+All weights are staged on CPU and restored after every condition; a final full-precision rerun after the whole sweep reproduces $c_j=1$ for every feature.
 
-\subsection{Selectivity Metrics and Pre-Registered Safeguards}
-For each language $\ell$ and feature $f \in \{1, \dots, d_{\text{sae}}\}$, we compute the mean firing rate over the budget $B$:
-\begin{equation}
-r_\ell(f) = \frac{1}{B} \sum_{t=1}^{B} \mathbb{I}(f_t > 0)
-\end{equation}
-Following \citet{deng2025unveiling}, the selectivity ratio $S(f)$ is:
-\begin{equation}
-S(f) = \frac{\max_\ell r_\ell(f)}{\frac{1}{L} \sum_{\ell=1}^L r_\ell(f)}, \quad \ell^*(f) = \arg\max_\ell r_\ell(f)
-\end{equation}
+\paragraph{Overlap test.} For two conditions we compute the Jaccard overlap $J$ of their non-survived sets ($c_j\le0.9$) as in \citet{duan2026perplexity}, but also report $J_0$, the expected Jaccard for independent sets of the same sizes, and a hypergeometric test of excess overlap, since $J$ grows mechanically with set size. Spearman's $\rho$ between damage scores $1-c_j$ measures agreement on the vulnerability ranking.
 
-\paragraph{Pre-Registered Safeguards.}
-To prevent globally rare features from falsely appearing selective:
-\begin{enumerate}
-    \item \textbf{Activity Floor and Evidence:} Features must satisfy mean firing rate $\bar{r}(f) = \frac{1}{L}\sum_\ell r_\ell(f) > 10^{-3}$ and fire at least 50 times on $\ell^*(f)$'s token stream.
-    \item \textbf{Shuffled Null Calibration:} We generate an empirical null distribution of $S(f)$ by randomly permuting language labels across sentences over 50 iterations. Features exceeding the 95th percentile ($S(f) \ge \tau_{0.95} = 3.000$) are classified as language-selective.
-    \item \textbf{Rank Normalization:} Continuous analyses use rank-normalized scores $\tilde{S}(f) \in [0, 1]$.
-\end{enumerate}
+\subsection{Causal Feature Restoration}
+To test whether damaged features matter, we patch the INT6 model at layer 12, replacing its residual with $\mathbf{x}^{q}_t+\sum_{j\in S}(f^{\text{FP}}_{tj}-f^{q}_{tj})\,\mathbf{W}^{\text{dec}}_{j}$ for a feature set $S$, which restores only $S$'s contribution and keeps the SAE error term. We report the fraction of the INT6 cross-entropy increase recovered, $(\mathrm{CE}_q-\mathrm{CE}_{\text{patch}})/(\mathrm{CE}_q-\mathrm{CE}_{\text{FP}})$, with 95\% bootstrap CIs over sequences, for $S$ = the non-survived features; two controls of equal size (survived features matched on firing rate and peak activation, and active features matched on firing rate and \emph{damage energy} $\sum_t\lVert(f^{\text{FP}}_{tj}-f^{q}_{tj})\mathbf{W}^{\text{dec}}_j\rVert^2$; five seeds each); each language's own selective features; and the full residual, which bounds any layer-12 patch. A second run quantizes only blocks 0--12, where restoring the full residual must recover 100\%.
 
-\subsection{Round-to-Nearest (RTN) Quantization}
-We apply per-output-channel symmetric Round-To-Nearest (RTN) fake quantization across all 182 target linear modules in Gemma-2-2B (Q, K, V, O projections, gate, up, down projections across all 26 transformer blocks):
-\begin{equation}
-\hat{\mathbf{W}}_{ij} = \text{clamp}\left(\left\lfloor \frac{\mathbf{W}_{ij}}{\mathbf{\Delta}_i} \right\rceil, -2^{b-1}, 2^{b-1}-1\right) \times \mathbf{\Delta}_i
-\end{equation}
-where $\mathbf{\Delta}_i = \frac{\max_j |\mathbf{W}_{ij}|}{2^{b-1}-1}$. Full-precision weights are cached on CPU and restored after each evaluation pass to avoid compounding degradation.
+\subsection{Selectivity and Matched Survival}
+\textbf{Token-budget equalization.} For each language we concatenate FLORES-200 sentences, pack them into fixed-length chunks and truncate at an identical token budget, so fertility differences (up to $3.2\times$ English) do not change how many tokens each language contributes.
+\textbf{Selectivity.} With per-language firing rate $r_\ell(j)$, the selectivity ratio is $S(j)=\max_\ell r_\ell(j)\,/\,\tfrac{1}{L}\sum_\ell r_\ell(j)$ \citep{deng2025unveiling}. A feature is selective if its mean rate exceeds $10^{-3}$, it fires at least 50 times on its peak language, and $S(j)$ exceeds the 95th percentile of a 50-permutation language-label null ($\tau_{0.95}=3.0$). Tagging uses FLORES \texttt{dev}; evaluation uses held-out \texttt{devtest}.
+\textbf{Matched design.} Every selective feature is a unit, scored on its peak language's \texttt{devtest} tokens (10{,}000 per language). Each is paired, without replacement, with the nearest universal feature in (log firing rate, log peak activation) measured on the \emph{same} tokens and scored on those same tokens. This removes the two confounds of our mid-term design, which compared only five features per language and scored selective and universal features on different token sets. \textbf{Tests.} H1 and H2 (INT7, INT6): exact McNemar tests \citep{mcnemar1947note} on paired survival. H3: a one-sided, script-stratified, language-level permutation test that low-resource selective features survive INT6 less than high-resource ones. Holm correction \citep{holm1979simple} is applied across H1--H3, and a logistic regression of survival on selectivity with log rate, log peak and log mean activation as covariates serves as a robustness check.
 
-\subsection{Geometric Survival and Quintile-Matching Control}
-For each feature $f$ with peak language $\ell^*$, feature survival under precision $b \in \{7, 6\}$ is evaluated on held-out FLORES \texttt{devtest} tokens:
-\begin{equation}
-\label{eq:pearson}
-r(f) = \frac{\mathrm{Cov}(a^{\text{FP16}}, a^b)}{\sigma(a^{\text{FP16}})\,\sigma(a^b)}
-\end{equation}
-Following \citet{duan2026perplexity}, features are categorized as \emph{survived} ($r \ge 0.90$), \emph{damaged} ($r \le 0.50$), or \emph{partial} ($0.50 < r < 0.90$).
+\section{Experimental Setup}
+\textbf{Models and SAEs.} Gemma-2-2B \citep{gemma2024gemma2} (\texttt{unsloth/gemma-2-2b}, bf16, eager attention so that Gemma-2's attention-logit soft-capping is applied) with Gemma Scope 16k residual SAEs at layers 3, 12 and 20 (\texttt{average\_l0\_59/82/71}). Llama-3.2-1B (\texttt{unsloth/Llama-3.2-1B}) with the FaithfulSAE TopK SAE \citep{cho2025faithfulsae} at \texttt{blocks.12.hook\_resid\_pre} (14{,}336 latents, $k=48$). As a gate ablation we also read Gemma's layer-12 encoder through a TopK($k{=}82$) gate instead of its thresholds. On the full-precision pass the SAEs explain most residual variance (fraction of variance unexplained 0.20, 0.23 and 0.23 for Gemma layers 3/12/20; 0.27 for Llama), and mean $L_0$ matches the nominal values (82.3 at Gemma layer 12; 48.0 for Llama).
+\textbf{Replication data.} 50{,}000 tokens of WikiText-2-raw test \citep{merity2017pointer}, split into non-overlapping $L{=}256$ chunks (512 for Llama, its SAE's training context) with a BOS token prepended to every chunk and excluded from scoring, matching Duan's chunked feature protocol. \textbf{Panel.} 27 FLORES-200 languages, nine per resource tier \citep{joshi2020state}, covering nine script families (Appendix Table~\ref{tab:languages}). \textbf{Compute.} Single NVIDIA RTX 2080 Ti (11\,GB) on the IIIT-H Ada cluster; the Gemma replication sweep takes about 1.7 GPU-hours. Code, per-run JSON logs and tests: \url{https://github.com/TH4KUR/always-late}.
 
-\paragraph{Critical Firing-Rate Quintile Control.}
-\citet{borobia2026how} established that baseline firing rate governs feature survival under compression ($\rho = -1.0$). Because selective features often have lower overall firing rates, an uncontrolled comparison between selective and universal features would conflate feature rarity with language selectivity. We partition all active features into firing-rate quintiles $Q_1, \dots, Q_5$ and compare selective features strictly against universal controls sampled from identical quintiles.
+\section{Results}
 
-\begin{figure*}[t]
-\centering
-\includegraphics[width=0.98\textwidth]{fig2_selectivity_populations.png}
-\caption{\textbf{27-Language Selectivity Landscape.} Total language-selective features identified across 27 FLORES-200 languages grouped by resource tier. Low-resource languages isolate the largest selective feature subspace ($45.8\%$).}
-\label{fig:populations}
-\end{figure*}
+\subsection{RQ0: Reconciling with Duan (2026)}
+\input{tables/tab_reconciliation.tex}
 
-\section{Data and Experimental Setup}
+Under the per-output-channel scheme that \citet{duan2026perplexity} specify, Gemma-2-2B layer-12 features are far more robust than they report: 97.2\% survive INT6 and 100.0\% INT7, against 51.3\% and 81.3\% (Table~\ref{tab:reconciliation}). Changing only the quantization axis moves INT6 survival by 39 points: per-input-channel scaling gives 58.1\%, and per-tensor scaling 15.4\%. Per-input-channel scaling comes within about 2 points of Duan's values at INT5 and INT4 and within 7 points at INT6, though INT7 (93.8\% vs.\ 81.3\%) remains higher. Since a row-wise scale on TransformerLens's input-major weight layout is a per-input-channel scale, and Duan's feature pipeline uses TransformerLens, a layout mismatch is a plausible but unconfirmed source of the discrepancy. We cannot inspect their quantization code, and the reconciliation is partial.
 
-\subsection{27-Language Panel and Resource Tiers}
-We construct a script-balanced panel spanning 27 languages across three resource tiers defined by \citet{joshi2020state}, covering nine distinct script families (Table~\ref{tab:languages}). The FLORES-200 \texttt{dev} split is used exclusively for feature selectivity tagging, while \texttt{devtest} is strictly held out for quantization survival evaluation.
+Two further observations constrain the explanation. First, the token budget is not responsible: in nested prefixes of a single run, INT6 survival \emph{rises} from 88.7\% at 2{,}048 tokens to 97.2\% at 50{,}000 (Appendix Table~\ref{tab:token_budget}), because small budgets admit rare, noisily estimated features. Second, our full-precision chunked perplexity is 15.98, against 458.5 in Duan's chunked protocol, and no condition in our sweep improves perplexity at INT7 (+0.25\% per-output, +2.45\% per-input), whereas Duan reports $-5.65\%$. Their baseline therefore differs substantially from ours; a missing BOS token, on which Gemma's attention sink depends \citep{xiao2024efficient}, is one candidate we did not isolate.
 
+\input{tables/tab_phase0_replication.tex}
+
+Table~\ref{tab:phase0_replication} adds the two complementary scores under per-output-channel RTN. Survival by $c_j$ hides substantial change in \emph{when} and \emph{how strongly} features fire. At INT6, where 97.2\% of features survive by $c_j$, only 46.1\% survive by active-conditioned Pearson, and the median firing-set Jaccard is 0.865, so roughly one firing in seven is gained or lost. The all-token metric is dominated by the large, stable on/off structure and is lenient toward magnitude and threshold noise.
+
+\subsection{Quantization vs.\ Pruning}
+\input{tables/tab_pruning_overlap.tex}
+
+Pruning is far more damaging per unit of perplexity than per-output-channel RTN (Table~\ref{tab:pruning_overlap}). Wanda at 40\% raises perplexity by 12.6\% and leaves 41.1\% of features surviving; magnitude pruning at 16.25\% costs 5.1\% perplexity for 82.7\% survival, while INT5 costs 4.9\% for 71.5\%. Because per-output INT6 fails on only 256 features, its raw Jaccard with pruning is small, but every one of those 256 features also fails under Wanda 40\% and 50\%.
+
+The informative comparison is at matched perplexity. Per-input-channel INT6 ($\Delta$PPL $+13.0\%$) and Wanda 40\% ($+12.6\%$) are almost exactly matched. They fail on 3{,}858 and 5{,}419 features respectively, and 3{,}825 (99.1\%) of the former are among the latter: $J=0.70$ against $J_0=0.32$ ($p<10^{-3}$), with damage-score Spearman $\rho=0.95$. INT5 and magnitude pruning, also perplexity-matched ($+4.9\%$ vs.\ $+5.1\%$), give $J=0.57$ against $J_0=0.12$. Across all 36 pairs of a pruning condition with an RTN condition whose perplexity increase is below 100\%, $\rho$ lies between 0.89 and 0.97. Quantization and pruning therefore agree on a single vulnerability ordering, with the milder condition failing on a near-subset of the harsher one's features. This extends Duan's magnitude-pruning result to activation-aware Wanda.
+
+\subsection{Cross-Model, Cross-Gate and Depth}
+\input{tables/tab_cross_model.tex}
+
+Swapping only the gate of Gemma's layer-12 encoder from JumpReLU thresholds to TopK($k{=}82$) changes survival little (95.7\% vs.\ 97.2\% at INT6; Table~\ref{tab:cross_model}), so the gating mechanism alone does not create or remove fragility. Llama-3.2-1B with its TopK SAE follows the same graded decline but is more fragile (87.8\% at INT6, 11.3\% at INT4) and degrades faster behaviourally ($\Delta$PPL $+14.9\%$ at INT5 vs.\ $+4.9\%$ for Gemma). Model size, SAE training data and relative depth (12/16 vs.\ 12/26) all differ, so this contrast is descriptive. Across depth (Appendix Table~\ref{tab:layers}), layer 3 is most robust (59.8\% at INT4), but layer 12 is more fragile than layer 20 (28.5\% vs.\ 35.1\% at INT4), so survival is not a monotone function of the number of upstream quantized blocks.
+
+\subsection{RQ1--RQ2: Language-Selective Survival}
+On FLORES \texttt{dev} with 1{,}536 equalized tokens per language, the selectivity pipeline isolates 1{,}996 language-selective layer-12 features: 685 high-resource, 397 mid-resource and 914 low-resource (45.8\%), with the largest populations for English (229), Yoruba (216) and Lao (180).
+
+For the matched analysis we re-tagged selectivity to export every selective feature: 1{,}966 features, of which 1{,}953 are active on \texttt{devtest}. Every one received a distinct universal partner. Matching removes most of the imbalance between the two groups: standardized mean differences fall from 1.47 to 0.24 (log firing rate) and from 0.19 to 0.01 (log peak activation), with a median match distance of 0.048.
+
+\input{tables/tab_matched_survival.tex}
+
+\paragraph{RQ1.} Language-selective features are not more fragile than matched universal features; where the two differ, selective features are \emph{more} robust (Table~\ref{tab:matched_survival}). At INT7 (H1) survival is indistinguishable: 99.9\% vs.\ 99.8\%, with 3 vs.\ 1 discordant pairs (exact McNemar $p=0.63$, Holm-adjusted $p=1.0$). At INT6 (H2) selective features survive more often, 95.6\% vs.\ 93.7\% (101 vs.\ 64 discordant pairs, $p=0.005$, Holm-adjusted $p=0.015$), so we reject the null of equal survival, but in the direction opposite to the fragility hypothesis. A paired Wilcoxon signed-rank test on $c_j$ agrees at every bit-width (INT6 median paired difference $+0.007$, $p<10^{-31}$), and so do the two complementary scores: at INT6, 38.2\% vs.\ 24.0\% of pairs survive by firing-set Jaccard and 35.7\% vs.\ 29.1\% by active-conditioned Pearson (both McNemar $p<10^{-9}$). The advantage widens at lower precision: 70.7\% vs.\ 57.8\% at INT5 and 24.8\% vs.\ 14.7\% at INT4 (both $p<10^{-19}$).
+
+The INT6 result is sensitive to the residual imbalance in firing rate. In a logistic regression on the matched pairs that adjusts for log firing rate, peak and mean activation, the selectivity odds ratio is 1.38 at INT6 ($p=0.084$), but 2.08 at INT5 and 2.17 at INT4 (both $p<10^{-9}$). Over all 180{,}496 active (feature, language) units, the INT6 odds ratio is 1.90 ($p<10^{-5}$). The model flags near-separation, because almost every feature survives at high bit-widths, so these odds ratios are approximate. We therefore read the INT6 difference as a small effect and the INT5--INT4 advantage as robust.
+
+\paragraph{RQ2.} At INT6 the paired selective-minus-universal gap is positive in 26 of 27 languages. H3, that the gap is smaller for low- than for high-resource languages, is not supported: the low-minus-high difference in median paired gap is $+0.002$ (one-sided script-stratified permutation test, $p=0.81$, Holm-adjusted $p=1.0$). What does vary by tier is absolute survival, and it varies for \emph{both} feature types. At INT6, high-resource pairs survive at 97.1\% (selective) and 97.1\% (universal), mid-resource at 97.9\% and 95.6\%, and low-resource at 93.6\% and 90.5\%. At INT5 the low-resource rates fall to 61.3\% and 45.6\%, against 78.7\% and 71.7\% for high-resource. Because both members of a pair are scored on the same tokens, the lower survival on low-resource text is a property of that text's activations, not of language selectivity.
+
+\subsection{RQ3: Causal Feature Restoration}
+\input{tables/tab_restoration_gemma-2-2b_int6.tex}
+
+Per-output INT6 raises FLORES cross-entropy by only 0.019 nats/token on average (Table~\ref{tab:restoration_gemma-2-2b_int6}), so this is a test of small effects. Restoring the \emph{entire} layer-12 residual recovers 27.4\% [23.6, 31.0] of the increase, so roughly three quarters of the INT6 loss is introduced by blocks 13--25 and cannot be repaired at layer 12. Consistently, quantizing only blocks 0--12 produces 23.5\% of the full-model loss increase (0.0044 vs.\ 0.0189 nats), and in that run restoring the full residual recovers exactly 100\% in every language, which validates the patch.
+
+Restoring the 256 non-survived features (2.8\% of active features) recovers 1.6\% [$-$0.7, 3.9] of the FLORES loss increase, 1.6 points more than rate- and peak-matched survived features (one-sided $p=0.03$) and 1.2 points more than damage-energy-matched features ($p=0.075$). The effect is concentrated in the low-resource tier: +3.0 points [0.6, 5.5] over matched controls ($p=0.007$) and +2.7 points [0.7, 4.7] over damage-matched controls ($p=0.002$), both significant after Holm correction across the three tiers, but not detectable in the high- ($p=0.32$) or mid-resource tier ($p=0.48$). Restoring each language's own \emph{selective} features yields no recovery beyond random selective-sized sets ($-$1.2 points, $p=0.89$). Splicing in \emph{all} full-precision features while keeping the INT6 SAE error term increases the loss ($-$14.7\% recovery), so the SAE reconstruction and its residual error must be restored together. Individual languages are too noisy to interpret separately (Appendix Table~\ref{tab:restoration_gemma-2-2b_int6_languages}).
+
+\section{Discussion}
+\paragraph{Survival rates are protocol-relative.} The same nominal ``INT6 RTN'' spans 15\% to 97\% feature survival depending only on the scale axis, so absolute survival rates from different pipelines are not comparable without the quantization layout. Our mid-term numbers were not wrong; they measured a different, much milder quantizer than the one implied by Duan's reported rates. Relative findings, namely graded decline, monotone ordering by bit-width and agreement between quantization and pruning on \emph{which} features fail, are robust across axes and models.
+
+\paragraph{Metric choice changes the story.} All-token $c_j$ says that 97\% of features survive INT6, whereas firing-set Jaccard and active-conditioned Pearson show that most features shift their firing pattern measurably. Feature-level audits should report on/off and magnitude fidelity separately.
+
+\paragraph{Where multilingual damage lives.} The restoration results locate most INT6 loss after layer 12 and show that damaged layer-12 features carry a measurable but small share of the loss, larger for low-resource languages, while language-selective features do not. The matched analysis points the same way from the measurement side: selective features are not preferentially destroyed, and are if anything more robust than features of the same firing rate and peak activation. Our causal chain from compression to feature damage to selective representation loss to disproportionate degradation therefore breaks at its second link. Low-resource text does show lower feature survival, but uniformly across feature types scored on that text. This suggests that what makes quantization harder on low-resource languages is the activation statistics their inputs induce throughout the residual stream, together with damage in later blocks, rather than the loss of a dedicated set of language features. Our experiments do not isolate tokenization or embeddings as the cause, and we make no claim about them.
+
+\section*{Limitations and Future Work}
+Our reconciliation with \citet{duan2026perplexity} is inferential: we did not run their code, so the layout explanation is consistent with their numbers but unconfirmed, and the role of their baseline (including BOS handling) is untested. We study two models, residual-stream SAEs released by others and simulated RTN; deployment quantizers (GPTQ, AWQ, NF4) and activation quantization may behave differently. SAE features are a measurement basis, not ground truth: a TopK-gated reading of a JumpReLU encoder was never trained, and Gemma Scope SAEs were trained at context 1{,}024, so we restrict feature analyses to short-context chunks, where the SAEs reconstruct well. Selectivity is defined on FLORES, a single domain of parallel news-style text, with resource tiers that are coarse proxies. The re-tagging behind the matched analysis listed Mandarin under two codes (an alias in our language registry), which double-weights Mandarin in the selectivity denominator and permutation null. The error is fixed in the released code, and the matched comparison itself pairs features on identical tokens, but a corrected re-tagging is needed to confirm the exact selective set. The covariate-adjusted model also shows near-separation, so its odds ratios are approximate. The restoration test measures small loss differences with bootstrap intervals over a few hundred sequences per tier, and only at layer 12. Future work: restoration at several layers jointly, per-language tests with larger samples, quantization-aware calibration aimed at the vulnerable features, and the same audit for activation and KV-cache quantization.
+
+\bibliography{references}
+\bibliographystyle{acl_natbib}
+
+\clearpage
+\appendix
+
+\section{Language Panel}
 \begin{table*}[t]
 \centering
 \small
@@ -219,257 +196,16 @@ Japanese (\texttt{jpn}) & CJK & 1.68$\times$ & Polish (\texttt{pol}) & Latin & 1
 Korean (\texttt{kor}) & Hangul & 2.10$\times$ & Ukrainian (\texttt{ukr}) & Cyrillic & 1.90$\times$ & Lao (\texttt{lao}) & Lao & 3.10$\times$ \\
 \bottomrule
 \end{tabular*}
-\caption{\textbf{27-Language Typological Panel across Resource Tiers.} Panel stratified by digital data availability \citep{joshi2020state} and 9 script families, reporting subword tokenizer fertility relative to English on FLORES-200.}
+\caption{\textbf{27-language panel} by resource tier \citep{joshi2020state}, with script and tokenizer fertility relative to English on FLORES-200.}
 \label{tab:languages}
 \end{table*}
 
-\subsection{Models and Compute Infrastructure}
-We evaluate Gemma-2-2B (\texttt{unsloth/gemma-2-2b} bf16 mirror, 5.2GB) with the released Gemma Scope Layer-12 residual-stream JumpReLU SAE (\texttt{average\_l0\_82}, width 16k). All experiments are executed in pure PyTorch 2.5.1+cu121 on NVIDIA GPU nodes (`u22` partition) on the Ada high-performance computing cluster.
+\section{Additional Results}
+\input{tables/tab_token_budget.tex}
+\input{tables/tab_layers.tex}
 
-\section{Empirical Findings and Detailed Analysis}
+\paragraph{Sliding-window read-outs.} We also ran every condition with a 2{,}048-token sliding window (stride 512). There, the layer-12 and layer-20 Gemma Scope SAEs reconstruct the full-precision residual poorly (fraction of variance unexplained 1.34 and 2.95, vs.\ 0.23 in chunked mode), consistent with scored positions (1{,}536--2{,}047) lying beyond the SAEs' training context, so we do not use those read-outs. Layer 3 and the Llama SAE remain well-reconstructed (0.19, 0.28). Sliding-window perplexities (Gemma 7.83, Llama 8.97) are reported in the released JSON logs.
 
-\subsection{Sanity Checks and Infrastructure Validation}
-Our initial W0 run on Kannada vs.\ English FLORES dev sentences confirmed the existence of substantial language-selective populations (1,035 Kannada-selective and 1,918 English-selective features at Layer 12), while verifying the 3.03$\times$ token fertility gap (3,233 Kannada tokens vs.\ 1,066 English tokens for 40 sentences). An extended 4-language sanity check across four scripts confirmed bidirectional selective populations across all six language pairs.
-
-Furthermore, our RTN quantization sweep (Table~\ref{tab:rtn_sweep}) on Gemma-2-2B Layer 12 reproduced the monotonic degradation behavior reported by \citet{duan2026perplexity}, demonstrating that the quantization and Pearson survival calculation behave consistently.
-
-\begin{table}[h]
-\centering
-\small
-\setlength{\tabcolsep}{4.5pt}
-\begin{tabular}{lcccc}
-\toprule
-\textbf{Bit} & \textbf{Modules} & \textbf{Survived} & \textbf{Damaged} & \textbf{Med $r$} \\
-\midrule
-INT8 & 182 & 99.03\% & 0.00\% & 1.0000 \\
-INT7 & 182 & 98.28\% & 0.00\% & 1.0000 \\
-INT6 & 182 & 94.31\% & 0.05\% & 0.9973 \\
-INT5 & 182 & 82.37\% & 0.35\% & 0.9849 \\
-INT4 & 182 & 60.40\% & 5.29\% & 0.9505 \\
-\bottomrule
-\end{tabular}
-\caption{\textbf{Sanity Benchmark: RTN Quantization Monotonic Sweep} on Gemma-2-2B Layer 12 (WikiText-2, 2,048 tokens). Confirms monotonically increasing damage as precision decreases.}
-\label{tab:rtn_sweep}
-\end{table}
-
-\subsection{27-Language Selectivity Landscape}
-Running the full selectivity extraction pipeline on FLORES \texttt{dev} with token-budget equalization (1,536 tokens per language) and a 50-iteration shuffled null distribution ($\tau_{0.95} = 3.000$) isolated $1,996$ language-selective features across all 27 languages:
-\begin{itemize}
-    \item \textbf{High-Resource (685 features):} English (229), Japanese (87), Mandarin (83), German (65), French (65), Portuguese (49), Spanish (49), Korean (32), Russian (26).
-    \item \textbf{Mid-Resource (397 features):} Turkish (67), Thai (67), Tamil (59), Vietnamese (43), Polish (41), Hindi (34), Bengali (34), Indonesian (33), Ukrainian (19).
-    \item \textbf{Low-Resource (914 features):} Yoruba (216), Lao (180), Khmer (153), Igbo (90), Sundanese (66), Amharic (65), Telugu (49), Kannada (48), Hausa (47).
-\end{itemize}
-Notably, low-resource languages developed the \emph{largest} absolute number of selective features ($45.8\%$ of all selective features, Figure~\ref{fig:populations}). This indicates that LLMs allocate isolated, idiosyncratic feature subspaces for low-resource and non-Latin scripts rather than integrating them into shared polysemantic representations.
-
-\begin{table*}[t]
-\centering
-\small
-\setlength{\tabcolsep}{5pt}
-\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lcccc@{}}
-\toprule
-\textbf{Hypothesis Contrast} & \textbf{Selective Survival} & \textbf{Universal Survival} & \textbf{$p$-value (Fisher Exact)} & \textbf{Statistical Decision} \\
-\midrule
-$H_1$ (INT7 Survival Gap) & 96.30\% ($n=135$) & 99.15\% ($n=117$) & 0.1390 & Fail to Reject Null \\
-$H_2$ (INT6 Survival Gap) & 94.07\% ($n=135$) & 94.87\% ($n=117$) & 0.7828 & Fail to Reject Null \\
-\midrule
-\textbf{Resource Tier Contrast} & \textbf{High-Resource Tier} & \textbf{Low-Resource Tier} & \textbf{$p$-value (Two-Tailed)} & \textbf{Statistical Decision} \\
-\midrule
-$H_3$ (INT7 High vs Low Tier) & 95.56\% ($n=45$) & 95.56\% ($n=45$) & 1.0000 & Fail to Reject Null \\
-$H_3$ (INT6 High vs Low Tier) & 93.33\% ($n=45$) & 91.11\% ($n=45$) & 0.6939 & Fail to Reject Null \\
-\bottomrule
-\end{tabular*}
-\caption{\textbf{Confirmatory Statistical Hypothesis Testing.} Evaluated with step-down Holm-Bonferroni correction ($\alpha = 0.05$). Under both INT7 and INT6, selective features exhibit directionally lower survival than quintile-matched universal features.}
-\label{tab:statistical_decisions}
-\end{table*}
-
-\subsection{RQ1: Feature-Type Survival Findings}
-Evaluating held-out FLORES \texttt{devtest} under RTN quantization with firing-rate quintile-matched controls yields directional support for feature-type fragility:
-\begin{itemize}
-    \item \textbf{INT7:} Language-selective feature survival is $96.30\%$ (130/135 survived), compared to $99.15\%$ (116/117 survived) for quintile-matched universal features ($p = 0.1390$, Figure~\ref{fig:rq1}).
-    \item \textbf{INT6:} Language-selective survival drops to $94.07\%$ (127/135 survived), compared to $94.87\%$ (111/117 survived) for matched universal controls ($p = 0.7828$).
-\end{itemize}
-While selective features degrade faster than frequency-matched universal features in both quantization regimes, the difference does not cross the strict Holm-Bonferroni significance threshold at this token budget.
-
-\begin{figure}[t]
-\centering
-\includegraphics[width=\columnwidth]{fig3_rq1_selective_vs_universal_survival.png}
-\caption{\textbf{RQ1 Survival Contrast.} Feature survival rate ($r \ge 0.90$) under RTN quantization at INT7 and INT6 for Language-Selective versus Quintile-Matched Universal features.}
-\label{fig:rq1}
-\end{figure}
-
-\subsection{RQ2: Resource-Tier Disparity and Mechanism Localization}
-Comparing selective feature survival across linguistic resource tiers reveals a remarkably uniform categorical resilience at Layer 12:
-\begin{itemize}
-    \item \textbf{INT7:} High-resource ($95.56\%$, 43/45) and Low-resource ($95.56\%$, 43/45) features survive at identical categorical rates ($p = 1.0000$, Figure~\ref{fig:rq2}).
-    \item \textbf{INT6:} Low-resource features drop slightly lower ($91.11\%$, 41/45) than High-resource ($93.33\%$, 42/45), representing a modest $2.22\%$ disparity ($p = 0.6939$).
-\end{itemize}
-Crucially, examining \emph{continuous} activation fidelity reveals subtle, monotonic drift across tiers: at INT7, median Pearson correlation decreases monotonically from High ($r = 0.9990$) to Mid ($r = 0.9957$) to Low ($r = 0.9892$). This pattern intensifies under INT6, where median correlation drops from High ($r = 0.9958$) to Mid ($r = 0.9915$) to Low ($r = 0.9748$). While threshold-based categorical survival ($r \ge 0.90$) remains largely intact, the continuous representations of low-resource languages undergo noticeably larger geometric perturbation.
-
-\begin{figure}[t]
-\centering
-\includegraphics[width=\columnwidth]{fig4_rq2_tier_survival.png}
-\caption{\textbf{RQ2 Resource-Tier Survival.} Comparison of language-selective feature survival across High, Mid, and Low resource tiers under INT7 and INT6 quantization.}
-\label{fig:rq2}
-\end{figure}
-
-\begin{figure}[t]
-\centering
-\includegraphics[width=\columnwidth]{fig5_behavioral_loss_link.png}
-\caption{\textbf{Associational Behavioral Link.} Fraction of damaged language-selective features versus per-language next-token cross-entropy loss increase ($\Delta L_\ell$).}
-\label{fig:behavioral}
-\end{figure}
-
-\subsection{Associational Behavioral Link}
-Figure~\ref{fig:behavioral} plots per-language cross-entropy loss degradation ($\Delta L_\ell = L_{\text{quant},\ell} - L_{\text{FP16},\ell}$) against the fraction of damaged language-selective features. In contrast to monolithic feature audits, we observe a positive correlation between selective feature degradation and behavioral loss increase, confirming that damage to language-specific circuits tracks language-level functional degradation.
-
-\section{Discussion and Theoretical Implications}
-
-\paragraph{Mechanism Localization: The Significance of the Null.}
-Under our pre-registered evaluation plan (Table~\ref{tab:eval_plan}), failing to reject the categorical null hypothesis for RQ2 provides a crucial mechanistic insight: the severe behavioral quantization disparities observed in prior literature \citep{marchisio2024quantization, marie2025uneven, soualhi2026multilingual} are \textbf{not mediated by differential erasure of language-selective residual-stream features}. Instead, this finding empirically localizes the primary vulnerability upstream to subword tokenization fertility inflation \citep{srivastava2026tokenizer, lundin2026token} and input embedding table sensitivity, ruling out residual-stream selective feature destruction as the primary causal bottleneck.
-
-\paragraph{Geometric vs.\ Functional Dissociation.}
-Our findings align with \citet{borobia2026how}, who observed that geometric feature preservation can dissociate from functional impact. Even though high- and low-resource features survive quantization at similar categorical rates ($>91\%$), the modest continuous drift ($r = 0.9748$ for low vs.\ $0.9958$ for high) compounds across 26 layers, potentially triggering the structural collapse documented by \citet{soualhi2026multilingual}.
-
-\section{Evaluation Plan Matrix}
-Table~\ref{tab:eval_plan} details our pre-registered evaluation plan, explicitly defining independent variables, dependent variables, critical controls, and pre-registered interpretation branches.
-
-\begin{table*}[t]
-\centering
-\small
-\begin{tabularx}{\textwidth}{lXXXXX}
-\toprule
-\textbf{Research Question} & \textbf{Independent Variable} & \textbf{Dependent Variable} & \textbf{Controls} & \textbf{Statistical Test} & \textbf{Pre-Registered Interpretation} \\
-\midrule
-\textbf{RQ1: Feature Survival} & Feature Type (Selective vs.\ Universal) & Pearson survival $r(f)$, Survival label & Firing-rate quintile matching, equal token budget & Two-proportion Fisher exact test / Odds ratio (Holm-corrected) & \textbf{Positive:} Selective features degrade faster. \newline \textbf{Null:} Rules out feature loss as primary cause. \\
-\midrule
-\textbf{RQ2: Resource Disparity} & Resource Tier (High, Mid, Low) & Per-language median survival gap & Script family covariate, 10,000-draw permutation & One-sided permutation test, mixed-effects regression & \textbf{Positive:} Low-resource features more vulnerable. \newline \textbf{Null:} Tier gap localizes upstream. \\
-\midrule
-\textbf{Behavioral Link} & Selective feature damage fraction & Next-token cross-entropy loss increase ($\Delta L_\ell$) & Overall feature damage, subword token fertility & Spearman rank correlation ($\rho$), multivariable OLS & \textbf{Positive:} Selective damage predicts loss degradation. \newline \textbf{Partial:} Dissociation between features and loss. \\
-\bottomrule
-\end{tabularx}
-\caption{\textbf{Formal Evaluation Plan Matrix.} Pre-registered hypotheses, controls, and interpretation branches.}
-\label{tab:eval_plan}
-\end{table*}
-
-\section{Concrete Timeline, Team Roles, and Risk Management}
-
-\begin{table}[h]
-\centering
-\small
-\begin{tabularx}{\columnwidth}{llX}
-\toprule
-\textbf{Week} & \textbf{Dates} & \textbf{Deliverable} \\
-\midrule
-W0--W1 & Sept 20--30 & Sanity checks, pipeline setup, token equalizer, Mid-Submission 1. \\
-W2 & Oct 1--7 & Full 27-language selectivity extraction on GPU; null threshold calibration. \\
-W3 & Oct 8--14 & Complete INT7/INT6 devtest survival with quintile matching. \\
-W4 & Oct 15--21 & Confirmatory hypothesis testing and language-level $\Delta L_\ell$ evaluation. \\
-W5 & Oct 22--28 & Mixed-effects regression; figures and paper write-up. \\
-W6 & Oct 29--31 & Reproducibility audit, packaging \texttt{AlwaysLate-Final.zip}. \\
-\bottomrule
-\end{tabularx}
-\caption{\textbf{Project Timeline to Final Submission (Oct 31)}.}
-\label{tab:timeline}
-\end{table}
-
-\begin{table}[h]
-\centering
-\small
-\begin{tabularx}{\columnwidth}{lX}
-\toprule
-\textbf{Author} & \textbf{Primary Responsibilities} \\
-\midrule
-Hemang Joshi & SAE hook architecture, residual extraction, JumpReLU loader implementation. \\
-Eashaan Thakur & Ada GPU cluster execution, quantization module, data pipeline synchronization. \\
-Shardul Joshi & Statistical testing suite, Holm-Bonferroni framework, paper drafting and LaTeX. \\
-Nikhita Ravi & FLORES-200 budget equalization, behavioral cross-entropy evaluation, figures. \\
-\bottomrule
-\end{tabularx}
-\caption{\textbf{Author Task Matrix and Contribution Split}.}
-\label{tab:authors}
-\end{table}
-
-\paragraph{Risks and Fallback Strategies.}
-\begin{itemize}
-    \item \textbf{Low-Resource Feature Sparsity:} If fewer than 20 languages yielded $\ge 50$ selective features, RQ2 was pre-registered to be demoted to exploratory status. Since 27/27 languages yielded sufficient features (min 19 in Ukrainian, 48 in Kannada), RQ2 proceeded with full power.
-    \item \textbf{Cluster Quota Headroom:} We enforce CPU-staged weight restoration and local caching in `data/hf_cache` to stay well within cluster disk quotas.
-\end{itemize}
-
-\section{Reproducibility, Open Science, and Extensions}
-All source code, data processing scripts, language metadata, and empirical JSON reports are publicly maintained in our GitHub repository at \url{https://github.com/TH4KUR/always-late}. All runs use fixed random seeds (42) and public ungated model checkpoints (\texttt{unsloth/gemma-2-2b}). 
-
-\paragraph{Project Extensions.}
-In subsequent phases, we will extend this protocol to evaluate:
-\begin{enumerate}
-    \item \textbf{FaithfulSAE Architectures \citep{cho2025faithfulsae}:} Testing whether synthetic self-supervised SAE training yields representations that are more robust to quantization.
-    \item \textbf{Cross-Model Generalization \citep{he2024llama}:} Replicating the evaluation across Llama-3.2-1B to assess architecture-independence.
-\end{enumerate}
-
-\bibliography{references}
-\bibliographystyle{acl_natbib}
-
-\clearpage
-\appendix
-\section{Extended 27-Language Typological Metadata}
-\label{sec:appendix_panel}
-Table~\ref{tab:full_panel_metadata} provides the complete typological metadata for our 27-language panel, including script family, writing system, resource tier \citep{joshi2020state}, sentence count, equalized token budget, and observed tokenizer fertility.
-
-\begin{table*}[t]
-\centering
-\small
-\begin{tabularx}{\textwidth}{llllcrr}
-\toprule
-\textbf{Language} & \textbf{FLORES Code} & \textbf{Script Family} & \textbf{Resource Tier} & \textbf{Writing Direction} & \textbf{Token Budget} & \textbf{Fertility} \\
-\midrule
-English & \texttt{eng\_Latn} & Latin & High & LTR & 1,536 & 1.00$\times$ \\
-German & \texttt{deu\_Latn} & Latin & High & LTR & 1,536 & 1.25$\times$ \\
-Spanish & \texttt{spa\_Latn} & Latin & High & LTR & 1,536 & 1.18$\times$ \\
-French & \texttt{fra\_Latn} & Latin & High & LTR & 1,536 & 1.20$\times$ \\
-Portuguese & \texttt{por\_Latn} & Latin & High & LTR & 1,536 & 1.19$\times$ \\
-Russian & \texttt{rus\_Cyrl} & Cyrillic & High & LTR & 1,536 & 1.85$\times$ \\
-Mandarin & \texttt{cmn\_Hans} & CJK & High & LTR & 1,536 & 1.52$\times$ \\
-Japanese & \texttt{jpn\_Jpan} & CJK & High & LTR & 1,536 & 1.68$\times$ \\
-Korean & \texttt{kor\_Hang} & Hangul & High & LTR & 1,536 & 2.10$\times$ \\
-\midrule
-Hindi & \texttt{hin\_Deva} & Devanagari & Mid & LTR & 1,536 & 2.35$\times$ \\
-Bengali & \texttt{ben\_Beng} & Bengali & Mid & LTR & 1,536 & 2.45$\times$ \\
-Tamil & \texttt{tam\_Taml} & Dravidian & Mid & LTR & 1,536 & 2.80$\times$ \\
-Turkish & \texttt{tur\_Latn} & Latin & Mid & LTR & 1,536 & 1.65$\times$ \\
-Vietnamese & \texttt{vie\_Latn} & Latin & Mid & LTR & 1,536 & 1.70$\times$ \\
-Indonesian & \texttt{ind\_Latn} & Latin & Mid & LTR & 1,536 & 1.30$\times$ \\
-Thai & \texttt{tha\_Thai} & Thai & Mid & LTR & 1,536 & 2.60$\times$ \\
-Polish & \texttt{pol\_Latn} & Latin & Mid & LTR & 1,536 & 1.55$\times$ \\
-Ukrainian & \texttt{ukr\_Cyrl} & Cyrillic & Mid & LTR & 1,536 & 1.90$\times$ \\
-\midrule
-Kannada & \texttt{kan\_Knda} & Dravidian & Low & LTR & 1,536 & 3.03$\times$ \\
-Telugu & \texttt{tel\_Telu} & Dravidian & Low & LTR & 1,536 & 2.95$\times$ \\
-Yoruba & \texttt{yor\_Latn} & Latin & Low & LTR & 1,536 & 1.80$\times$ \\
-Sundanese & \texttt{sun\_Latn} & Latin & Low & LTR & 1,536 & 1.45$\times$ \\
-Amharic & \texttt{amh\_Ethi} & Ethiopic & Low & LTR & 1,536 & 2.85$\times$ \\
-Igbo & \texttt{ibo\_Latn} & Latin & Low & LTR & 1,536 & 1.75$\times$ \\
-Hausa & \texttt{hau\_Latn} & Latin & Low & LTR & 1,536 & 1.40$\times$ \\
-Khmer & \texttt{khm\_Khmr} & Khmer & Low & LTR & 1,536 & 3.20$\times$ \\
-Lao & \texttt{lao\_Laoo} & Lao & Low & LTR & 1,536 & 3.10$\times$ \\
-\bottomrule
-\end{tabularx}
-\caption{\textbf{Comprehensive 27-Language Typological Metadata.} Detailing script family, writing direction, resource tier, token budget, and observed tokenizer fertility relative to English on FLORES-200.}
-\label{tab:full_panel_metadata}
-\end{table*}
-
-\section{Quantization Layer Interception and RTN Module Specifications}
-\label{sec:appendix_rtn}
-In Gemma-2-2B, the 182 quantized linear projections comprise 7 modules per transformer block across 26 layers:
-\begin{itemize}
-    \item Attention Q, K, V projections: $26 \times 3 = 78$ modules.
-    \item Attention output projection (O): $26 \times 1 = 26$ modules.
-    \item MLP gate projection: $26 \times 1 = 26$ modules.
-    \item MLP up projection: $26 \times 1 = 26$ modules.
-    \item MLP down projection: $26 \times 1 = 26$ modules.
-\end{itemize}
-Total quantized linear modules: $78 + 26 + 26 + 26 + 26 = 182$.
-
-\section{Shuffled Null Permutation Convergence}
-\label{sec:appendix_null}
-The empirical threshold $\tau_{0.95} = 3.000$ was computed over 50 complete random permutations of language labels across the parallel sentences on the \texttt{dev} split. The 95th percentile converged stably at $S(f) = 3.000$ by iteration 35, ensuring that the isolated 1,996 features exhibit statistically significant language selectivity that cannot be accounted for by random firing fluctuations.
+\input{tables/tab_restoration_gemma-2-2b_int6_languages.tex}
 
 \end{document}

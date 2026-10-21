@@ -218,3 +218,12 @@ def test_chunked_windows():
     wins = make_windows(list(range(1000)), "chunked", 256)
     assert [len(w.input_ids) for w in wins] == [256, 256, 256, 232]
     assert all(w.score_start == 0 for w in wins)
+
+
+def test_panel_has_27_canonical_languages_despite_alias():
+    from src.data_utils import PANEL_27, PANEL_LANGS, canonical_languages
+
+    assert len(PANEL_LANGS) == 27 and len(set(PANEL_LANGS)) == 27
+    assert "cmn_Hans" in PANEL_27 and "cmn_Hans" not in PANEL_LANGS
+    assert canonical_languages(["eng_Latn", "zho_Hans", "cmn_Hans"]) == ["eng_Latn", "zho_Hans"]
+    assert canonical_languages(list(PANEL_27)) == PANEL_LANGS

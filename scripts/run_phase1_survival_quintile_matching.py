@@ -33,7 +33,7 @@ sys.path.insert(0, str(REPO_ROOT))
 import numpy as np
 import torch
 
-from src.data_utils import PANEL_27, build_equalized_token_chunks, load_sentences
+from src.data_utils import PANEL_27, build_equalized_token_chunks, canonical_languages, load_sentences
 from src.feature_stats import SurvivalAccumulator
 from src.matched_survival import METRICS, analyze_matched_units, log_covariates, match_selective_units
 from src.pipeline import ModelConfig, ResidualCapture, encode_texts, load_model_and_tokenizer, load_sae
@@ -230,6 +230,13 @@ def run_survival_pipeline(
     sel_data = json.loads(sel_path.read_text(encoding="utf-8"))
     if languages is None:
         languages = list(sel_data["languages"].keys())
+    if len(canonical_languages(sel_data["languages"])) != len(sel_data["languages"]):
+        # A report listing both zho_Hans and its cmn_Hans alias was built over
+        # 28 "languages" with Mandarin counted twice; its selectivity scores and
+        # null threshold are not the 27-language ones the paper describes.
+        raise ValueError(f"{sel_path} lists a language twice under an alias; regenerate it with "
+                         "scripts/run_phase1_selectivity_pipeline.py (fixed to use PANEL_LANGS)")
+    languages = canonical_languages(languages)
     selective = load_selective_features(sel_data, allow_top5_fallback)
     selectivity_s = None
     if sel_data.get("feature_table_npz") and (REPO_ROOT / sel_data["feature_table_npz"]).exists():
