@@ -29,3 +29,20 @@ reports/raw/
 *.tar.gz
 *.zip
 
+
+# Test / tooling caches
+.pytest_cache/
+
+# LaTeX build products (compile on Overleaf or locally; keep sources only)
+*.aux
+*.bbl
+*.blg
+*.log
+*.out
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.toc
+
+# Explicit: multi-GB HuggingFace cache (also covered by data/* above)
+data/hf_cache/

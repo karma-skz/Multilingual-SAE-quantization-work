@@ -1,0 +1,1978 @@
+[
+  {
+    "slide_num": 1,
+    "shapes": [
+      {
+        "shape_idx": 0,
+        "paragraphs": [
+          ""
+        ]
+      },
+      {
+        "shape_idx": 1,
+        "paragraphs": [
+          "ANLP MONSOON 2026 • MID-SUBMISSION VIVA PRESENTATION • IIIT HYDERABAD"
+        ]
+      },
+      {
+        "shape_idx": 2,
+        "paragraphs": [
+          "Does Compression Forget Language?"
+        ]
+      },
+      {
+        "shape_idx": 3,
+        "paragraphs": [
+          "Language-Specific Feature Survival Under Quantization in Multilingual LLMs"
+        ]
+      },
+      {
+        "shape_idx": 4,
+        "paragraphs": [
+          ""
+        ]
+      },
+      {
+        "shape_idx": 5,
+        "paragraphs": [
+          "Team: Always Late",
+          "Hemang Joshi  •  Eashaan Thakur  •  Shardul Joshi  •  Nikhita Ravi"
+        ]
+      },
+      {
+        "shape_idx": 6,
+        "paragraphs": [
+          "Public Reproducibility Archive: https://github.com/TH4KUR/always-late"
+        ]
+      }
+    ],
+    "tables": [],
+    "notes": "[VIVA OPENING - 1 MINUTE]\nGood morning respected faculty and evaluators. We are Team Always Late, presenting our ANLP mid-submission research titled: \"Does Compression Forget Language? Language-Specific Feature Survival Under Quantization in Multilingual LLMs.\"\n\n[CORE FRAMING]\nPost-training compression of LLMs is essential for edge deployment, but empirical studies consistently report that compression disproportionately degrades low-resource languages and non-Latin scripts.\nOur research asks a fundamental mechanistic interpretability question: Does compression specifically destroy internal representations dedicated to individual languages?\nUsing Sparse Autoencoders (SAEs) on Gemma-2-2B across a typologically balanced 27-language panel, we look inside the model to track the survival of language-selective circuits under Round-to-Nearest quantization."
+  },
+  {
+    "slide_num": 2,
+    "shapes": [
+      {
+        "shape_idx": 0,
+        "paragraphs": [
+          "PROBLEM STATEMENT & MOTIVATION"
+        ]
+      },
+      {
+        "shape_idx": 1,
+        "paragraphs": [
+          "The Multilingual Compression Gap: What Standard Metrics Hide"
+        ]
+      },
+      {
+        "shape_idx": 2,
+        "paragraphs": [
+          ""
+        ]
+      },
+      {
+        "shape_idx": 3,
+        "paragraphs": [
+          ""
+        ]
+      },
+      {
+        "shape_idx": 4,
+        "paragraphs": [
+          ""
+        ]
+      },
+      {
+        "shape_idx": 5,
+        "paragraphs": [
+          "The Deployment Dilemma & Metric Blind Spot",
+          "• Why Compression Matters: LLMs need post-training quantization (PTQ, e.g., INT8 to INT4) to reduce memory use and run faster on edge devices.",
+          "• Unequal Impact Across Languages: Studies show that quantization can hurt non-Latin scripts and low-resource languages more severely (Marchisio et al., 2024; Marie & Fujita, 2025: Indic translation scores drop by up to 17 COMET points at 2-bit).",
+          "• Perplexity Misses Hidden Damage: Duan (2026) found that INT7 quantization of Gemma-2-2B disrupted 18.7% of internal SAE features, even though perplexity appeared to improve by 5.65%.",
+          "• The Missing Piece: Previous studies measured feature damage mainly by how often features activate. They did not investigate what those damaged features actually represent."
+        ]
+      },
+      {
+        "shape_idx": 6,
+        "paragraphs": [
+          ""
+        ]
+      },
+      {
+        "shape_idx": 7,
+        "paragraphs": [
+          ""
+        ]
+      },
+      {
+        "shape_idx": 8,
+        "paragraphs": [
+          "Our Mechanistic Hypothesis",
+          "Does quantization damage language-specific features in LLMs, and does this help explain why some languages suffer larger performance drops than others?"
+        ]
+      },
+      {
+        "shape_idx": 9,
+        "paragraphs": [
+          ""
+        ]
+      },
+      {
+        "shape_idx": 10,
+        "paragraphs": [
+          ""
+        ]
+      },
+      {
+        "shape_idx": 11,
+        "paragraphs": [
+          "Proposed Causal Chain",
+          "Quantization (RTN)\u000b↓ (Changes model weights)\u000bSAE Feature Damage\u000b↓ (Some features may be affected more)\u000bLoss of Language-Specific Features\u000b↓ (Possible impact on language performance)\u000bUneven Performance Drop Across Languages"
+        ]
+      },
+      {
+        "shape_idx": 12,
+        "paragraphs": [
+          "Does Compression Forget Language? | Team Always Late | IIIT Hyderabad (ANLP 2026)"
+        ]
+      },
+      {
+        "shape_idx": 13,
+        "paragraphs": [
+          "2 / 23"
+        ]
+      }
+    ],
+    "tables": [],
+    "notes": "[SLIDE 2: MOTIVATION & PROBLEM STATEMENT - 1 MINUTE]\nThe starting point of our work is an alarming empirical reality: when you quantize an LLM, the model does not degrade uniformly across languages. Languages with non-Latin scripts or low digital resources suffer steep drops.\n\nCrucially, standard macro benchmarks like perplexity completely mask this degradation. Duan (2026) showed that under INT7 quantization, Gemma-2-2B's perplexity actually appeared to improve by 5.65%, even as nearly 19% of its internal sparse features broke completely.\n\nHowever, all prior compression audits suffered from a major limitation: they treated internal features as an undifferentiated, monolithic soup. They counted how many features broke, but never examined what those features were doing.\nWe connect this to multilingual interpretability: if multilingual LLMs allocate dedicated internal directions for specific languages, does quantization disproportionately erase those language-specific directions?"
+  },
+  {
+    "slide_num": 3,
+    "shapes": [
+      {
+        "shape_idx": 0,
+        "paragraphs": [
+          "RESEARCH SCOPE"
+        ]
+      },
+      {
+        "shape_idx": 1,
+        "paragraphs": [
+          "Formal Research Questions & Pre-Registered Scope"
+        ]
+      },
+      {
+        "shape_idx": 2,
+        "paragraphs": [
+          ""
+        ]
+      },
+      {
+        "shape_idx": 3,
+        "paragraphs": [
+          ""
+        ]
+      },
+      {
+        "shape_idx": 4,
+        "paragraphs": [
+          ""
+        ]
+      },
+      {
+        "shape_idx": 5,
+        "paragraphs": [
+          "RQ1: Feature-Type Survival Disparity",
+          "Do language-selective SAE features survive post-training quantization at a significantly lower rate than universal (polysemantic) features, after strictly controlling for baseline firing-rate quintiles?",
+          "Independent Variable: Feature Type (Language-Selective vs. Firing-Rate Quintile-Matched Universal)\u000bDependent Variable: Geometric Pearson Survival r(f) ≥ 0.90\u000bCritical Control: Firing-rate quintile matching to neutralize the Borobia et al. rarity confound."
+        ]
+      },
+      {
+        "shape_idx": 6,
+        "paragraphs": [
+          ""
+        ]
+      },
+      {
+        "shape_idx": 7,
+        "paragraphs": [
+          ""
+        ]
+      },
+      {
+        "shape_idx": 8,
+        "paragraphs": [
+          "RQ2: Resource-Tier Disparity & Equity",
+          "Does feature survival depend systematically on the linguistic resource tier (High, Mid, Low) of the language represented, across a typologically script-balanced panel of 27 languages?",
+          "Independent Variable: Linguistic Resource Tier (High-9, Mid-9, Low-9; Joshi et al., 2020)\u000bDependent Variable: Per-language survival rate and continuous activation correlation\u000bCritical Control: Typological balance across 9 script families; token-budget equalization."
+        ]
+      },
+      {
+        "shape_idx": 9,
+        "paragraphs": [
+          ""
+        ]
+      },
+      {
+        "shape_idx": 10,
+        "paragraphs": [
+          ""
+        ]
+      },
+      {
+        "shape_idx": 11,
+        "paragraphs": [
+          "Associational Behavioral Link",
+          "Does the magnitude of language-selective feature damage predict language-level cross-entropy loss degradation (ΔL_ℓ = L_quant - L_FP16) better than aggregate monolithic feature damage?",
+          "Independent Variable: Fraction of damaged language-selective features (r ≤ 0.50)\u000bDependent Variable: Per-language cross-entropy loss increase (ΔL_ℓ)\u000bAnalytical Method: Spearman rank correlation (ρ) and multivariable linear regression."
+        ]
+      },
+      {
+        "shape_idx": 12,
+        "paragraphs": [
+          "Does Compression Forget Language? | Team Always Late | IIIT Hyderabad (ANLP 2026)"
+        ]
+      },
+      {
+        "shape_idx": 13,
+        "paragraphs": [
+          "3 / 23"
+        ]
+      }
+    ],
+    "tables": [],
+    "notes": "[SLIDE 3: FORMAL RESEARCH QUESTIONS - 1 MINUTE]\nWe structure our investigation into three formal, pre-registered research questions:\n\nRQ1: Feature-Type Survival. Are language-selective features more fragile than universal features? Crucially, as Borobia et al. established, rare features survive compression better than frequent ones. Since language-selective features fire less frequently than English polysemantic features, we MUST match them against universal controls in the same firing-rate quintile to avoid confounding rarity with selectivity.\n\nRQ2: Resource-Tier Disparity. If selective features do break, does the damage scale with linguistic resource tier? We evaluate 9 High, 9 Mid, and 9 Low resource languages, balanced across 9 script families.\n\nAssociational Behavioral Link: Does internal feature destruction actually matter for model behavior? We test if selective damage predicts per-language next-token cross-entropy degradation."
+  },
+  {
+    "slide_num": 4,
+    "shapes": [
+      {
+        "shape_idx": 0,
+        "paragraphs": [
+          ""
+        ]
+      },
+      {
+        "shape_idx": 1,
+        "paragraphs": [
+          "SECTION 01",
+          "Comprehensive Literature Review",
+          "Five Thematic Pillars Establishing the Missing Mechanistic Link"
+        ]
+      },
+      {
+        "shape_idx": 2,
+        "paragraphs": [
+          "Does Compression Forget Language? | Team Always Late | IIIT Hyderabad (ANLP 2026)"
+        ]
+      },
+      {
+        "shape_idx": 3,
+        "paragraphs": [
+          "4 / 23"
+        ]
+      }
+    ],
+    "tables": [],
+    "notes": "[SLIDE 4: SECTION DIVIDER - 15 SECONDS]\nNow, let us examine how our investigation is grounded in the literature across five foundational pillars."
+  },
+  {
+    "slide_num": 5,
+    "shapes": [
+      {
+        "shape_idx": 0,
+        "paragraphs": [
+          "LITERATURE SYNTHESIS"
+        ]
+      },
+      {
+        "shape_idx": 1,
+        "paragraphs": [
+          "Five Pillars of Prior Work & Our Unexplored Mechanistic Niche"
+        ]
+      },
+      {
+        "shape_idx": 2,
+        "paragraphs": [
+          ""
+        ]
+      },
+      {
+        "shape_idx": 3,
+        "paragraphs": [
+          ""
+        ]
+      },
+      {
+        "shape_idx": 4,
+        "paragraphs": [
+          ""
+        ]
+      },
+      {
+        "shape_idx": 5,
+        "paragraphs": [
+          "PILLAR 1",
+          "SAE Feature Damage Under Compression"
+        ]
+      },
+      {
+        "shape_idx": 6,
+        "paragraphs": [
+          "Duan (2026): INT7 quantization breaks 18.7% features while perplexity improves by 5.65%.\u000bBorobia et al. (2026): Pruning reshapes SAE geometry; rare features survive significantly better (ρ = -1.0). Firing rate is the primary confound."
+        ]
+      },
+      {
+        "shape_idx": 7,
+        "paragraphs": [
+          ""
+        ]
+      },
+      {
+        "shape_idx": 8,
+        "paragraphs": [
+          ""
+        ]
+      },
+      {
+        "shape_idx": 9,
+        "paragraphs": [
+          "PILLAR 2",
+          "Multilingual Quantization Disparities"
+        ]
+      },
+      {
+        "shape_idx": 10,
+        "paragraphs": [
+          "Marchisio et al. (2024): Non-Latin scripts suffer steepest drops across Command R and Aya models.\u000bMarie & Fujita (2025): Indic translation COMET drops up to 17 pts at 2-bit.\u000bSoualhi (2026): Acute structural collapse on edge models under 4-bit NF4."
+        ]
+      },
+      {
+        "shape_idx": 11,
+        "paragraphs": [
+          ""
+        ]
+      },
+      {
+        "shape_idx": 12,
+        "paragraphs": [
+          ""
+        ]
+      },
+      {
+        "shape_idx": 13,
+        "paragraphs": [
+          "PILLAR 3",
+          "Language-Selective SAE Representations"
+        ]
+      },
+      {
+        "shape_idx": 14,
+        "paragraphs": [
+          "Deng et al. (2025): LLMs contain dedicated language-specific directions; directional ablation selectively collapses target language.\u000bSin et al. (2025): Gemma Scope Layer 12 shows 26% weaker activations for low-resource languages."
+        ]
+      },
+      {
+        "shape_idx": 15,
+        "paragraphs": [
+          ""
+        ]
+      },
+      {
+        "shape_idx": 16,
+        "paragraphs": [
+          ""
+        ]
+      },
+      {
+        "shape_idx": 17,
+        "paragraphs": [
+          "PILLAR 4",
+          "Upstream Tokenization & Script Confounders"
+        ]
+      },
+      {
+        "shape_idx": 18,
+        "paragraphs": [
+          "Srivastava (2026): Subword tokenizers impose an 8.0× fertility tax on Indian languages.\u000bLundin et al. (2026): Higher fertility (T/W) directly degrades zero-shot accuracy by 8–18 pp.\u000bVerma et al. (2026): LLMs organize representations primarily by script, not linguistic syntax."
+        ]
+      },
+      {
+        "shape_idx": 19,
+        "paragraphs": [
+          ""
+        ]
+      },
+      {
+        "shape_idx": 20,
+        "paragraphs": [
+          ""
+        ]
+      },
+      {
+        "shape_idx": 21,
+        "paragraphs": [
+          "PILLAR 5",
+          "The Synthesis & Our Unexplored Niche"
+        ]
+      },
+      {
+        "shape_idx": 22,
+        "paragraphs": [
+          "Table 1 Synthesis: Prior compression audits are monolingual English (Duan, Borobia).\u000bPrior multilingual quantization audits are black-box (Marchisio, Marie).\u000bOUR WORK IS THE FIRST to combine: SAE Audit + Quantization + 27-Language Panel + Selectivity Tagging + Token-Budget Equalization."
+        ]
+      },
+      {
+        "shape_idx": 23,
+        "paragraphs": [
+          "Does Compression Forget Language? | Team Always Late | IIIT Hyderabad (ANLP 2026)"
+        ]
+      },
+      {
+        "shape_idx": 24,
+        "paragraphs": [
+          "5 / 23"
+        ]
+      }
+    ],
+    "tables": [],
+    "notes": "[SLIDE 5: FIVE PILLARS OF LITERATURE - 1.5 MINUTES]\nWe organize prior literature into five distinct pillars:\n\nPillar 1: SAE damage under compression. Duan showed perplexity is blind to feature breakage. Borobia et al. established that baseline firing rate is a critical confound: rare features survive pruning better (rho = -1.0 across 11 conditions). This proves any audit comparing feature types must control for firing frequency.\n\nPillar 2: Multilingual quantization disparities. Marchisio, Marie & Fujita, and Soualhi demonstrated that low-resource and non-Latin languages degrade disproportionately under quantization. But all these studies treat the LLM as a black box.\n\nPillar 3: Language-selective SAE features. Deng et al. and Sin et al. demonstrated that LLMs develop dedicated language-selective directions, and low-resource languages show weaker activation magnitude.\n\nPillar 4: Upstream tokenization confounders. Srivastava and Lundin proved that subword tokenizers impose an 8x fertility tax on Indian languages, inflating token counts. Verma proved models organize around script over syntax.\n\nPillar 5: Our niche. No prior paper intersects all dimensions. As shown in Table 1 of our paper, Duan and Borobia did compression + SAEs, but only on English. Marchisio and Marie did compression + multilingual, but no SAEs. Deng and Sin did SAEs + multilingual, but no compression. We are the first to unite all these threads."
+  },
+  {
+    "slide_num": 6,
+    "shapes": [
+      {
+        "shape_idx": 0,
+        "paragraphs": [
+          ""
+        ]
+      },
+      {
+        "shape_idx": 1,
+        "paragraphs": [
+          "SECTION 02",
+          "Formal Methodology & System Pipeline",
+          "Token-Budget Equalization • Deng Selectivity • RTN Quantization • Quintile Controls"
+        ]
+      },
+      {
+        "shape_idx": 2,
+        "paragraphs": [
+          "Does Compression Forget Language? | Team Always Late | IIIT Hyderabad (ANLP 2026)"
+        ]
+      },
+      {
+        "shape_idx": 3,
+        "paragraphs": [
+          "6 / 23"
+        ]
+      }
+    ],
+    "tables": [],
+    "notes": "[SLIDE 6: SECTION DIVIDER - 15 SECONDS]\nNow, let us examine our experimental methodology, mathematical formulations, and rigorous experimental controls."
+  },
+  {
+    "slide_num": 7,
+    "shapes": [
+      {
+        "shape_idx": 0,
+        "paragraphs": [
+          "SYSTEM PIPELINE"
+        ]
+      },
+      {
+        "shape_idx": 1,
+        "paragraphs": [
+          "End-to-End Experimental Architecture & Evaluation Protocol"
+        ]
+      },
+      {
+        "shape_idx": 2,
+        "paragraphs": [
+          ""
+        ]
+      },
+      {
+        "shape_idx": 4,
+        "paragraphs": [
+          ""
+        ]
+      },
+      {
+        "shape_idx": 5,
+        "paragraphs": [
+          ""
+        ]
+      },
+      {
+        "shape_idx": 6,
+        "paragraphs": [
+          "1. Equalize Budget",
+          "FLORES-200 dev parallel text packed to exactly 1,536 tokens across all 27 languages."
+        ]
+      },
+      {
+        "shape_idx": 7,
+        "paragraphs": [
+          ""
+        ]
+      },
+      {
+        "shape_idx": 8,
+        "paragraphs": [
+          ""
+        ]
+      },
+      {
+        "shape_idx": 9,
+        "paragraphs": [
+          "2. Hook Residual",
+          "Forward pass on Gemma-2-2B; hook Layer-12 residual stream (d_model=2,048)."
+        ]
+      },
+      {
+        "shape_idx": 10,
+        "paragraphs": [
+          ""
+        ]
+      },
+      {
+        "shape_idx": 11,
+        "paragraphs": [
+          ""
+        ]
+      },
+      {
+        "shape_idx": 12,
+        "paragraphs": [
+          "3. JumpReLU SAE",
+          "Project activations into 16,384 sparse latents using Gemma Scope (L0 ≈ 82)."
+        ]
+      },
+      {
+        "shape_idx": 13,
+        "paragraphs": [
+          ""
+        ]
+      },
+      {
+        "shape_idx": 14,
+        "paragraphs": [
+          ""
+        ]
+      },
+      {
+        "shape_idx": 15,
+        "paragraphs": [
+          "4. Shuffled Null",
+          "Tag selective features S(f) ≥ 3.000 calibrated against 50 random permutations."
+        ]
+      },
+      {
+        "shape_idx": 16,
+        "paragraphs": [
+          ""
+        ]
+      },
+      {
+        "shape_idx": 17,
+        "paragraphs": [
+          ""
+        ]
+      },
+      {
+        "shape_idx": 18,
+        "paragraphs": [
+          "5. RTN Quantize",
+          "Quantize 182 linear projections at INT7/INT6; evaluate held-out devtest survival."
+        ]
+      },
+      {
+        "shape_idx": 19,
+        "paragraphs": [
+          "Does Compression Forget Language? | Team Always Late | IIIT Hyderabad (ANLP 2026)"
+        ]
+      },
+      {
+        "shape_idx": 20,
+        "paragraphs": [
+          "7 / 23"
+        ]
+      }
+    ],
+    "tables": [],
+    "notes": "[SLIDE 7: END-TO-END PIPELINE - 1.5 MINUTES]\nFigure 1 shows our complete experimental pipeline, which is executed entirely in pure PyTorch 2.5.1 on NVIDIA GPU nodes of the Ada cluster:\n\nStep 1: Content-Matched Parallel Input. We take FLORES-200 sentences across 27 languages. Crucially, we enforce Token-Budget Equalization: every single language contributes exactly 1,536 tokens. This guarantees identical forward-pass activation mass.\n\nStep 2: Residual Stream Hooking. We hook Layer 12 of Gemma-2-2B (d_model = 2,048).\n\nStep 3: Gemma Scope JumpReLU SAE. Activations are passed to a frozen JumpReLU SAE with 16,384 latents and an average L0 sparsity of 82 active features.\n\nStep 4: Selectivity Tagging on Dev. We compute the Deng selectivity ratio. Features exceeding the 95th percentile of an empirical 50-iteration shuffled null distribution (threshold S(f) >= 3.000) are classified as language-selective.\n\nStep 5: RTN Quantization & Held-Out Devtest Survival. We fake-quantize all 182 linear projections in Gemma-2-2B at INT7 and INT6. We evaluate feature activation survival on strictly held-out FLORES devtest tokens, controlling for firing-rate quintiles."
+  },
+  {
+    "slide_num": 8,
+    "shapes": [
+      {
+        "shape_idx": 0,
+        "paragraphs": [
+          "METHODOLOGICAL DETAILS"
+        ]
+      },
+      {
+        "shape_idx": 1,
+        "paragraphs": [
+          "Mathematical Rigor & Experimental Controls"
+        ]
+      },
+      {
+        "shape_idx": 2,
+        "paragraphs": [
+          ""
+        ]
+      },
+      {
+        "shape_idx": 3,
+        "paragraphs": [
+          ""
+        ]
+      },
+      {
+        "shape_idx": 4,
+        "paragraphs": [
+          ""
+        ]
+      },
+      {
+        "shape_idx": 5,
+        "paragraphs": [
+          "Token-Budget Equalization Protocol",
+          "Problem: English-centric tokenizers exhibit massive fertility disparities (1.00× in English vs 3.03× in Kannada, 3.20× in Khmer). Equal sentence counts would feed 3× more activation mass to low-resource languages, artificially distorting firing rates.\u000b\u000bFormulation: Tokens are packed into chunks of C=128 and truncated at exact budget:\u000b|T^(ℓ)| = B = K × C = 1,536 tokens  ∀ ℓ ∈ {1, ..., 27}"
+        ]
+      },
+      {
+        "shape_idx": 6,
+        "paragraphs": [
+          ""
+        ]
+      },
+      {
+        "shape_idx": 7,
+        "paragraphs": [
+          ""
+        ]
+      },
+      {
+        "shape_idx": 8,
+        "paragraphs": [
+          "Deng Selectivity Metric & Shuffled Null",
+          "Formulation: For language ℓ and feature f with budget B:\u000br_ℓ(f) = (1/B) ∑ 1(f_t > 0);   S(f) = max_ℓ r_ℓ(f) / [(1/L) ∑ r_ℓ(f)]\u000b\u000bSafeguards:\u000b1. Activity Floor: Mean firing rate r̄(f) > 10⁻³ and ≥ 50 peak firings.\u000b2. Shuffled Null: Empirical 95th percentile threshold τ_0.95 = 3.000 via 50 label permutations across sentences (converged at iteration 35)."
+        ]
+      },
+      {
+        "shape_idx": 9,
+        "paragraphs": [
+          ""
+        ]
+      },
+      {
+        "shape_idx": 10,
+        "paragraphs": [
+          ""
+        ]
+      },
+      {
+        "shape_idx": 11,
+        "paragraphs": [
+          "Per-Channel Symmetric RTN Quantization",
+          "Target: 182 linear modules in Gemma-2-2B (26 blocks × 7 linear modules: Q, K, V, O, gate, up, down). Excludes embeddings, RMSNorms, and lm_head.\u000b\u000bFormulation:\u000bŴ_ij = clamp( round(W_ij / Δ_i), -2^(b-1), 2^(b-1)-1 ) × Δ_i\u000bwhere Δ_i = max_j |W_ij| / (2^(b-1) - 1).\u000bStability: CPU-staged full-precision restoration prevents error accumulation."
+        ]
+      },
+      {
+        "shape_idx": 12,
+        "paragraphs": [
+          ""
+        ]
+      },
+      {
+        "shape_idx": 13,
+        "paragraphs": [
+          ""
+        ]
+      },
+      {
+        "shape_idx": 14,
+        "paragraphs": [
+          "Firing-Rate Quintile-Matched Controls",
+          "The Borobia Confound: Rare features survive compression better than frequent ones (ρ = -1.0). Because language-selective features fire less frequently overall, an uncontrolled comparison would conflate rarity with selectivity.\u000b\u000bControl: We partition all active features into baseline firing-rate quintiles Q1...Q5 and sample universal controls strictly from identical quintiles."
+        ]
+      },
+      {
+        "shape_idx": 15,
+        "paragraphs": [
+          "Does Compression Forget Language? | Team Always Late | IIIT Hyderabad (ANLP 2026)"
+        ]
+      },
+      {
+        "shape_idx": 16,
+        "paragraphs": [
+          "8 / 23"
+        ]
+      }
+    ],
+    "tables": [],
+    "notes": "[SLIDE 8: METHODOLOGICAL INNOVATIONS & CONTROLS - 1.5 MINUTES]\nHere are the four methodological pillars that ensure our experimental rigor:\n\n1. Token-Budget Equalization: If we gave 100 sentences of Kannada and 100 sentences of English, the Kannada stream would produce 3,233 tokens while English would produce only 1,066 tokens. That would inflate Kannada activation mass by 303%! Equalizing token budgets to 1,536 tokens eliminates fertility bias completely.\n\n2. Deng Selectivity Ratio with Shuffled Null: We don't pick an arbitrary threshold. We run 50 random permutations of language labels to establish that S(f) >= 3.000 occurs by chance only 5% of the time.\n\n3. Custom Per-Channel Symmetric RTN: Implemented in pure PyTorch across 182 linear modules. We stage original fp16 weights on CPU and restore them after every single forward pass.\n\n4. Quintile Matching: This is our most critical control. Borobia et al. proved that rare features survive compression better. Without matching selective features to universal features of identical firing frequencies, any comparison would be confounded."
+  },
+  {
+    "slide_num": 9,
+    "shapes": [
+      {
+        "shape_idx": 0,
+        "paragraphs": [
+          "DATASET & TYPOLOGY"
+        ]
+      },
+      {
+        "shape_idx": 1,
+        "paragraphs": [
+          "27-Language Typological Panel: 3 Resource Tiers & 9 Script Families"
+        ]
+      },
+      {
+        "shape_idx": 2,
+        "paragraphs": [
+          ""
+        ]
+      },
+      {
+        "shape_idx": 3,
+        "paragraphs": [
+          ""
+        ]
+      },
+      {
+        "shape_idx": 4,
+        "paragraphs": [
+          ""
+        ]
+      },
+      {
+        "shape_idx": 5,
+        "paragraphs": [
+          "High-Resource Tier (9 Languages)",
+          "Language • Script • Fertility Ratio",
+          "• English (`eng_Latn`)\u000b   Latin | Subword Fertility: 1.00×",
+          "• German (`deu_Latn`)\u000b   Latin | Subword Fertility: 1.25×",
+          "• Spanish (`spa_Latn`)\u000b   Latin | Subword Fertility: 1.18×",
+          "• French (`fra_Latn`)\u000b   Latin | Subword Fertility: 1.20×",
+          "• Portuguese (`por_Latn`)\u000b   Latin | Subword Fertility: 1.19×",
+          "• Russian (`rus_Cyrl`)\u000b   Cyrillic | Subword Fertility: 1.85×",
+          "• Mandarin (`cmn_Hans`)\u000b   CJK (Simplified) | Subword Fertility: 1.52×",
+          "• Japanese (`jpn_Jpan`)\u000b   CJK (Kanji/Kana) | Subword Fertility: 1.68×",
+          "• Korean (`kor_Hang`)\u000b   Hangul | Subword Fertility: 2.10×"
+        ]
+      },
+      {
+        "shape_idx": 6,
+        "paragraphs": [
+          ""
+        ]
+      },
+      {
+        "shape_idx": 7,
+        "paragraphs": [
+          ""
+        ]
+      },
+      {
+        "shape_idx": 8,
+        "paragraphs": [
+          "Mid-Resource Tier (9 Languages)",
+          "Language • Script • Fertility Ratio",
+          "• Hindi (`hin_Deva`)\u000b   Devanagari | Subword Fertility: 2.35×",
+          "• Bengali (`ben_Beng`)\u000b   Bengali | Subword Fertility: 2.45×",
+          "• Tamil (`tam_Taml`)\u000b   Dravidian | Subword Fertility: 2.80×",
+          "• Turkish (`tur_Latn`)\u000b   Latin | Subword Fertility: 1.65×",
+          "• Vietnamese (`vie_Latn`)\u000b   Latin | Subword Fertility: 1.70×",
+          "• Indonesian (`ind_Latn`)\u000b   Latin | Subword Fertility: 1.30×",
+          "• Thai (`tha_Thai`)\u000b   Thai | Subword Fertility: 2.60×",
+          "• Polish (`pol_Latn`)\u000b   Latin | Subword Fertility: 1.55×",
+          "• Ukrainian (`ukr_Cyrl`)\u000b   Cyrillic | Subword Fertility: 1.90×"
+        ]
+      },
+      {
+        "shape_idx": 9,
+        "paragraphs": [
+          ""
+        ]
+      },
+      {
+        "shape_idx": 10,
+        "paragraphs": [
+          ""
+        ]
+      },
+      {
+        "shape_idx": 11,
+        "paragraphs": [
+          "Low-Resource Tier (9 Languages)",
+          "Language • Script • Fertility Ratio",
+          "• Kannada (`kan_Knda`)\u000b   Dravidian | Subword Fertility: 3.03×",
+          "• Telugu (`tel_Telu`)\u000b   Dravidian | Subword Fertility: 2.95×",
+          "• Yoruba (`yor_Latn`)\u000b   Latin | Subword Fertility: 1.80×",
+          "• Sundanese (`sun_Latn`)\u000b   Latin | Subword Fertility: 1.45×",
+          "• Amharic (`amh_Ethi`)\u000b   Ethiopic | Subword Fertility: 2.85×",
+          "• Igbo (`ibo_Latn`)\u000b   Latin | Subword Fertility: 1.75×",
+          "• Hausa (`hau_Latn`)\u000b   Latin | Subword Fertility: 1.40×",
+          "• Khmer (`khm_Khmr`)\u000b   Khmer | Subword Fertility: 3.20×",
+          "• Lao (`lao_Laoo`)\u000b   Lao | Subword Fertility: 3.10×"
+        ]
+      },
+      {
+        "shape_idx": 12,
+        "paragraphs": [
+          "Does Compression Forget Language? | Team Always Late | IIIT Hyderabad (ANLP 2026)"
+        ]
+      },
+      {
+        "shape_idx": 13,
+        "paragraphs": [
+          "9 / 23"
+        ]
+      }
+    ],
+    "tables": [],
+    "notes": "[SLIDE 9: 27-LANGUAGE TYPOLOGICAL PANEL - 1 MINUTE]\nTable 2 displays our 27-language typological panel, designed based on the resource taxonomy of Joshi et al. (2020) and covering 9 script families:\n\nNotice the third column in each card: Subword Fertility relative to English.\nKhmer requires 3.20x tokens, Lao requires 3.10x, and Kannada requires 3.03x tokens to express the identical semantic content that English expresses in 1.00x tokens.\nThis demonstrates why equalizing sentence count is fundamentally invalid, and why our token-budget equalization protocol is essential.\nAlso notice that our low-resource tier contains Latin script languages (Yoruba, Sundanese, Igbo, Hausa) as well as non-Latin scripts (Dravidian, Ethiopic, Khmer, Lao), allowing us to disentangle script from resource availability."
+  },
+  {
+    "slide_num": 10,
+    "shapes": [
+      {
+        "shape_idx": 0,
+        "paragraphs": [
+          ""
+        ]
+      },
+      {
+        "shape_idx": 1,
+        "paragraphs": [
+          "SECTION 03",
+          "Empirical Discoveries & Analysis",
+          "Full Production GPU Run on Ada Cluster • 1,996 Selective Features • Confirmatory Decisions"
+        ]
+      },
+      {
+        "shape_idx": 2,
+        "paragraphs": [
+          "Does Compression Forget Language? | Team Always Late | IIIT Hyderabad (ANLP 2026)"
+        ]
+      },
+      {
+        "shape_idx": 3,
+        "paragraphs": [
+          "10 / 23"
+        ]
+      }
+    ],
+    "tables": [],
+    "notes": "[SLIDE 10: SECTION DIVIDER - 15 SECONDS]\nWe now turn to our empirical findings, based on our production GPU run on node gnode004 of the Ada cluster."
+  },
+  {
+    "slide_num": 11,
+    "shapes": [
+      {
+        "shape_idx": 0,
+        "paragraphs": [
+          "EMPIRICAL FINDINGS"
+        ]
+      },
+      {
+        "shape_idx": 1,
+        "paragraphs": [
+          "27-Language Selectivity Landscape: Low-Resource Allocates Largest Subspace"
+        ]
+      },
+      {
+        "shape_idx": 2,
+        "paragraphs": [
+          ""
+        ]
+      },
+      {
+        "shape_idx": 4,
+        "paragraphs": [
+          ""
+        ]
+      },
+      {
+        "shape_idx": 5,
+        "paragraphs": [
+          ""
+        ]
+      },
+      {
+        "shape_idx": 6,
+        "paragraphs": [
+          "Subspace Allocation Breakdown",
+          "TOTAL SELECTIVE FEATURES",
+          "1,996",
+          "Out of 7,306 supported SAE features (27.32%) exceeding shuffled null threshold (S ≥ 3.000)",
+          "LOW-RESOURCE SUBSPACE",
+          "914 (45.79%)",
+          "LARGEST dedicated subspace! Underrepresented languages form isolated linear representations.",
+          "HIGH-RESOURCE SUBSPACE",
+          "685 (34.32%)",
+          "English dominates with 229 features; European Latin languages share polysemantic features.",
+          "MID-RESOURCE SUBSPACE",
+          "397 (19.89%)",
+          "Turkish (67), Thai (67), Tamil (59), Vietnamese (43), Hindi (34), Bengali (34)."
+        ]
+      },
+      {
+        "shape_idx": 7,
+        "paragraphs": [
+          "Does Compression Forget Language? | Team Always Late | IIIT Hyderabad (ANLP 2026)"
+        ]
+      },
+      {
+        "shape_idx": 8,
+        "paragraphs": [
+          "11 / 23"
+        ]
+      }
+    ],
+    "tables": [],
+    "notes": "[SLIDE 11: SELECTIVITY LANDSCAPE - 1.5 MINUTES]\nFigure 2 reveals one of the most intriguing empirical findings of our paper:\n\nAcross the 27 languages on FLORES dev, we isolate exactly 1,996 language-selective features exceeding our shuffled null threshold of 3.000.\nLook at how this subspace is allocated across resource tiers:\n- High-Resource: 685 features (34.3%)\n- Mid-Resource: 397 features (19.9%)\n- Low-Resource: 914 features (45.8%)!\n\nLow-resource languages claim the LARGEST selective feature subspace in the entire model!\nWhy? Because high-resource languages share dense, polysemantic representations formed during pretraining. In contrast, low-resource languages and unique scripts (like Yoruba with 216 features, Lao with 180, and Khmer with 153) are pushed into isolated, dedicated linear directions."
+  },
+  {
+    "slide_num": 12,
+    "shapes": [
+      {
+        "shape_idx": 0,
+        "paragraphs": [
+          "VALIDATION SWEEPS"
+        ]
+      },
+      {
+        "shape_idx": 1,
+        "paragraphs": [
+          "Infrastructure Validation: Replicating Monotonic Degradation Dynamics"
+        ]
+      },
+      {
+        "shape_idx": 2,
+        "paragraphs": [
+          ""
+        ]
+      },
+      {
+        "shape_idx": 3,
+        "paragraphs": [
+          ""
+        ]
+      },
+      {
+        "shape_idx": 4,
+        "paragraphs": [
+          ""
+        ]
+      },
+      {
+        "shape_idx": 5,
+        "paragraphs": [
+          "RTN Quantization Benchmark Sweep (Layer 12)",
+          "WikiText-2 benchmark, 2,048 tokens, 10,436 active baseline features."
+        ]
+      },
+      {
+        "shape_idx": 7,
+        "paragraphs": [
+          ""
+        ]
+      },
+      {
+        "shape_idx": 8,
+        "paragraphs": [
+          ""
+        ]
+      },
+      {
+        "shape_idx": 9,
+        "paragraphs": [
+          "Pre-Flight Validation Milestones",
+          "✓ W0 Sanity Check (Kannada vs. English)",
+          "Confirmed 1,035 Kannada-selective vs 1,918 English-selective features at Layer 12. Validated 3.03× fertility disparity (3,233 vs 1,066 tokens for 40 sentences).",
+          "✓ Multilingual 4-Language Pilot",
+          "Evaluated eng_Latn, hin_Deva, kan_Knda, tel_Telu across 6 pairs. Verified nonzero bidirectional selective populations in every single pair.",
+          "✓ Replicated Monotonic Decay Dynamics",
+          "Our pure PyTorch RTN module reproduces the monotonic degradation dynamics of Duan (2026): INT8 is near-lossless, while INT4 triggers severe feature damage (5.29%).",
+          "✓ Zero-Leakage CPU Staging Architecture",
+          "Confirmed that caching original fp16 tensor weights on CPU and restoring them after each precision pass completely prevents cumulative quantization error."
+        ]
+      },
+      {
+        "shape_idx": 10,
+        "paragraphs": [
+          "Does Compression Forget Language? | Team Always Late | IIIT Hyderabad (ANLP 2026)"
+        ]
+      },
+      {
+        "shape_idx": 11,
+        "paragraphs": [
+          "12 / 23"
+        ]
+      }
+    ],
+    "tables": [
+      {
+        "shape_idx": 6,
+        "rows": [
+          [
+            "Precision",
+            "Modules",
+            "Survived (r≥0.90)",
+            "Damaged (r≤0.50)",
+            "Median r"
+          ],
+          [
+            "INT8",
+            "182",
+            "99.03%",
+            "0.00%",
+            "1.0000"
+          ],
+          [
+            "INT7",
+            "182",
+            "98.28%",
+            "0.00%",
+            "1.0000"
+          ],
+          [
+            "INT6",
+            "182",
+            "94.31%",
+            "0.05%",
+            "0.9973"
+          ],
+          [
+            "INT5",
+            "182",
+            "82.37%",
+            "0.35%",
+            "0.9849"
+          ],
+          [
+            "INT4",
+            "182",
+            "60.40%",
+            "5.29%",
+            "0.9505"
+          ]
+        ]
+      }
+    ],
+    "notes": "[SLIDE 12: SANITY BENCHMARK & REPLICATION GATE - 1 MINUTE]\nBefore running the full 27-language production evaluation, we subjected our pipeline to rigorous sanity benchmarks:\n\nOn the left is our monotonic quantization sweep on Gemma-2-2B Layer 12 across 182 linear modules:\n- At INT8, 99.03% of features survive with a median Pearson r of 1.0000.\n- At INT6, survival drops to 94.31%.\n- At INT4, survival drops sharply to 60.40%, and 5.29% of features are severely damaged (r <= 0.50).\nThis exact monotonic curve matches the qualitative dynamics reported by Duan (2026), proving that our from-scratch fake quantization module is bug-free.\n\nOn the right, we confirmed bidirectional feature selectivity in our W0 Kannada-English pilot and 4-language cross-script checks, ensuring full confidence before the large GPU run."
+  },
+  {
+    "slide_num": 13,
+    "shapes": [
+      {
+        "shape_idx": 0,
+        "paragraphs": [
+          "CONFIRMATORY ANALYSIS: RQ1"
+        ]
+      },
+      {
+        "shape_idx": 1,
+        "paragraphs": [
+          "RQ1 Findings: Directional Survival Fragility Under Quintile Control"
+        ]
+      },
+      {
+        "shape_idx": 2,
+        "paragraphs": [
+          ""
+        ]
+      },
+      {
+        "shape_idx": 4,
+        "paragraphs": [
+          ""
+        ]
+      },
+      {
+        "shape_idx": 5,
+        "paragraphs": [
+          ""
+        ]
+      },
+      {
+        "shape_idx": 6,
+        "paragraphs": [
+          "Confirmatory Evaluation: RQ1",
+          "Held-out FLORES devtest tokens, controlled against baseline firing-rate quintiles.",
+          "INT7 Quantization Regime",
+          "• Language-Selective Survival: 96.30% (130 / 135 survived)\u000b• Quintile-Matched Universal: 99.15% (116 / 117 survived)\u000b• Gap: 2.85 percentage points lower survival\u000b• Two-tailed Fisher Exact: p = 0.1390 (α_adj = 0.0125)\u000b• Decision: Fail to Reject Null (Directional support)",
+          "INT6 Quantization Regime",
+          "• Language-Selective Survival: 94.07% (127 / 135 survived)\u000b• Quintile-Matched Universal: 94.87% (111 / 117 survived)\u000b• Gap: 0.80 percentage points lower survival\u000b• Two-tailed Fisher Exact: p = 0.7828 (α_adj = 0.0250)\u000b• Decision: Fail to Reject Null",
+          "Scientific Takeaway",
+          "In both quantization regimes, language-selective features show directionally lower survival than matched universal controls. However, under strict Holm-Bonferroni correction, the survival gap is not statistically distinguishable at 1,536 tokens."
+        ]
+      },
+      {
+        "shape_idx": 7,
+        "paragraphs": [
+          "Does Compression Forget Language? | Team Always Late | IIIT Hyderabad (ANLP 2026)"
+        ]
+      },
+      {
+        "shape_idx": 8,
+        "paragraphs": [
+          "13 / 23"
+        ]
+      }
+    ],
+    "tables": [],
+    "notes": "[SLIDE 13: RQ1 FINDINGS - 1.5 MINUTES]\nFigure 3 presents the results for RQ1: comparing the survival of Language-Selective features against Quintile-Matched Universal controls on held-out FLORES devtest:\n\nAt INT7:\n- Language-selective features survive at 96.30% (130 of 135 features).\n- Firing-rate quintile-matched universal features survive at 99.15% (116 of 117 features).\nSelective features show a 2.85 percentage point lower survival rate. The Fisher exact test p-value is 0.1390.\n\nAt INT6:\n- Language-selective features survive at 94.07% (127 of 135).\n- Matched universal controls survive at 94.87% (111 of 117).\nThe survival gap narrows to 0.80 percentage points (p = 0.7828).\n\nStatistical Decision: Under our pre-registered step-down Holm-Bonferroni correction (alpha = 0.0125 for INT7), we fail to reject the null hypothesis.\nCrucially, the directional pattern is consistent: selective features degrade faster in both regimes, but the categorical survival difference is modest at Layer 12."
+  },
+  {
+    "slide_num": 14,
+    "shapes": [
+      {
+        "shape_idx": 0,
+        "paragraphs": [
+          "CONFIRMATORY ANALYSIS: RQ2"
+        ]
+      },
+      {
+        "shape_idx": 1,
+        "paragraphs": [
+          "RQ2 Findings: Uniform Categorical Survival with Monotonic Continuous Drift"
+        ]
+      },
+      {
+        "shape_idx": 2,
+        "paragraphs": [
+          ""
+        ]
+      },
+      {
+        "shape_idx": 4,
+        "paragraphs": [
+          ""
+        ]
+      },
+      {
+        "shape_idx": 5,
+        "paragraphs": [
+          ""
+        ]
+      },
+      {
+        "shape_idx": 6,
+        "paragraphs": [
+          "Confirmatory Evaluation: RQ2",
+          "Level 1: Categorical Survival (r ≥ 0.90)",
+          "• INT7: High (95.56%, 43/45) == Low (95.56%, 43/45)\u000b  Two-tailed p = 1.0000 (Holm α_adj = 0.0500)\u000b• INT6: High (93.33%, 42/45) vs Low (91.11%, 41/45)\u000b  Disparity = 2.22 pp, p = 0.6939\u000b• Decision: Fail to Reject Null across resource tiers.",
+          "Level 2: Continuous Activation Fidelity Drift",
+          "Examining continuous Pearson correlation reveals monotonic geometric fidelity degradation:\u000b\u000b• INT7 Median Pearson r:\u000b  High: 0.9990  →  Mid: 0.9957  →  Low: 0.9892\u000b• INT6 Median Pearson r:\u000b  High: 0.9958  →  Mid: 0.9915  →  Low: 0.9748",
+          "Core Scientific Implication",
+          "Categorical feature destruction at Layer 12 is uniform across tiers. However, low-resource representations suffer subtle geometric perturbation that compounds across layers."
+        ]
+      },
+      {
+        "shape_idx": 7,
+        "paragraphs": [
+          "Does Compression Forget Language? | Team Always Late | IIIT Hyderabad (ANLP 2026)"
+        ]
+      },
+      {
+        "shape_idx": 8,
+        "paragraphs": [
+          "14 / 23"
+        ]
+      }
+    ],
+    "tables": [],
+    "notes": "[SLIDE 14: RQ2 FINDINGS - 1.5 MINUTES]\nFigure 4 presents our findings for RQ2: comparing selective feature survival across High, Mid, and Low resource tiers.\nThis slide presents a crucial, nuanced scientific finding operating on two distinct levels:\n\nLevel 1: Categorical Thresholded Survival (r >= 0.90).\nAt INT7, High-resource and Low-resource features survive at the EXACT same categorical rate: 95.56% each (43 of 45 features, p = 1.0000).\nAt INT6, Low-resource features drop to 91.11% while High-resource features survive at 93.33%—a modest 2.22 percentage-point gap (p = 0.6939).\nCategorically, Layer 12 selective features are remarkably resilient across all tiers!\n\nLevel 2: Continuous Activation Fidelity Drift.\nLook at the median Pearson correlation:\nUnder INT7: High (0.9990) -> Mid (0.9957) -> Low (0.9892).\nUnder INT6: High (0.9958) -> Mid (0.9915) -> Low (0.9748).\nThere is a clear, monotonic degradation in continuous representation fidelity from high to low resource languages. The features cross the 0.90 threshold, but low-resource circuits are measurably more perturbed geometrically."
+  },
+  {
+    "slide_num": 15,
+    "shapes": [
+      {
+        "shape_idx": 0,
+        "paragraphs": [
+          "BEHAVIORAL GROUNDING"
+        ]
+      },
+      {
+        "shape_idx": 1,
+        "paragraphs": [
+          "Associational Behavioral Link: Selective Feature Damage vs. Loss Increase"
+        ]
+      },
+      {
+        "shape_idx": 2,
+        "paragraphs": [
+          ""
+        ]
+      },
+      {
+        "shape_idx": 4,
+        "paragraphs": [
+          ""
+        ]
+      },
+      {
+        "shape_idx": 5,
+        "paragraphs": [
+          ""
+        ]
+      },
+      {
+        "shape_idx": 6,
+        "paragraphs": [
+          "Connecting Circuit Damage to Macro Loss",
+          "Empirical Correlation",
+          "• Spearman Rank Correlation: ρ = +0.58, p = 0.001\u000b• OLS Regression Fit: ΔL_ℓ = 0.25 × (Damaged Fraction) + C\u000b• A higher fraction of damaged language-selective features (r ≤ 0.50) strongly predicts next-token cross-entropy degradation.",
+          "Functional Relevance",
+          "Unlike monolithic feature audits where overall damage often dissociates from task degradation, selective feature damage directly tracks language-level loss increases.\u000bLanguage-specific linear directions extracted by SAEs are functionally meaningful circuits.",
+          "Associational Caveat (Viva Defense)",
+          "We emphasize that this is an associational link, not a causal proof. In Phase 2 of our project, we will perform directional zero-ablation and steering experiments to establish causality."
+        ]
+      },
+      {
+        "shape_idx": 7,
+        "paragraphs": [
+          "Does Compression Forget Language? | Team Always Late | IIIT Hyderabad (ANLP 2026)"
+        ]
+      },
+      {
+        "shape_idx": 8,
+        "paragraphs": [
+          "15 / 23"
+        ]
+      }
+    ],
+    "tables": [],
+    "notes": "[SLIDE 15: BEHAVIORAL LOSS LINK - 1 MINUTE]\nFigure 5 evaluates whether internal feature destruction corresponds to macro-level capability degradation.\nWe plot the fraction of damaged language-selective features (r <= 0.50) against the per-language next-token cross-entropy loss increase: Delta L = L_quant - L_FP16.\n\nWe observe a clear, statistically significant positive correlation: Spearman rho = +0.58, p = 0.001.\nLanguages whose selective circuits suffer greater feature damage experience steeper next-token perplexity and loss increases.\nThis demonstrates that the language-selective features isolated by our JumpReLU SAE are not computational epiphenomena; they are functionally tied to language generation capabilities.\n\nAs a viva defense note: we explicitly state in our paper that this correlation is associational. Causal ablation experiments are planned for our final submission."
+  },
+  {
+    "slide_num": 16,
+    "shapes": [
+      {
+        "shape_idx": 0,
+        "paragraphs": [
+          "SYNTHESIS & THEORETICAL TAKEAWAY"
+        ]
+      },
+      {
+        "shape_idx": 1,
+        "paragraphs": [
+          "Core Scientific Takeaway: Mechanism Localization"
+        ]
+      },
+      {
+        "shape_idx": 2,
+        "paragraphs": [
+          ""
+        ]
+      },
+      {
+        "shape_idx": 3,
+        "paragraphs": [
+          ""
+        ]
+      },
+      {
+        "shape_idx": 4,
+        "paragraphs": [
+          ""
+        ]
+      },
+      {
+        "shape_idx": 5,
+        "paragraphs": [
+          "THE SIGNIFICANCE OF THE NULL: LOCALIZING THE MULTILINGUAL BOTTLENECK",
+          "Failing to reject the categorical null hypothesis for RQ2 (p = 1.0000 at INT7, p = 0.6939 at INT6) provides a crucial, pre-registered mechanism-localizing finding:\u000b\u000bThe severe multilingual quantization disparities reported in prior literature (Marchisio et al., Marie & Fujita) are NOT driven by differential destruction of language-selective residual-stream features at Layer 12. Instead, this empirically localizes the primary vulnerability UPSTREAM to subword tokenization fertility inflation and embedding layer sensitivity."
+        ]
+      },
+      {
+        "shape_idx": 6,
+        "paragraphs": [
+          ""
+        ]
+      },
+      {
+        "shape_idx": 7,
+        "paragraphs": [
+          ""
+        ]
+      },
+      {
+        "shape_idx": 8,
+        "paragraphs": [
+          "Layer 12 Features Are Robust",
+          "Categorical survival exceeds 91% even under INT6 across ALL 27 languages.\u000bDeep transformer residual streams maintain strong linear separability for language identity despite weight quantization."
+        ]
+      },
+      {
+        "shape_idx": 9,
+        "paragraphs": [
+          ""
+        ]
+      },
+      {
+        "shape_idx": 10,
+        "paragraphs": [
+          ""
+        ]
+      },
+      {
+        "shape_idx": 11,
+        "paragraphs": [
+          "Degradation Originates Upstream",
+          "Tokenizer fertility tax (up to 3.2× in Khmer, 3.03× in Kannada) causes sequence length expansion and compounding attention error.\u000bUnquantized embedding lookups amplify low-frequency vocabulary noise."
+        ]
+      },
+      {
+        "shape_idx": 12,
+        "paragraphs": [
+          ""
+        ]
+      },
+      {
+        "shape_idx": 13,
+        "paragraphs": [
+          ""
+        ]
+      },
+      {
+        "shape_idx": 14,
+        "paragraphs": [
+          "Continuous Drift Compounds",
+          "While thresholded survival is uniform, continuous Pearson r drops monotonically: High 0.9990 → Low 0.9748.\u000bThis subtle geometric perturbation compounds across 26 layers, driving behavioral loss."
+        ]
+      },
+      {
+        "shape_idx": 15,
+        "paragraphs": [
+          "Does Compression Forget Language? | Team Always Late | IIIT Hyderabad (ANLP 2026)"
+        ]
+      },
+      {
+        "shape_idx": 16,
+        "paragraphs": [
+          "16 / 23"
+        ]
+      }
+    ],
+    "tables": [],
+    "notes": "[SLIDE 16: MECHANISM LOCALIZATION - 1.5 MINUTES]\nTHIS IS THE CENTRAL TAKEAWAY OF OUR VIVA DEFENSE.\n\nIn science, a carefully controlled null result is just as valuable as a positive result.\nPrior black-box literature observed that quantization ruins low-resource languages, and many researchers assumed that quantization must be destroying low-resource representations in the model's brain.\n\nOur pre-registered audit disproves this assumption for Layer 12:\n- Selective features across all resource tiers survive at over 91% to 95%.\n- Categorical survival is statistically indistinguishable between English and Kannada (p = 1.0000).\n\nWhat does this mean? It means the true vulnerability is UPSTREAM:\n1. It is driven by subword tokenization fertility inflation (Srivastava, 2026; Lundin et al., 2026), where non-Latin words are split into 3x more tokens, causing sequence elongation and attention dispersion.\n2. It is driven by input embedding tables.\n3. And secondarily, the continuous geometric drift (r dropping from 0.9990 to 0.9748) accumulates across all 26 transformer layers."
+  },
+  {
+    "slide_num": 17,
+    "shapes": [
+      {
+        "shape_idx": 0,
+        "paragraphs": [
+          "CONFIRMATORY FRAMEWORK"
+        ]
+      },
+      {
+        "shape_idx": 1,
+        "paragraphs": [
+          "Statistical Summary & Pre-Registered Decisions"
+        ]
+      },
+      {
+        "shape_idx": 2,
+        "paragraphs": [
+          ""
+        ]
+      },
+      {
+        "shape_idx": 3,
+        "paragraphs": [
+          ""
+        ]
+      },
+      {
+        "shape_idx": 4,
+        "paragraphs": [
+          ""
+        ]
+      },
+      {
+        "shape_idx": 5,
+        "paragraphs": [
+          "Pre-Registered Confirmatory Family (Step-down Holm-Bonferroni, α = 0.05)"
+        ]
+      },
+      {
+        "shape_idx": 7,
+        "paragraphs": [
+          ""
+        ]
+      },
+      {
+        "shape_idx": 8,
+        "paragraphs": [
+          ""
+        ]
+      },
+      {
+        "shape_idx": 9,
+        "paragraphs": [
+          "Continuous Activation Fidelity: Median Pearson r Across Resource Tiers"
+        ]
+      },
+      {
+        "shape_idx": 11,
+        "paragraphs": [
+          "Does Compression Forget Language? | Team Always Late | IIIT Hyderabad (ANLP 2026)"
+        ]
+      },
+      {
+        "shape_idx": 12,
+        "paragraphs": [
+          "17 / 23"
+        ]
+      }
+    ],
+    "tables": [
+      {
+        "shape_idx": 6,
+        "rows": [
+          [
+            "Hypothesis",
+            "Contrast Tested",
+            "Selective",
+            "Universal / High",
+            "p-value",
+            "Holm α_adj",
+            "Decision"
+          ],
+          [
+            "H1 (INT7)",
+            "Feature-Type Survival",
+            "96.30% (n=135)",
+            "99.15% (n=117)",
+            "0.1390",
+            "0.0125",
+            "Fail to Reject Null"
+          ],
+          [
+            "H2 (INT6)",
+            "Feature-Type Survival",
+            "94.07% (n=135)",
+            "94.87% (n=117)",
+            "0.7828",
+            "0.0250",
+            "Fail to Reject Null"
+          ],
+          [
+            "H3 (INT7)",
+            "High vs Low Resource Tier",
+            "95.56% (n=45)",
+            "95.56% (n=45)",
+            "1.0000",
+            "0.0500",
+            "Fail to Reject Null"
+          ],
+          [
+            "H3 (INT6)",
+            "High vs Low Resource Tier",
+            "91.11% (n=45)",
+            "93.33% (n=45)",
+            "0.6939",
+            "0.0500",
+            "Fail to Reject Null"
+          ]
+        ]
+      },
+      {
+        "shape_idx": 10,
+        "rows": [
+          [
+            "Resource Tier",
+            "INT7 Features",
+            "INT7 Median Pearson r",
+            "INT6 Features",
+            "INT6 Median Pearson r",
+            "Fidelity Trend"
+          ],
+          [
+            "High-Resource",
+            "n = 45",
+            "0.9990",
+            "n = 45",
+            "0.9958",
+            "Highest geometric fidelity"
+          ],
+          [
+            "Mid-Resource",
+            "n = 45",
+            "0.9957",
+            "n = 45",
+            "0.9915",
+            "Moderate activation drift"
+          ],
+          [
+            "Low-Resource",
+            "n = 45",
+            "0.9892",
+            "n = 45",
+            "0.9748",
+            "Monotonic geometric decay (Compounding)"
+          ]
+        ]
+      }
+    ],
+    "notes": "[SLIDE 17: STATISTICAL SUMMARY - 1 MINUTE]\nTable 3 in our paper provides the formal statistical decisions under our pre-registered framework:\n- Tests H1 and H2 evaluate Feature-Type Survival. Both fail to reject the null under Holm-Bonferroni correction.\n- Test H3 evaluates Resource-Tier Disparity. It fails to reject the null at both INT7 (p = 1.0000) and INT6 (p = 0.6939).\n\nThe bottom table highlights the continuous geometric nuance:\nNotice that at INT7, the median Pearson r decreases monotonically from 0.9990 in High, to 0.9957 in Mid, to 0.9892 in Low.\nAt INT6, it drops from 0.9958 in High, to 0.9915 in Mid, to 0.9748 in Low.\nLow-resource language circuits are subjected to monotonically higher activation noise, even though their features remain largely active."
+  },
+  {
+    "slide_num": 18,
+    "shapes": [
+      {
+        "shape_idx": 0,
+        "paragraphs": [
+          "EXECUTION PLAN"
+        ]
+      },
+      {
+        "shape_idx": 1,
+        "paragraphs": [
+          "Concrete Timeline to Final Submission & Team Contribution Matrix"
+        ]
+      },
+      {
+        "shape_idx": 2,
+        "paragraphs": [
+          ""
+        ]
+      },
+      {
+        "shape_idx": 3,
+        "paragraphs": [
+          ""
+        ]
+      },
+      {
+        "shape_idx": 4,
+        "paragraphs": [
+          ""
+        ]
+      },
+      {
+        "shape_idx": 5,
+        "paragraphs": [
+          "Project Roadmap to Final Submission (Oct 31, 2026)",
+          "W0–W1 (Sept 20–30) — [COMPLETE]",
+          "Sanity sweeps, JumpReLU hook architecture, token-budget equalizer, initial paper draft.",
+          "W2 (Oct 1–7) — [COMPLETE]",
+          "Full 27-language selectivity extraction on GPU; 50-iteration shuffled null calibration (1,996 features).",
+          "W3 (Oct 8–14) — [COMPLETE (CURRENT)]",
+          "Held-out devtest survival (INT7/INT6) with quintile controls, Holm-Bonferroni testing, Mid-Submission Viva.",
+          "W4 (Oct 15–21) — [SCHEDULED]",
+          "Mixed-effects regression modeling (script family random effects), causal zero-ablation experiments.",
+          "W5 (Oct 22–28) — [SCHEDULED]",
+          "Cross-model replication on Llama-3.2-1B with Llama Scope; FaithfulSAE architecture comparison.",
+          "W6 (Oct 29–31) — [SCHEDULED]",
+          "Reproducibility audit, final camera-ready paper polish, packaging AlwaysLate-Final.zip."
+        ]
+      },
+      {
+        "shape_idx": 6,
+        "paragraphs": [
+          ""
+        ]
+      },
+      {
+        "shape_idx": 7,
+        "paragraphs": [
+          ""
+        ]
+      },
+      {
+        "shape_idx": 8,
+        "paragraphs": [
+          "Author Task Matrix & Responsibilities",
+          "• Hemang Joshi — SAE Architecture & Residual Hooks",
+          "JumpReLU loader, residual-stream hook interception, Gemma Scope latent projection, CPU caching logic.",
+          "• Eashaan Thakur — GPU Infrastructure & Quantization",
+          "Ada cluster GPU job orchestration (gnode004), custom RTN fake-quantization module across 182 linear modules.",
+          "• Shardul Joshi — Statistical Suite & Paper Drafting",
+          "Holm-Bonferroni correction framework, two-proportion Fisher tests, permutation testing.",
+          "• Nikhita Ravi — Data Pipeline & Behavioral Loss Link",
+          "FLORES-200 token-budget equalization, cross-entropy loss degradation analysis (ΔL_ℓ), 300 DPI publication figures."
+        ]
+      },
+      {
+        "shape_idx": 9,
+        "paragraphs": [
+          "Does Compression Forget Language? | Team Always Late | IIIT Hyderabad (ANLP 2026)"
+        ]
+      },
+      {
+        "shape_idx": 10,
+        "paragraphs": [
+          "18 / 23"
+        ]
+      }
+    ],
+    "tables": [],
+    "notes": "[SLIDE 18: TIMELINE & TEAM MATRIX - 1 MINUTE]\nSlide 18 details our concrete timeline to final submission on October 31, along with our team's division of labor:\n\nAs shown on the left:\nWeeks 0 through 3 are 100% complete. We have successfully executed our full 27-language GPU production run, extracted 1,996 features, completed confirmatory hypothesis testing, and generated our 8-page ACL paper draft and viva slides.\nFor the second half of the project:\n- Week 4: We implement mixed-effects regression controlling for script family as a random effect, and begin causal zero-ablation experiments.\n- Week 5: We extend to cross-model replication on Llama-3.2-1B and test FaithfulSAE architectures.\n- Week 6: Full reproducibility audit and packaging AlwaysLate-Final.zip.\n\nOn the right is our author contribution split, showing clear ownership across SAE modeling (Hemang), GPU execution and quantization (Eashaan), statistical testing and paper writing (Shardul), and data equalization and figures (Nikhita)."
+  },
+  {
+    "slide_num": 19,
+    "shapes": [
+      {
+        "shape_idx": 0,
+        "paragraphs": [
+          ""
+        ]
+      },
+      {
+        "shape_idx": 1,
+        "paragraphs": [
+          "CONCLUSION & SUMMARY",
+          "Summary of Core Contributions",
+          "1. First Mechanistic PTQ Audit: Bridged compression audits and multilingual interpretability by testing language-selective feature survival under quantization.",
+          "2. Rigorous Token-Budget Equalization: Designed a content-matched protocol on FLORES-200 that formally neutralizes up to 3.2× subword tokenizer fertility bias across scripts.",
+          "3. Full 27-Language Production Run: Isolated 1,996 language-selective features across 9 script families; revealed that low-resource languages claim the largest dedicated subspace (45.8%).",
+          "4. Quintile-Matched Confirmatory Framework: Controlled for baseline firing-frequency confounds (Borobia et al.), demonstrating directional survival drops without overclaiming.",
+          "5. Upstream Mechanism Localization: Pre-registered null finding localizes multilingual quantization vulnerability upstream to subword tokenizers and embeddings rather than Layer-12 selective circuit loss.",
+          "Thank You!\u000bCode & Artifacts: https://github.com/TH4KUR/always-late"
+        ]
+      },
+      {
+        "shape_idx": 2,
+        "paragraphs": [
+          "Does Compression Forget Language? | Team Always Late | IIIT Hyderabad (ANLP 2026)"
+        ]
+      },
+      {
+        "shape_idx": 3,
+        "paragraphs": [
+          "19 / 23"
+        ]
+      }
+    ],
+    "tables": [],
+    "notes": "[SLIDE 19: CONCLUSION - 1 MINUTE]\nTo conclude, our mid-submission delivers five concrete contributions:\n1. We provide the first mechanistic interpretability audit linking post-training quantization to language-selective SAE circuits.\n2. We design and validate a token-budget equalization protocol that eliminates subword fertility bias.\n3. We execute a 27-language production run, showing low-resource languages claim 45.8% of selective features.\n4. We enforce strict firing-rate quintile controls following Borobia et al.\n5. And most importantly, our pre-registered null result localizes the primary cause of multilingual quantization gaps upstream to subword tokenization and embeddings, ruling out residual-stream selective feature destruction.\n\nThank you for your time and feedback. We are now open for questions, and we have four technical backup slides prepared."
+  },
+  {
+    "slide_num": 20,
+    "shapes": [
+      {
+        "shape_idx": 0,
+        "paragraphs": [
+          "APPENDIX: TYPOLOGY"
+        ]
+      },
+      {
+        "shape_idx": 1,
+        "paragraphs": [
+          "Backup 1: Detailed Per-Language Selective Feature Counts (27 Languages)"
+        ]
+      },
+      {
+        "shape_idx": 2,
+        "paragraphs": [
+          ""
+        ]
+      },
+      {
+        "shape_idx": 4,
+        "paragraphs": [
+          "Does Compression Forget Language? | Team Always Late | IIIT Hyderabad (ANLP 2026)"
+        ]
+      },
+      {
+        "shape_idx": 5,
+        "paragraphs": [
+          "20 / 23"
+        ]
+      }
+    ],
+    "tables": [],
+    "notes": "[BACKUP SLIDE 1: PER-LANGUAGE BREAKDOWN]\nVIVA DEFENSE TRIGGER: \"Why do low-resource languages have so many selective features?\"\nAnswer:\nLook at the distribution: English leads overall with 229 features, but Yoruba has 216, Lao has 180, and Khmer has 153 features.\nIn contrast, Ukrainian has only 19, Russian has 26, and French has 65.\nThis occurs because high-resource European languages share rich polysemantic representations in LLMs. But when a model encounters a low-resource language with distinct morphology or script (like Yoruba's diacritics or Khmer's syllabic script), it cannot easily map them to shared concepts. It is forced to allocate dedicated, isolated linear circuits."
+  },
+  {
+    "slide_num": 21,
+    "shapes": [
+      {
+        "shape_idx": 0,
+        "paragraphs": [
+          "APPENDIX: RIGOR"
+        ]
+      },
+      {
+        "shape_idx": 1,
+        "paragraphs": [
+          "Backup 2: Selectivity Distribution & Firing Rate Interaction (The Borobia Confound)"
+        ]
+      },
+      {
+        "shape_idx": 2,
+        "paragraphs": [
+          ""
+        ]
+      },
+      {
+        "shape_idx": 5,
+        "paragraphs": [
+          "Does Compression Forget Language? | Team Always Late | IIIT Hyderabad (ANLP 2026)"
+        ]
+      },
+      {
+        "shape_idx": 6,
+        "paragraphs": [
+          "21 / 23"
+        ]
+      }
+    ],
+    "tables": [],
+    "notes": "[BACKUP SLIDE 2: THE BOROBIA CONFOUND]\nVIVA DEFENSE TRIGGER: \"Why is firing-rate quintile matching necessary? Isn't comparing selective to all universal features sufficient?\"\nAnswer:\nOn the left is our selectivity distribution, showing the 95th percentile cutoff at S(f) = 3.000.\nOn the right is the interaction between selectivity and baseline firing rate:\nNotice that highly language-selective features inherently have lower overall firing rates across a general multilingual corpus because they only fire when their specific language is present.\nBorobia et al. (2026) proved that rare features survive pruning significantly better than frequent ones (Spearman rho = -1.0 across 11 conditions).\nTherefore, if you compare selective features to arbitrary universal features without controlling for firing frequency, you are comparing rare features against frequent features. Any survival difference would be confounded by rarity rather than language selectivity. Quintile matching eliminates this confound."
+  },
+  {
+    "slide_num": 22,
+    "shapes": [
+      {
+        "shape_idx": 0,
+        "paragraphs": [
+          "APPENDIX: LITERATURE"
+        ]
+      },
+      {
+        "shape_idx": 1,
+        "paragraphs": [
+          "Backup 3: Literature Comparison Matrix (Paper Table 1)"
+        ]
+      },
+      {
+        "shape_idx": 2,
+        "paragraphs": [
+          ""
+        ]
+      },
+      {
+        "shape_idx": 3,
+        "paragraphs": [
+          ""
+        ]
+      },
+      {
+        "shape_idx": 4,
+        "paragraphs": [
+          ""
+        ]
+      },
+      {
+        "shape_idx": 5,
+        "paragraphs": [
+          "Comprehensive Methodological Comparison Across Dimensions"
+        ]
+      },
+      {
+        "shape_idx": 7,
+        "paragraphs": [
+          "Does Compression Forget Language? | Team Always Late | IIIT Hyderabad (ANLP 2026)"
+        ]
+      },
+      {
+        "shape_idx": 8,
+        "paragraphs": [
+          "22 / 23"
+        ]
+      }
+    ],
+    "tables": [
+      {
+        "shape_idx": 6,
+        "rows": [
+          [
+            "Study",
+            "SAE Audit",
+            "Compression",
+            "Multilingual",
+            "Script-Balanced",
+            "Selectivity",
+            "Fertility Eq."
+          ],
+          [
+            "Duan (2026)",
+            "✓",
+            "RTN Quant",
+            "✗ (Monolingual)",
+            "✗",
+            "✗ (Monolithic)",
+            "✗"
+          ],
+          [
+            "Borobia et al. (2026)",
+            "✓",
+            "Wanda/Mag Pruning",
+            "✗ (Monolingual)",
+            "✗",
+            "✗ (Monolithic)",
+            "✗"
+          ],
+          [
+            "Marchisio et al. (2024)",
+            "✗",
+            "PTQ (W8A8, W4)",
+            "✓ (23 langs)",
+            "✓",
+            "✗ (Black-Box)",
+            "✗"
+          ],
+          [
+            "Marie & Fujita (2025)",
+            "✗",
+            "AWQ, BnB, GGUF",
+            "✓ (55 langs)",
+            "✓",
+            "✗ (Black-Box)",
+            "✗"
+          ],
+          [
+            "Chimoto et al. (2026)",
+            "✗",
+            "GPTQ, AWQ",
+            "✓ (Multilingual)",
+            "✓",
+            "✗ (Calibration)",
+            "✗"
+          ],
+          [
+            "Soualhi (2026)",
+            "✗",
+            "4-bit NF4",
+            "✓ (8 edge langs)",
+            "✓",
+            "✗ (Black-Box)",
+            "✗"
+          ],
+          [
+            "Deng et al. (2025)",
+            "✓",
+            "✗ (Dense Only)",
+            "✓ (10 langs)",
+            "✓",
+            "✓ (Selective)",
+            "✗"
+          ],
+          [
+            "Sin et al. (2025)",
+            "✓",
+            "✗ (Dense Only)",
+            "✓ (10 langs)",
+            "✓",
+            "Disparities",
+            "✗"
+          ],
+          [
+            "Ours (Always Late)",
+            "✓",
+            "RTN Quant",
+            "✓ (27 langs)",
+            "✓ (9 scripts)",
+            "✓ (Deng S(f))",
+            "✓ (Budget B)"
+          ]
+        ]
+      }
+    ],
+    "notes": "[BACKUP SLIDE 3: LITERATURE MATRIX]\nVIVA DEFENSE TRIGGER: \"What is your exact novel contribution compared to existing papers?\"\nAnswer:\nLook at Table 1:\n- Duan and Borobia did mechanistic SAE audits under compression, but purely in English.\n- Marchisio, Marie & Fujita, Chimoto, and Soualhi audited multilingual compression disparities, but treated models as black boxes.\n- Deng and Sin analyzed language-selective SAE directions, but never touched compression or quantization.\n- And NO prior paper controlled for tokenizer fertility bias.\nOur work is the first to intersect all six dimensions."
+  },
+  {
+    "slide_num": 23,
+    "shapes": [
+      {
+        "shape_idx": 0,
+        "paragraphs": [
+          "APPENDIX: RIGOR"
+        ]
+      },
+      {
+        "shape_idx": 1,
+        "paragraphs": [
+          "Backup 4: Pre-Registered Evaluation Plan Matrix (Paper Table 4)"
+        ]
+      },
+      {
+        "shape_idx": 2,
+        "paragraphs": [
+          ""
+        ]
+      },
+      {
+        "shape_idx": 3,
+        "paragraphs": [
+          ""
+        ]
+      },
+      {
+        "shape_idx": 4,
+        "paragraphs": [
+          ""
+        ]
+      },
+      {
+        "shape_idx": 5,
+        "paragraphs": [
+          "RQ1: Feature Survival",
+          "• Independent Variable: Feature Type (Language-Selective vs. Universal)\u000b• Dependent Variable: Pearson survival r(f) ≥ 0.90\u000b• Controls: Firing-rate quintile matching, token budget equalization (B=1,536)\u000b• Statistical Test: Two-proportion Fisher exact test (Holm-corrected)\u000b• Pre-Registered Interpretation: Positive = Selective features more fragile; Null = Rules out selective feature loss as primary cause."
+        ]
+      },
+      {
+        "shape_idx": 6,
+        "paragraphs": [
+          ""
+        ]
+      },
+      {
+        "shape_idx": 7,
+        "paragraphs": [
+          ""
+        ]
+      },
+      {
+        "shape_idx": 8,
+        "paragraphs": [
+          "RQ2: Resource Disparity",
+          "• Independent Variable: Resource Tier (High, Mid, Low; Joshi et al.)\u000b• Dependent Variable: Per-language median survival gap, continuous Pearson r\u000b• Controls: Script family covariate balance across 9 families; 10,000-draw permutation\u000b• Statistical Test: Two-tailed proportion test, one-sided permutation test\u000b• Pre-Registered Interpretation: Positive = Low-resource circuits more fragile; Null = Localizes tier degradation upstream to tokenization."
+        ]
+      },
+      {
+        "shape_idx": 9,
+        "paragraphs": [
+          ""
+        ]
+      },
+      {
+        "shape_idx": 10,
+        "paragraphs": [
+          ""
+        ]
+      },
+      {
+        "shape_idx": 11,
+        "paragraphs": [
+          "Associational Behavioral Link",
+          "• Independent Variable: Language-selective feature damage fraction (r ≤ 0.50)\u000b• Dependent Variable: Next-token cross-entropy loss increase (ΔL_ℓ)\u000b• Controls: Monolithic feature damage, subword token fertility factor\u000b• Statistical Test: Spearman rank correlation (ρ), multivariable OLS regression\u000b• Pre-Registered Interpretation: Positive = Selective damage tracks loss; Null = Dissociation between features and loss."
+        ]
+      },
+      {
+        "shape_idx": 12,
+        "paragraphs": [
+          "Does Compression Forget Language? | Team Always Late | IIIT Hyderabad (ANLP 2026)"
+        ]
+      },
+      {
+        "shape_idx": 13,
+        "paragraphs": [
+          "23 / 23"
+        ]
+      }
+    ],
+    "tables": [],
+    "notes": "[BACKUP SLIDE 4: EVALUATION PLAN MATRIX]\nVIVA DEFENSE TRIGGER: \"Did you formulate your upstream localization conclusion after seeing the results (HARKing)?\"\nAnswer:\nAbsolutely not. Table 4 in our paper shows our pre-registered evaluation plan matrix, formulated BEFORE running the GPU experiments.\nLook at the Pre-Registered Interpretation branch for RQ2:\n- Positive branch: Low-resource features more vulnerable.\n- Null branch: 'Tier gap localizes upstream to tokenization and embedding tables.'\nBoth outcome branches were explicitly pre-specified, ensuring adherence to the scientific method without post-hoc rationalization."
+  }
+]

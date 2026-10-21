@@ -7,6 +7,7 @@
 \usepackage{microtype}
 \usepackage{amsmath,amssymb,amsfonts}
 \usepackage{booktabs}
+\usepackage{adjustbox}  % used by the auto-generated tables in tables/
 \usepackage{graphicx}
 \graphicspath{{.}{figures/}{../figures/}}
 \usepackage{tabularx}
@@ -123,9 +124,7 @@ Under the per-output-channel scheme that \citet{duan2026perplexity} specify, Gem
 
 Two further observations constrain the explanation. First, the token budget is not responsible: in nested prefixes of a single run, INT6 survival \emph{rises} from 88.7\% at 2{,}048 tokens to 97.2\% at 50{,}000 (Appendix Table~\ref{tab:token_budget}), because small budgets admit rare, noisily estimated features. Second, our full-precision chunked perplexity is 15.98, against 458.5 in Duan's chunked protocol, and no condition in our sweep improves perplexity at INT7 (+0.25\% per-output, +2.45\% per-input), whereas Duan reports $-5.65\%$. Their baseline therefore differs substantially from ours; a missing BOS token, on which Gemma's attention sink depends \citep{xiao2024efficient}, is one candidate we did not isolate.
 
-\input{tables/tab_phase0_replication.tex}
-
-Table~\ref{tab:phase0_replication} adds the two complementary scores under per-output-channel RTN. Survival by $c_j$ hides substantial change in \emph{when} and \emph{how strongly} features fire. At INT6, where 97.2\% of features survive by $c_j$, only 46.1\% survive by active-conditioned Pearson, and the median firing-set Jaccard is 0.865, so roughly one firing in seven is gained or lost. The all-token metric is dominated by the large, stable on/off structure and is lenient toward magnitude and threshold noise.
+Appendix Table~\ref{tab:phase0_replication} adds the two complementary scores under per-output-channel RTN. Survival by $c_j$ hides substantial change in \emph{when} and \emph{how strongly} features fire. At INT6, where 97.2\% of features survive by $c_j$, only 46.1\% survive by active-conditioned Pearson, and the median firing-set Jaccard is 0.865, so roughly one firing in seven is gained or lost. The all-token metric is dominated by the large, stable on/off structure and is lenient toward magnitude and threshold noise.
 
 \subsection{Quantization vs.\ Pruning}
 \input{tables/tab_pruning_overlap.tex}
@@ -169,17 +168,23 @@ Restoring the 256 non-survived features (2.8\% of active features) recovers 1.6\
 \section*{Limitations and Future Work}
 Our reconciliation with \citet{duan2026perplexity} is inferential: we did not run their code, so the layout explanation is consistent with their numbers but unconfirmed, and the role of their baseline (including BOS handling) is untested. We study two models, residual-stream SAEs released by others and simulated RTN; deployment quantizers (GPTQ, AWQ, NF4) and activation quantization may behave differently. SAE features are a measurement basis, not ground truth: a TopK-gated reading of a JumpReLU encoder was never trained, and Gemma Scope SAEs were trained at context 1{,}024, so we restrict feature analyses to short-context chunks, where the SAEs reconstruct well. Selectivity is defined on FLORES, a single domain of parallel news-style text, with resource tiers that are coarse proxies. The re-tagging behind the matched analysis listed Mandarin under two codes (an alias in our language registry), which double-weights Mandarin in the selectivity denominator and permutation null. The error is fixed in the released code, and the matched comparison itself pairs features on identical tokens, but a corrected re-tagging is needed to confirm the exact selective set. The covariate-adjusted model also shows near-separation, so its odds ratios are approximate. The restoration test measures small loss differences with bootstrap intervals over a few hundred sequences per tier, and only at layer 12. Future work: restoration at several layers jointly, per-language tests with larger samples, quantization-aware calibration aimed at the vulnerable features, and the same audit for activation and KV-cache quantization.
 
-\bibliography{references}
-\bibliographystyle{acl_natbib}
+\bibliography{references}  % style acl_natbib is set by acl.sty
 
 \clearpage
 \appendix
 
-\section{Language Panel}
+\section{Additional Results}
+\input{tables/tab_phase0_replication.tex}
+\input{tables/tab_token_budget.tex}
+\input{tables/tab_layers.tex}
+
+\paragraph{Sliding-window read-outs.} We also ran every condition with a 2{,}048-token sliding window (stride 512). There, the layer-12 and layer-20 Gemma Scope SAEs reconstruct the full-precision residual poorly (fraction of variance unexplained 1.34 and 2.95, vs.\ 0.23 in chunked mode), consistent with scored positions (1{,}536--2{,}047) lying beyond the SAEs' training context, so we do not use those read-outs. Layer 3 and the Llama SAE remain well-reconstructed (0.19, 0.28). Sliding-window perplexities (Gemma 7.83, Llama 8.97) are reported in the released JSON logs.
+
+\section{Language Panel and Per-Language Restoration}
 \begin{table*}[t]
 \centering
 \small
-\setlength{\tabcolsep}{6pt}
+\setlength{\tabcolsep}{4pt}
 \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lcc|lcc|lcc@{}}
 \toprule
 \multicolumn{3}{c|}{\textbf{High-Resource Tier (9)}} & \multicolumn{3}{c|}{\textbf{Mid-Resource Tier (9)}} & \multicolumn{3}{c}{\textbf{Low-Resource Tier (9)}} \\
@@ -199,12 +204,6 @@ Korean (\texttt{kor}) & Hangul & 2.10$\times$ & Ukrainian (\texttt{ukr}) & Cyril
 \caption{\textbf{27-language panel} by resource tier \citep{joshi2020state}, with script and tokenizer fertility relative to English on FLORES-200.}
 \label{tab:languages}
 \end{table*}
-
-\section{Additional Results}
-\input{tables/tab_token_budget.tex}
-\input{tables/tab_layers.tex}
-
-\paragraph{Sliding-window read-outs.} We also ran every condition with a 2{,}048-token sliding window (stride 512). There, the layer-12 and layer-20 Gemma Scope SAEs reconstruct the full-precision residual poorly (fraction of variance unexplained 1.34 and 2.95, vs.\ 0.23 in chunked mode), consistent with scored positions (1{,}536--2{,}047) lying beyond the SAEs' training context, so we do not use those read-outs. Layer 3 and the Llama SAE remain well-reconstructed (0.19, 0.28). Sliding-window perplexities (Gemma 7.83, Llama 8.97) are reported in the released JSON logs.
 
 \input{tables/tab_restoration_gemma-2-2b_int6_languages.tex}
 
