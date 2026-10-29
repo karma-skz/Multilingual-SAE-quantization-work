@@ -1,0 +1,71 @@
+{
+ "kind": "gemma9b_amendment",
+ "id": "A2",
+ "decision": "D-089, amendment A2 (GPTQ-only recovery run; the decision number is assigned by main's cron)",
+ "created": "2026-10-29 17:35",
+ "base_commit": "6a84ede",
+ "text": "Pre-specified statistics (the same definitions and thresholds as Q0 to Q2 of A1, restricted to what exists; tested languages = groups of at least 16 members, req(x) = ga.required(n, x)):\n  R0  the GPTQ arm satisfies P1 at FP and the dose rule P3a at INT4 (Q0 for the GPTQ arm only);\n  R1  r(arm) = median over the tested languages with a positive FP value of the net harm at the deepest down ratio, INT4 over FP. Evaluable only if the legacy arm meets P3b. Holds if r(GPTQ) <= r(legacy) - 0.3 and\n      the per-language ratio is below the legacy one in at least req(20) languages (Q1 WITHOUT its clause r(GPTQ) <= r(matched RTN), which cannot be tested);\n  R2  only if an INT6 run exists: the GPTQ macro retention at INT6 lies in [0.85, 1.15] (Q2 for the GPTQ arm only);\n  R3  reported, never pass or fail: the per-language difference of the INT4-over-FP ratios (GPTQ minus legacy) with a 95 % bootstrap interval over languages, the number of languages where GPTQ is lower, and Q3 (H-G5b,\n      languages whose best factor at INT4 is above 1) for the GPTQ arm.\nGPTQ-only reading (NOT the A1 verdict): consistent = R0 and R1 (and R2 if run); partly consistent = R0 and not R1 (failed or not evaluable); different = not R0 or R2 failed.\n",
+ "text_sha256": "624c93f776b01cd0ac13b40bf8de8e4c2dc99e69d7045037a0538ac336f27dec",
+ "run": {
+  "arm": "gptq",
+  "stage": "g (tier 1, Study G)",
+  "states": [
+   "INT4",
+   "INT6 only if the budget guard allows it after INT4"
+  ],
+  "profile": "gptq-recovery",
+  "budget_hours": 3.0,
+  "reused": "the completed legacy-RTN run: its FP and INT states, its feature groups (manifest) and its selectivity file are NOT recomputed; the GPTQ units use the legacy manifest",
+  "not_run": [
+   "rtn-matched arm",
+   "tier 2 (Phase 1 survival and loss) for every arm",
+   "legacy INT7, INT5, INT8 re-runs"
+  ]
+ },
+ "inputs_reused": {
+  "state_files": {
+   "FP": {
+    "file": "func_lm_eval_FP.pt",
+    "sha256": "40863fb10d2ef2fbfc517ffabe77a391ff49af3b8fb9e6c90ec6b7521f2eb47a"
+   },
+   "INT4": {
+    "file": "func_lm_eval_INT4.pt",
+    "sha256": "8f78e26d3359370943b20cc5258778275e5b9da60fe2ab014271e0f05bd8af67"
+   },
+   "INT5": {
+    "file": "func_lm_eval_INT5.pt",
+    "sha256": "b09dd5e47c1bc171b6f983bd0637cfab3d8f95591b57d28b1e2ae6f640a805e3"
+   },
+   "INT6": {
+    "file": "func_lm_eval_INT6.pt",
+    "sha256": "b84bd01b7ab1e7e8f0a67251e18fa6e27f670ffa4e6b6b6c76ac91acaf9309ec"
+   },
+   "INT7": {
+    "file": "func_lm_eval_INT7.pt",
+    "sha256": "f63b892f115824c18db95ffbff8a648865a22fccad8b7093a71abfd3e185a066"
+   },
+   "INT8": {
+    "file": "func_lm_eval_INT8.pt",
+    "sha256": "2164984b2dfc7ab63dd499cd608d9ad5c90277443326dcf165f1c56912a10e10"
+   }
+  },
+  "manifest_sha256": "2cabd7f4469fc80cd624acf17d499f709228f2c64247b3304ad0bc2a9b21aeed",
+  "selectivity_sha256": "622af41f0cf4d87375c520fc25467154b7e6102f8e46c5f89d0ffb95346b053d",
+  "artifact_revision": "7291ebf99b4973d3f79e56c8c4800e514f0f6900",
+  "artifact_repo": "karma-skz/always-late-artifacts",
+  "artifact_prefix": "gemma9b/runs/full/"
+ },
+ "code_sha256": {
+  "scripts/g0/phase1_gemma9b_gptq_report.py": "3b4a2811800d5a3f7987aeec74f2cef48644e7343c83f85a06031648eeb76be1"
+ },
+ "freeze_sha256": "0be0703ff2af0e0e17aec021dc0a977c885e2ba0433e7016120df32d31db96ca",
+ "amendment_A1_sha256": "4ee9be0a5bdd611c328db22ef466b5766c502bda29d4de971e77cb1d9e1209f9",
+ "rules": [
+  "no frozen file is edited; the freeze of 2026-10-26 and amendment A1 are unchanged (their sha256 are recorded here)",
+  "the 2B ratios are not recalibrated",
+  "the statistics and thresholds are fixed before any 9B GPTQ number exists (this file is the proof)",
+  "the A1 verdict is NOT given: the matched-RTN arm and tier 2 are missing and stay marked missing",
+  "every difference is reported with its uncertainty; a rule that fails is a result",
+  "a deviation (for example a smaller batch size) is a new dated amendment that says why; no post hoc language selection and no new thresholds after seeing numbers"
+ ]
+}
