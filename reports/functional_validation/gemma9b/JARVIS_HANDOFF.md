@@ -4,6 +4,21 @@
 
 Written 2026-10-28 by the author of this branch (`karma-skz`). Read this page from top to bottom before you type anything. It is the whole job in plain steps. The technical version, written for a Claude Code session on the machine, is [`CLAUDE.md`](../../../CLAUDE.md) in the repository root; the design is in [`docs/superpowers/specs/2026-10-28-gemma9b-three-arm-confirmation-design.md`](../../../docs/superpowers/specs/2026-10-28-gemma9b-three-arm-confirmation-design.md).
 
+## Recovery run (GPTQ only, about 3 GPU-hours): read this first
+
+**The steps below this section are the full three-arm job; do NOT run them on the 3-hour budget.** The budget-approved job is the recovery run (design, budget table and stop rules: [`RECOVERY_PLAN.md`](RECOVERY_PLAN.md)). It runs only the missing GPTQ arm of Study G at INT4, reuses the completed legacy results and feature groups, and stops by itself when the projected cost goes over the budget. You will receive **three** files (`always-late-gemma9b.tar.gz`, `gptq_calibration_pool.tar.gz`, `legacy_tagging.tar.gz`) and `SHA256SUMS`.
+
+```bash
+cd ~ && sha256sum -c SHA256SUMS
+tar xzf always-late-gemma9b.tar.gz && tar xzf gptq_calibration_pool.tar.gz && tar xzf legacy_tagging.tar.gz     # always-late/, gptq/calibration, legacy_tagging/
+cd always-late
+read -rs HF_TOKEN; export HF_TOKEN                                                          # paste the token, press Enter (nothing is shown)
+PROFILE=gptq-recovery DRY_RUN=1 bash scripts/g0/jarvis_run_all.sh                           # prints the plan and the estimate table; installs nothing
+PROFILE=gptq-recovery STOP_AFTER=gate9b bash scripts/g0/jarvis_run_all.sh                   # first real run: stops after the gate job
+```
+
+After it stops, **send the author** `../state/durations.tsv`, `../logs/g9-gate.log` (the seconds per GPTQ build, the peak GPU memory) and the last 30 lines of `../run_all.log`, then **pause the machine and wait for the author's OK**. Only then run `PROFILE=gptq-recovery bash scripts/g0/jarvis_run_all.sh` (no `STOP_AFTER`): it checks the budget again with the measured build and either runs the INT4 unit or stops with `BUDGET STOP` (nothing more is spent). Hand back `../gemma9b_results.tar.gz` and `../run_all.log`. Everything in "When to stop and ask" below applies, plus: legacy groups that are not the ones amendment A2 names, and the budget stop.
+
 ## What you are doing
 
 The project ("Always Late") asks whether compressing a language model (quantization) damages the SAE features that are specific to one language. The main study is on Gemma-2-2B. **This job repeats it on Gemma-2-9B** (decision D-089) to see whether the result holds on a second, larger model.

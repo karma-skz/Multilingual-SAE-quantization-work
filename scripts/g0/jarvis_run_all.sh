@@ -22,26 +22,39 @@
 # Options (environment): BASE (default: parent of the repo), STATES ("FP 8 7 6 5 4"), SKIP_SMOKE=1, FOREGROUND=1 (do not detach), DRY_RUN=1 (print the plan, run nothing),
 #   MIN_GPU_MIB (38000), RAM_PER_JOB_GB (64), TORCH_INDEX, MAX_PARALLEL (cap on concurrent states), FAKE_GPUS / FAKE_RAM_GB (tests of this script),
 #   LM_EXTRA (extra arguments for the language-model runs, e.g. "--batch-size 16" if a 40 GB card runs out of memory: a deviation, record it in amendments.md).
+# RECOVERY PROFILE (2026-10-29, amendment A2; the user has about 3 Jarvis GPU-hours left): PROFILE=gptq-recovery runs ONLY the missing GPTQ arm of tier 1 (Study G) at INT4 (STATES_NEW="4 6" adds INT6 if the budget allows), reuses the
+#   completed legacy-RTN run's feature groups (LEGACY_TAG_DIR, default <BASE>/legacy_tagging, holding eq/selectivity.pt and groups_manifest.json; checked against amendment A2; nothing is re-tagged), builds ONE gate job for GPTQ only,
+#   skips the GPTQ smoke unless SMOKE_GPTQ=1 (it would cost one more weight-set build) and calls scripts/g0/plan_jarvis_budget.py before gate9b and before every unit: BUDGET_HOURS (3) is a budget of billed time; after the gate job the guard
+#   re-projects with the MEASURED GPTQ build and stops cleanly (exit 3 before gate9b; finished units are packaged) when the projection exceeds it (BUDGET_OVERRIDE=1 continues). DRY_RUN=1 PROFILE=gptq-recovery prints the plan and the estimate table.
+#   Design and stop rules: reports/functional_validation/gemma9b/RECOVERY_PLAN.md. Analysis afterwards (CPU, with the completed legacy files): scripts/g0/phase1_gemma9b_gptq_report.py.
 set -euo pipefail
 HERE=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 REPO=${REPO:-$(cd "$HERE/../.." && pwd)}
 BASE=${BASE:-$(dirname "$REPO")}
 DRY_RUN=${DRY_RUN:-0}; SKIP_SMOKE=${SKIP_SMOKE:-0}; FOREGROUND=${FOREGROUND:-0}
+PROFILE=${PROFILE:-}
+case "$PROFILE" in
+    "") ;;
+    gptq-recovery) ARMS=${ARMS:-gptq}; STAGES=${STAGES:-g}; STATES_NEW=${STATES_NEW:-4} ;;
+    *) echo "ERROR: unknown PROFILE '$PROFILE' (known: gptq-recovery)" >&2; exit 1 ;;
+esac
 STATES=${STATES:-"FP 8 7 6 5 4"}
 MIN_GPU_MIB=${MIN_GPU_MIB:-38000}; RAM_PER_JOB_GB=${RAM_PER_JOB_GB:-64}
 TORCH_INDEX=${TORCH_INDEX:-}                                    # chosen in preflight from the compute capability unless set
 ARMS=${ARMS:-"legacy rtn-matched gptq"}; STAGES=${STAGES:-"g p1"}; STATES_NEW=${STATES_NEW:-"6 4"}
+BUDGET_HOURS=${BUDGET_HOURS:-3}; BUDGET_OVERRIDE=${BUDGET_OVERRIDE:-0}; SMOKE_GPTQ=${SMOKE_GPTQ:-0}; LEGACY_TAG_DIR=${LEGACY_TAG_DIR:-$BASE/legacy_tagging}
 P1_BITS_LEGACY=${P1_BITS_LEGACY:-"8 7 6 5 4 16 12 0"}; P1_BITS_NEW=${P1_BITS_NEW:-"7 6 4 16 12 0"}; PROCS_PER_GPU=${PROCS_PER_GPU:-1}
 MODEL_GB=${MODEL_GB:-18.5}; TARGET_GB=${TARGET_GB:-17.6}        # host RAM terms of a job (gptq_ext/ram_guard.py)
 POOL_DIR=${POOL_DIR:-$BASE/gptq/calibration}
 FREEZE_DIR=$REPO/reports/functional_validation/gemma9b
 HASHES=$FREEZE_DIR/artifact_hashes.json; AMEND=$FREEZE_DIR/amendment_A1_three_arm.json; CAL_FREEZE=$REPO/reports/gptq_extension/calibration_freeze.json
+AMEND2=$FREEZE_DIR/amendment_A2_gptq_recovery.json
 FLORES_SHA256=b8b0b76783024b85797e5cc75064eb83fc5288b41e9654dabc7be6ae944011f6
 export HF_HOME=${HF_HOME:-$BASE/hf_cache}
 export GEMMA9B_N_DEVICES=1
 export PYTHONUNBUFFERED=1 OMP_NUM_THREADS=${OMP_NUM_THREADS:-8} PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
 VENV=$BASE/venv; PY=$VENV/bin/python
-STATE_DIR=$BASE/state; LOGS=$BASE/logs; OUTROOT=$BASE/out/phase1
+STATE_DIR=$BASE/state; LOGS=$BASE/logs; OUTROOT=$BASE/out/phase1; DURATIONS=$STATE_DIR/durations.tsv
 say() { echo "[$(date +%H:%M:%S)] $*"; }
 die() { echo "ERROR: $*" >&2; exit 1; }
 
@@ -52,6 +65,39 @@ has_word() { case " $1 " in *" $2 "*) return 0 ;; esac; return 1; }
 need_weights() { has_word "$ARMS" rtn-matched || has_word "$ARMS" gptq; }
 need_gb() { awk -v m="$MODEL_GB" -v t="$TARGET_GB" -v n="$1" 'BEGIN { e = (n > 0) ? t * (1 + n) : 0; printf "%.1f", (m + e) * 1.1 }'; }     # same formula as gptq_ext/ram_guard.estimate_gb
 in_g0() { ( cd "$REPO/scripts/g0" && "$@" ); }
+recovery() { [ "$PROFILE" = gptq-recovery ]; }
+gate_methods() { local m=""; has_word "$ARMS" gptq && m="gptq"; has_word "$ARMS" rtn-matched && m="$m rtn-matched"; echo $m; }       # the methods whose weight sets the gate job builds: the arms that need weights
+plan_tool() { python3 -B "$HERE/plan_jarvis_budget.py" "$@"; }                                                                      # stdlib only
+smoke_gptq_flag() { if [ "$SMOKE_GPTQ" = 1 ]; then echo "--smoke-gptq"; fi; }
+record_step() { if [ "$DRY_RUN" != 1 ] && recovery; then mkdir -p "$STATE_DIR"; plan_tool record --durations "$DURATIONS" --step "$1" --seconds "$2"; fi; return 0; }
+budget_check() {                                                 # <planner step>: 0 = inside the budget (or no recovery profile); 3 = the projection exceeds it (BUDGET_OVERRIDE=1 continues)
+    recovery || return 0
+    local out rc=0
+    out=$(plan_tool check --profile "$PROFILE" --states $STATES_NEW $(smoke_gptq_flag) --budget-hours "$BUDGET_HOURS" --durations "$DURATIONS" --next "$1") || rc=$?
+    say "$out"
+    if [ "$rc" -ne 0 ] && [ "$BUDGET_OVERRIDE" = 1 ]; then say "BUDGET_OVERRIDE=1: continuing over the budget"; return 0; fi
+    return "$rc"
+}
+profile_checks() {
+    recovery || return 0
+    if has_word "$ARMS" legacy || has_word "$ARMS" rtn-matched || has_word "$STAGES" p1; then die "PROFILE=gptq-recovery runs the GPTQ arm of tier 1 only (ARMS='$ARMS', STAGES='$STAGES'): the other arms and tier 2 stay missing, by design"; fi
+    awk -v h="$BUDGET_HOURS" 'BEGIN { exit !(h + 0 > 0) }' || die "BUDGET_HOURS must be a positive number, got '$BUDGET_HOURS'"
+}
+reuse_tagging() {                                                # <name>: place the completed legacy run's selectivity file and feature groups (nothing is re-tagged), after checking their sha256 against amendment A2
+    recovery || return 0
+    local name=$1; local out=$OUTROOT/$name sel=$LEGACY_TAG_DIR/eq/selectivity.pt man=$LEGACY_TAG_DIR/groups_manifest.json            # two statements: a `local` does not see its own earlier assignments
+    if [ "$DRY_RUN" = 1 ]; then echo "+ reuse the legacy tagging: $sel and $man -> $out (sha256 checked against $AMEND2; no tagging run)"; return 0; fi
+    [ -f "$sel" ] && [ -f "$man" ] || die "PROFILE=gptq-recovery needs the completed legacy run's feature groups: $sel and $man (LEGACY_TAG_DIR; make_jarvis_bundle.sh --legacy-tagging puts them in <BASE>/legacy_tagging)"
+    [ -f "$AMEND2" ] || die "amendment A2 ($AMEND2) is missing: the recovery run is not frozen"
+    python3 - "$AMEND2" "$sel" "$man" <<'PY' || die "the legacy tagging files are not the ones amendment A2 names (sha256): stop and tell the author"
+import hashlib, json, sys
+a = json.load(open(sys.argv[1]))["inputs_reused"]
+sha = lambda p: hashlib.sha256(open(p, "rb").read()).hexdigest()
+sys.exit(0 if (sha(sys.argv[3]) == a["manifest_sha256"] and sha(sys.argv[2]) == a["selectivity_sha256"]) else 1)
+PY
+    mkdir -p "$out/eq"; cp -f "$sel" "$out/eq/selectivity.pt"; cp -f "$man" "$out/groups_manifest.json"
+    say "legacy feature groups in place in $out (sha256 equal to amendment A2)"
+}
 
 choose_torch_index() {                                           # an explicit TORCH_INDEX wins; Blackwell needs the CUDA 13.0 build (torch 2.14.1 has none for 12.8) and a driver >= 580
     [ -z "$TORCH_INDEX" ] || return 0
@@ -106,8 +152,8 @@ stop_after() { if [ "${STOP_AFTER:-}" = "$1" ]; then say "STOP_AFTER=$1 reached:
 step() { local name=$1; shift; CUR_STEP=$name                 # the function is called plainly (not on the left of ||): bash ignores errexit inside a function called that way, which let failed commands pass
     if [ -f "$STATE_DIR/$name.done" ]; then say "[skip] $name (already done)"
     else
-        say "== $name"; "$@"
-        if [ "$DRY_RUN" != 1 ]; then touch "$STATE_DIR/$name.done"; fi
+        say "== $name"; local t0=$SECONDS; "$@"
+        if [ "$DRY_RUN" != 1 ]; then touch "$STATE_DIR/$name.done"; record_step "$name" "$((SECONDS - t0))"; fi
     fi
     stop_after "$name"
 }
@@ -164,6 +210,10 @@ verify_frozen() {                                                # EVERY invocat
         [ "$DRY_RUN" = 1 ] || [ -f "$AMEND" ] || die "amendment A1 ($AMEND) is missing: the predictions of the new arms are not frozen"
         run "$py" -B "$REPO/scripts/g0/make_gemma9b_amendment.py" --verify
     fi
+    if recovery; then
+        [ "$DRY_RUN" = 1 ] || [ -f "$AMEND2" ] || die "amendment A2 ($AMEND2) is missing: the recovery run is not frozen"
+        run "$py" -B "$REPO/scripts/g0/make_gemma9b_recovery_amendment.py" --verify
+    fi
 }
 
 do_checks() {
@@ -173,6 +223,9 @@ do_checks() {
     fi
     if need_weights; then
         ( cd "$REPO/scripts/g0" && run "$PY" -B -m unittest discover -s tests_torch -p "test_gptq_ext_*.py" ) || die "the GPTQ extension tests failed on this machine"
+    fi
+    if recovery; then
+        ( cd "$REPO/scripts/g0" && run "$PY" -B -m unittest tests.test_plan_jarvis_budget tests.test_make_gemma9b_recovery_amendment tests_torch.test_phase1_gemma9b_gptq_report ) || die "unit tests of the recovery profile failed on this machine"
     fi
 }
 
@@ -224,7 +277,7 @@ tag_and_manifest() {                                             # <name> <extra
 
 do_smoke() {
     [ "$DRY_RUN" = 1 ] && { echo "+ smoke: tag (all 27 languages, 100 sentences each) -> manifest -> lm FP 4 on eng_Latn hin_Deva khm_Khmr (pilot split), then check gates/CUDA/result files"; return 0; }
-    tag_and_manifest g9-smoke-tag --max-sentences 100            # the frozen lm runner asserts that the manifest and the selectivity cover the whole roster: only the lm run below is restricted to 3 languages
+    if recovery; then reuse_tagging g9-smoke-tag; else tag_and_manifest g9-smoke-tag --max-sentences 100; fi            # the frozen lm runner asserts that the manifest and the selectivity cover the whole roster: only the lm run below is restricted to 3 languages
     local out=$OUTROOT/g9-smoke-lm log=$LOGS/g9-smoke-lm.log
     mkdir -p "$out"
     CUDA_VISIBLE_DEVICES=${GPUS[0]} g9 lm --out "$out" --flores-root "$BASE/data" --selectivity "$OUTROOT/g9-smoke-tag/eq/selectivity.pt" --manifest "$OUTROOT/g9-smoke-tag/groups_manifest.json" \
@@ -266,13 +319,13 @@ do_gate9b() {                                                    # build the wei
         n=$(( $(wc -w <<< "$chunk") + 2 ))                       # the weight sets of the chunk, one rebuilt for the determinism check, one transient
         if [ "$DRY_RUN" = 1 ]; then
             echo "+ gate9b: python -m gptq_ext.ram_guard --model-gb $MODEL_GB --target-gb $TARGET_GB --n-artifacts $n"
-            echo "+ gate9b: phase1_gemma9b_ext.py gate --out $out --methods gptq rtn-matched --bits $chunk --record-weights-hashes --calibration-freeze $CAL_FREEZE --calibration-text $POOL_DIR"
+            echo "+ gate9b: phase1_gemma9b_ext.py gate --out $out --methods $(gate_methods) --bits $chunk --record-weights-hashes --calibration-freeze $CAL_FREEZE --calibration-text $POOL_DIR"
             continue
         fi
         mkdir -p "$out"
         in_g0 "$PY" -m gptq_ext.ram_guard --model-gb "$MODEL_GB" --target-gb "$TARGET_GB" --n-artifacts "$n" --ram-gb "$(ram_gb)" || die "not enough host RAM for the gate job (it keeps two full-precision copies and the weight sets of bits $chunk)"
         if [ ! -f "$out/gate_report.json" ]; then
-            CUDA_VISIBLE_DEVICES=${GPUS[0]} in_g0 "$PY" phase1_gemma9b_ext.py gate --out "$out" --flores-root "$BASE/data" --roster "$REPO/reports/g0/phase1_languages.json" --methods gptq rtn-matched --bits $chunk \
+            CUDA_VISIBLE_DEVICES=${GPUS[0]} in_g0 "$PY" phase1_gemma9b_ext.py gate --out "$out" --flores-root "$BASE/data" --roster "$REPO/reports/g0/phase1_languages.json" --methods $(gate_methods) --bits $chunk \
                 --commit "$COMMIT" --calibration-freeze "$CAL_FREEZE" --calibration-text "$POOL_DIR" --record-weights-hashes > "$log" 2>&1 || { tail -n 40 "$log"; die "gate job (bits $chunk) failed, see $log"; }
         fi
         ! grep -q "CUDA initialization" "$log" || die "CUDA initialization warning in $log (ran on CPU?)"
@@ -375,9 +428,10 @@ unit_job() {                                                     # <stage> <arm>
         say "unit $stage $arm $tok REFUSED: not enough host RAM (see $log)"; touch "$STATE_DIR/$mark.failed"; return 1
     fi
     unit_command "$stage" "$arm" "$tok" "$out"
+    local t0=$SECONDS
     { nvidia-smi -L || true; date; echo "+ ${CMD[*]}"; } >> "$log" 2>&1
     if ( cd "$REPO/scripts/g0" && CUDA_VISIBLE_DEVICES=$gpu "${CMD[@]}" ) >> "$log" 2>&1 && validate_unit "$stage" "$arm" "$out" "$log"; then
-        touch "$STATE_DIR/$mark.done"; say "unit $stage $arm $tok finished and validated"
+        touch "$STATE_DIR/$mark.done"; record_step "unit_${stage}_${arm}_${tok}" "$((SECONDS - t0))"; say "unit $stage $arm $tok finished and validated"
     else
         touch "$STATE_DIR/$mark.failed"; say "unit $stage $arm $tok FAILED, see $log"; return 1
     fi
@@ -387,7 +441,8 @@ do_full() {
     local -a PLAN=(); local u stage arm tok s i failed=""
     mapfile -t PLAN < <(plan_units)
     if [ "$DRY_RUN" = 1 ]; then
-        echo "+ full: tag all 27 languages -> manifest -> ${#PLAN[@]} units (stages: $STAGES; arms: $ARMS; 300 sentences, 3 control draws), $NPROC at a time on GPUs ${GPUS[*]}"
+        recovery && reuse_tagging g9-tag
+        echo "+ full: $(recovery && echo 'legacy feature groups reused (no tagging)' || echo 'tag all 27 languages -> manifest') -> ${#PLAN[@]} units (stages: $STAGES; arms: $ARMS; 300 sentences, 3 control draws), $NPROC at a time on GPUs ${GPUS[*]}"
         for u in "${PLAN[@]}"; do
             read -r stage arm tok <<< "$u"; unit_names "$stage" "$arm" "$tok"
             if [ -f "$STATE_DIR/$U_MARK.done" ]; then echo "[skip] unit $stage $arm $tok (done)"; continue; fi
@@ -397,12 +452,13 @@ do_full() {
         done
         return 0
     fi
-    tag_and_manifest g9-tag
+    if recovery; then reuse_tagging g9-tag; else tag_and_manifest g9-tag; fi
     local -a slot_pid=()
     for u in "${PLAN[@]}"; do
         read -r stage arm tok <<< "$u"; unit_names "$stage" "$arm" "$tok"
         if [ -f "$STATE_DIR/$U_MARK.done" ]; then say "[skip] unit $stage $arm $tok (done)"; continue; fi
         rm -f "$STATE_DIR/$U_MARK.failed"
+        budget_check "unit_${stage}_${arm}_${tok}" || { say "BUDGET STOP before unit $stage $arm $tok: the projection exceeds the budget; finished units are packaged (BUDGET_OVERRIDE=1 continues)"; break; }
         if [ "$U_EXCL" = 1 ]; then                               # several weight sets in host RAM: run alone, after everything running has finished
             wait
             unit_job "$stage" "$arm" "$tok" "${GPUS[0]}" < /dev/null || true
@@ -438,7 +494,8 @@ do_package() {
     say "results: $BASE/gemma9b_results.tar.gz ($(du -h "$BASE/gemma9b_results.tar.gz" | cut -f1))"
 }
 
-CUR_STEP=verify_frozen; say "== verify_frozen"; verify_frozen
+CUR_STEP=verify_frozen; say "== verify_frozen"; profile_checks; verify_frozen
+if recovery; then say "== budget plan"; plan_tool plan --profile "$PROFILE" --states $STATES_NEW $(smoke_gptq_flag) --budget-hours "$BUDGET_HOURS" --durations "$DURATIONS"; fi
 step env do_env
 step flores do_flores
 step access_and_download do_access
@@ -449,8 +506,11 @@ if [ "$SKIP_SMOKE" != 1 ]; then
     if has_word "$STAGES" p1; then step smoke_p1 do_smoke_p1; fi
 fi
 if need_weights; then
+    if [ ! -f "$STATE_DIR/gate9b.done" ]; then                  # a resumed run whose gate is done is checked before its units instead
+        budget_check gate9b || { say "BUDGET STOP before gate9b: even the first projection exceeds the budget (BUDGET_HOURS=$BUDGET_HOURS); nothing more was spent. Tell the author (BUDGET_OVERRIDE=1 continues)"; exit 3; }
+    fi
     step gate9b do_gate9b
-    if [ "$SKIP_SMOKE" != 1 ]; then step smoke_gptq do_smoke_gptq; fi
+    if [ "$SKIP_SMOKE" != 1 ] && { ! recovery || [ "$SMOKE_GPTQ" = 1 ]; }; then step smoke_gptq do_smoke_gptq; fi
 fi
 rc=0; CUR_STEP=full
 if [ -f "$STATE_DIR/full.done" ]; then
