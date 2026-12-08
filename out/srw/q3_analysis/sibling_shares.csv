@@ -1,0 +1,21 @@
+state,lang,siblings,Sib_none,Sib_zero,Sib_ctrl_mean,Sib_X
+FP,eng_Latn,sco_Latn nld_Latn deu_Latn fry_Latn,0.0,0.01,0.0,0.01
+FP,por_Latn,spa_Latn glg_Latn cat_Latn ast_Latn,0.0,0.73,0.0,0.73
+FP,sun_Latn,ind_Latn jav_Latn zsm_Latn min_Latn bjn_Latn,0.26,0.12,0.2866666666666667,-0.16666666666666663
+FP,spa_Latn,por_Latn glg_Latn cat_Latn ast_Latn,0.0,0.0,0.0,0.0
+FP,rus_Cyrl,ukr_Cyrl bel_Cyrl,0.0,0.0,0.0,0.0
+FP,zho_Hans,jpn_Jpan,0.0,0.03,0.0,0.03
+FP,kor_Hang,,0.0,0.0,0.0,0.0
+FP,ind_Latn,zsm_Latn jav_Latn sun_Latn min_Latn,0.02,0.01,0.01,0.0
+FP,ukr_Cyrl,rus_Cyrl bel_Cyrl,0.0,0.0,0.0,0.0
+FP,pol_Latn,ces_Latn slk_Latn szl_Latn csb_Latn,0.0,0.0,0.0,0.0
+INT4,eng_Latn,sco_Latn nld_Latn deu_Latn fry_Latn,0.0,0.01,0.0,0.01
+INT4,por_Latn,spa_Latn glg_Latn cat_Latn ast_Latn,0.0,0.66,0.0,0.66
+INT4,sun_Latn,ind_Latn jav_Latn zsm_Latn min_Latn bjn_Latn,0.13,0.11,0.23333333333333334,-0.12333333333333332
+INT4,spa_Latn,por_Latn glg_Latn cat_Latn ast_Latn,0.01,0.01,0.0,0.01
+INT4,rus_Cyrl,ukr_Cyrl bel_Cyrl,0.0,0.0,0.0,0.0
+INT4,zho_Hans,jpn_Jpan,0.0,0.03,0.0,0.03
+INT4,kor_Hang,,0.0,0.0,0.0,0.0
+INT4,ind_Latn,zsm_Latn jav_Latn sun_Latn min_Latn,0.01,0.0,0.01,-0.01
+INT4,ukr_Cyrl,rus_Cyrl bel_Cyrl,0.01,0.01,0.01,0.0
+INT4,pol_Latn,ces_Latn slk_Latn szl_Latn csb_Latn,0.0,0.0,0.0,0.0

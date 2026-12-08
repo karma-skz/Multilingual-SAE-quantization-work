@@ -1,0 +1,697 @@
+{
+ "commit": "dc090fe45fe457eb24e8af881cd10144e0008cdf+plain-copy-uncommitted-srw-20261208e",
+ "snapshot": "repo_srw_20261208e",
+ "spec_sha256": "a78b6f0def023968eb4c0fea624dba02355f8dfd4ed890ae4ee338ab6b1d8cae",
+ "code_sha256": {
+  "scripts/g0/srw/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "scripts/g0/srw/common.py": "8fca10b1fb23f590394969a08d98e683d093a2fcee2f5a116ad8b62af5e7610f",
+  "scripts/g0/srw/e1_amplification.py": "c67829403f7d1eb9146b8042e208a3f7bb4007995ed257d16595863707aac1db",
+  "scripts/g0/srw/gap_stats.py": "99e1e83d1f22c824fb9184eb48b011787234cc332b1a9e86f691c3caba8dce82",
+  "scripts/g0/srw/q1_analysis.py": "cfcd474b88ad632b4679510f728430c38f7de1eccbe187fc6f4c4974500f6d27",
+  "scripts/g0/srw/q1_controls.py": "16467f76159669957937771c800cf92f0520d9f80491c757de63083881151e50",
+  "scripts/g0/srw/q1_deltas.py": "d101c7e6a27ba3efe7bd0aceb82770db89ba51a3f5b058f9dcb74f25f2b18acc",
+  "scripts/g0/srw/q1_fvu.py": "c48abc12a3478dcc9728c2e3de0ba6075c07bec789a44531ae7854353b8d326b",
+  "scripts/g0/srw/q1_geometry.py": "57e57bf738eb17917e21476e6038835b32e9fe20c703c1ddbff14734fb0c8844",
+  "scripts/g0/srw/q1_run.py": "792b47ce230e34f1a6a88588d2a2f202f0dcb3a9b05dec091e018d32dc7f502f",
+  "scripts/g0/srw/q2_analysis.py": "5079ae9119ee73b678adb674dbde7926218ec8429a09621f26d4aa5d2b392334",
+  "scripts/g0/srw/q2_deltas.py": "bb08407f3b851690b201f2aadfd791509003e3178b97d82ab2deeb235e879e43",
+  "scripts/g0/srw/q2_fit.py": "a67742ecf1d33bbeed6a4ae3ee9b3e14faa80f4b959431c911b81cced33ba1bb",
+  "scripts/g0/srw/q2_run.py": "af6818f227bb58adbf77c98fe07a6ec01f815b3ca84370c1b8ddf2f5ca6638b0",
+  "scripts/g0/srw/q2_stream.py": "d17d8a48c9ea3723679d0370b9852c0323e202b3d77c691970e016dd89726614",
+  "scripts/g0/srw/q3_analysis.py": "a437b8876d24cd41a9fc6df0728c19da788938d00caa3a041cb50fe95a320398",
+  "scripts/g0/srw/q3_generate.py": "d40a61c1e64f2c104940e131a774b57e7e25874f55f21f2b6310bac67c13e5e2",
+  "scripts/g0/srw/q3_lid.py": "2cc09d47f43e53e5899111add41a8961d5c50331b58c8b9aec75bb0d474ec9cb",
+  "scripts/g0/srw/q3_prompts.py": "256312e8a989a3a0198d5ae089f269bf9f7892ed38aa541cc2f65d2bf03c4d6e",
+  "scripts/g0/srw/q3_run.py": "d9ce8ec37498540cb1692446d1acc0d8c8d2f0dac09958bbbfd897fc2ad799a5",
+  "scripts/g0/srw/restore_engine.py": "6ffc583268d7b53de9de786fc416da70ff6d969b535d1ebb38050b26521cf3f3",
+  "scripts/g0/srw/run_e1_amplification.py": "5e2923d1a41a430cc9785f28c193e5092b1a6a4973c3dbe8f519ab3d4bed5215",
+  "scripts/g0/srw/run_q1_analysis.py": "6047e519c24673724225c7fd945ebd952afbb9253fc26f9dd06070bd3031208c",
+  "scripts/g0/srw/run_symmetric.py": "8487c1cf9d0a9b21a573601d5a7cca7d86b296b46e78c171df5cc799a9c88a2d",
+  "scripts/g0/srw/summarize_e1.py": "cd5df5c710e8503b4ebafd9f5cb90ae5bdb80b4c29af60fdbbd6d347a47bc6a0",
+  "scripts/g0/srw/symmetric.py": "11eb96d06dfa7ca823b7fd43ce6ec9876eaffd49d6dfc499d849d569ce1f4fec",
+  "scripts/g0/phase1_func_run.py": "a712550561503faaef5634dc0ceffc13f8ee105ddf9168a94abde4ad25b416cf",
+  "scripts/g0/phase1_func_intervene.py": "64c0f12031490e2aa9b8fbca217b3ed653cd62fc9fdd401c8bdd964fdbf25265",
+  "scripts/g0/phase1_func_groups.py": "0f8a27bdd963eecde9d68bc809cf6e17c69717b32f675ca870a9623edf3af735",
+  "scripts/g0/phase1_func_tasks.py": "40117845e7059d372f2d4826d8601794dc670ce6864dd689f97fad4208fb22da",
+  "scripts/g0/phase1_lib.py": "8207fab0ed3574907a6fcc6bfbbf47ff44bbba3e99d402204139cd90a8f870ec",
+  "scripts/g0/phase1_func_analysis.py": "ce18fe50b37472f2ede6c829b3af903ad3c4bd2c94db6484fe8cdf24b5a4650f",
+  "scripts/g0/phase1_data.py": "4799a9e1fa86c0ec65937b3d666b636ac2dd01b171a7630a52cabd4f98d466d2"
+ },
+ "args": {
+  "out": "/home2/karma/duan-verify/out/phase1/srw-q1-full-20261208",
+  "flores_root": "/home2/karma/duan-verify/phase1/data",
+  "selectivity": "/home2/karma/duan-verify/out/phase1/p1-mask/eq/selectivity.pt",
+  "roster": "/home2/karma/duan-verify/phase1/repo_srw_20261208e/reports/g0/phase1_languages.json",
+  "manifest": "/home2/karma/duan-verify/phase1/repo_srw_20261208e/reports/functional_validation/groups_manifest.json",
+  "thresholds": "/home2/karma/duan-verify/phase1/repo_srw_20261208e/reports/phase1/sae_thresholds.csv",
+  "fidelity_ref": "/home2/karma/duan-verify/phase1/repo_srw_20261208e/out/srw/q1_ref/fidelity.csv",
+  "bridge_ref_dir": "/home2/karma/duan-verify/phase1/repo_srw_20261208e/out/srw/q1_ref",
+  "weights_manifest": null,
+  "commit": "dc090fe45fe457eb24e8af881cd10144e0008cdf+plain-copy-uncommitted-srw-20261208e",
+  "snapshot": null,
+  "precisions": [
+   "FP",
+   "4",
+   "6"
+  ],
+  "stages": [
+   "B",
+   "E",
+   "C"
+  ],
+  "languages": null,
+  "max_sentences": null,
+  "optional_int6_restore": false,
+  "wandb_project": "anlp-project",
+  "argv": [
+   "--out",
+   "/home2/karma/duan-verify/out/phase1/srw-q1-full-20261208",
+   "--flores-root",
+   "/home2/karma/duan-verify/phase1/data",
+   "--selectivity",
+   "/home2/karma/duan-verify/out/phase1/p1-mask/eq/selectivity.pt",
+   "--manifest",
+   "/home2/karma/duan-verify/phase1/repo_srw_20261208e/reports/functional_validation/groups_manifest.json",
+   "--thresholds",
+   "/home2/karma/duan-verify/phase1/repo_srw_20261208e/reports/phase1/sae_thresholds.csv",
+   "--fidelity-ref",
+   "/home2/karma/duan-verify/phase1/repo_srw_20261208e/out/srw/q1_ref/fidelity.csv",
+   "--commit",
+   "dc090fe45fe457eb24e8af881cd10144e0008cdf+plain-copy-uncommitted-srw-20261208e",
+   "--precisions",
+   "FP",
+   "4",
+   "6",
+   "--stages",
+   "B",
+   "E",
+   "C"
+  ]
+ },
+ "artifact_sha256": {
+  "4": "e595f8af1cb47de7f01b42c1b646bdc5f3b076f52d34ec1ed64430e9045b3ae5",
+  "6": "2f6bb0b908d69e9eafaa44d7f4126416e985ee3fdedf77f54f71f5af92be6b58"
+ },
+ "expected_artifact_sha256": {
+  "4": "e595f8af1cb47de7f01b42c1b646bdc5f3b076f52d34ec1ed64430e9045b3ae5",
+  "6": "2f6bb0b908d69e9eafaa44d7f4126416e985ee3fdedf77f54f71f5af92be6b58"
+ },
+ "input_sha256": {
+  "selectivity": "2f0422c2c4c4fdeae9024b8afa9c0b68a2baca926f0df5a16aac838e5a0db3f6",
+  "manifest": "1ac1c5802a2504cd9729ee8bc99ae9893b24a57c42814ce5426fba18e1d7fa3d",
+  "thresholds": "0842ba263a112d61589e80fa63c9f9d17e3a90d0c3acc6d0ea884fc272f70e64",
+  "roster": "56cd6d761832a910f9e0ff687635e2a67a0f8e566b4136bff9042b65a2497b61",
+  "spec": "a78b6f0def023968eb4c0fea624dba02355f8dfd4ed890ae4ee338ab6b1d8cae",
+  "fidelity_ref": "a924a2dd4a0144245d450cb01215dc1e7bdf1226ecc73ea4dfab088c82ba9a96",
+  "bridge_FP": "6b422c53152906ac42e0eeef8853e489dd473ee77bfb21ded96f24229a928a73",
+  "bridge_INT4": "75eb2432fa4aad01ca9ada44c3e626ec9bd4bbef3f0e19da9dad8c8382472b94",
+  "gptq_artifact_hashes": "e053fcaebf7cc8d608260fc5f6dc9b620c65daa7329db27f5ab05b31e62dc701"
+ },
+ "seeds": {
+  "bootstrap_sentence": 0,
+  "bootstrap_language": 1,
+  "bootstrap_two_stage_geometry": 2,
+  "bootstrap_q3_prompt": 3,
+  "bootstrap_within_language_fvu": 4,
+  "lm_ids_eval": {
+   "split": "devtest",
+   "n_total": 1012,
+   "n_pilot": 150,
+   "n_eval": 300,
+   "seed": 0
+  },
+  "lm_ids_fit": {
+   "split": "dev",
+   "n_total": 997,
+   "n_pilot": 0,
+   "n_eval": 300,
+   "seed": 0
+  },
+  "iso_base": 0,
+  "haar_draws": [
+   0,
+   1
+  ],
+  "rdict_draw": 0,
+  "ulp_jitter_base": 0,
+  "controls": {
+   "R": 3,
+   "M": 3,
+   "rand64": "seed_for(0, code, r)",
+   "nm64": "seed_for(0, code, 64, r)"
+  },
+  "per_config_seeds": "common.seed_for(draw, language, batch index, config name)"
+ },
+ "versions": {
+  "python": "3.10.22",
+  "torch": "2.14.1+cu126",
+  "transformers": "5.19.0",
+  "transformer-lens": "3.9.0",
+  "sae-lens": "6.54.5",
+  "numpy": "2.2.6",
+  "wandb": "0.30.0",
+  "model": "gemma-2-2b"
+ },
+ "slurm_job": "120402",
+ "host": "gnode046",
+ "precisions": [
+  "FP",
+  "4",
+  "6"
+ ],
+ "languages": [
+  "eng_Latn",
+  "deu_Latn",
+  "spa_Latn",
+  "fra_Latn",
+  "por_Latn",
+  "rus_Cyrl",
+  "zho_Hans",
+  "jpn_Jpan",
+  "kor_Hang",
+  "hin_Deva",
+  "ben_Beng",
+  "tam_Taml",
+  "tur_Latn",
+  "vie_Latn",
+  "ind_Latn",
+  "tha_Thai",
+  "pol_Latn",
+  "ukr_Cyrl",
+  "kan_Knda",
+  "tel_Telu",
+  "yor_Latn",
+  "sun_Latn",
+  "amh_Ethi",
+  "ibo_Latn",
+  "hau_Latn",
+  "khm_Khmr",
+  "lao_Laoo"
+ ],
+ "n_sentences": 300,
+ "stages": [
+  "B",
+  "E",
+  "C"
+ ],
+ "gates": {
+  "G-DISJ": {
+   "ok": true,
+   "abort": true,
+   "detail": {
+    "ok": true,
+    "overlaps": {}
+   }
+  },
+  "G-ART:INT4": {
+   "ok": true,
+   "abort": true,
+   "detail": {
+    "ok": true,
+    "sha256": "e595f8af1cb47de7f01b42c1b646bdc5f3b076f52d34ec1ed64430e9045b3ae5"
+   }
+  },
+  "G-ART:INT6": {
+   "ok": true,
+   "abort": false,
+   "detail": {
+    "sha256": "2f6bb0b908d69e9eafaa44d7f4126416e985ee3fdedf77f54f71f5af92be6b58",
+    "frozen": "2f6bb0b908d69e9eafaa44d7f4126416e985ee3fdedf77f54f71f5af92be6b58",
+    "note": "INT6 is not in the extension freeze: compared with the hash of the old rescue job (G-ART6)"
+   }
+  },
+  "G-MANIFEST": {
+   "ok": true,
+   "abort": true,
+   "detail": {
+    "ok": true
+   }
+  },
+  "G-STATE:restore": {
+   "ok": true,
+   "abort": true,
+   "detail": {
+    "ok": true,
+    "n_parameters_differing": 0,
+    "expect": "equal"
+   }
+  },
+  "G-SPLIT": {
+   "ok": true,
+   "abort": true,
+   "detail": {
+    "split_equals_full": true,
+    "scale_one_identity": true,
+    "donor_self_identity": true,
+    "sham_identity": true
+   }
+  },
+  "G-SPLIT:6": {
+   "ok": true,
+   "abort": true,
+   "detail": {
+    "ok": true,
+    "layer": 6
+   }
+  },
+  "G-SPLIT:18": {
+   "ok": true,
+   "abort": true,
+   "detail": {
+    "ok": true,
+    "layer": 18
+   }
+  },
+  "G-HOOK:12": {
+   "ok": true,
+   "abort": true,
+   "detail": {
+    "ok": true,
+    "layer": 12
+   }
+  },
+  "G-HOOK:6": {
+   "ok": true,
+   "abort": true,
+   "detail": {
+    "ok": true,
+    "layer": 6
+   }
+  },
+  "G-HOOK:18": {
+   "ok": true,
+   "abort": true,
+   "detail": {
+    "ok": true,
+    "layer": 18
+   }
+  },
+  "G-THR": {
+   "ok": true,
+   "abort": true,
+   "detail": {
+    "ok": true,
+    "n_features": 16384,
+    "n_active_checked": 35881
+   }
+  },
+  "G-FVU": {
+   "ok": true,
+   "abort": true,
+   "detail": {
+    "ok": true,
+    "max_relative_difference": 0.0,
+    "n_languages": 27
+   }
+  },
+  "G-STATE:INT6": {
+   "ok": true,
+   "abort": true,
+   "detail": {
+    "ok": true,
+    "n_parameters_differing": 182,
+    "expect": "differs"
+   }
+  },
+  "G-ID:INT6": {
+   "ok": true,
+   "abort": true,
+   "detail": {
+    "ok": true,
+    "max_relative_to_x": 3.090892640597686e-07,
+    "n_rows": 2048
+   }
+  },
+  "G-STATE:INT4": {
+   "ok": true,
+   "abort": true,
+   "detail": {
+    "ok": true,
+    "n_parameters_differing": 182,
+    "expect": "differs"
+   }
+  },
+  "G-ID": {
+   "ok": true,
+   "abort": true,
+   "detail": {
+    "ok": true,
+    "max_relative_to_x": 3.7797220398772415e-07,
+    "n_rows": 2048
+   }
+  },
+  "G-FULL": {
+   "ok": true,
+   "abort": true,
+   "detail": {
+    "ok": true,
+    "total_gain_nats": 24026.321745407608
+   }
+  },
+  "G-BRIDGE": {
+   "ok": true,
+   "abort": false,
+   "detail": {
+    "ok": true,
+    "bitwise": true,
+    "macro_ok": true,
+    "macro_off": [],
+    "tol": 0.002,
+    "batching_identical_to_old_jobs": true,
+    "max_abs_diff": {
+     "FP|eng_Latn": 0.0,
+     "FP|deu_Latn": 0.0,
+     "FP|spa_Latn": 0.0,
+     "FP|fra_Latn": 0.0,
+     "FP|por_Latn": 0.0,
+     "FP|rus_Cyrl": 0.0,
+     "FP|zho_Hans": 0.0,
+     "FP|jpn_Jpan": 0.0,
+     "FP|kor_Hang": 0.0,
+     "FP|hin_Deva": 0.0,
+     "FP|ben_Beng": 0.0,
+     "FP|tam_Taml": 0.0,
+     "FP|tur_Latn": 0.0,
+     "FP|vie_Latn": 0.0,
+     "FP|ind_Latn": 0.0,
+     "FP|tha_Thai": 0.0,
+     "FP|pol_Latn": 0.0,
+     "FP|ukr_Cyrl": 0.0,
+     "FP|kan_Knda": 0.0,
+     "FP|tel_Telu": 0.0,
+     "FP|yor_Latn": 0.0,
+     "FP|sun_Latn": 0.0,
+     "FP|amh_Ethi": 0.0,
+     "FP|ibo_Latn": 0.0,
+     "FP|hau_Latn": 0.0,
+     "FP|khm_Khmr": 0.0,
+     "FP|lao_Laoo": 0.0,
+     "INT4|eng_Latn": 0.0,
+     "INT4|deu_Latn": 0.0,
+     "INT4|spa_Latn": 0.0,
+     "INT4|fra_Latn": 0.0,
+     "INT4|por_Latn": 0.0,
+     "INT4|rus_Cyrl": 0.0,
+     "INT4|zho_Hans": 0.0,
+     "INT4|jpn_Jpan": 0.0,
+     "INT4|kor_Hang": 0.0,
+     "INT4|hin_Deva": 0.0,
+     "INT4|ben_Beng": 0.0,
+     "INT4|tam_Taml": 0.0,
+     "INT4|tur_Latn": 0.0,
+     "INT4|vie_Latn": 0.0,
+     "INT4|ind_Latn": 0.0,
+     "INT4|tha_Thai": 0.0,
+     "INT4|pol_Latn": 0.0,
+     "INT4|ukr_Cyrl": 0.0,
+     "INT4|kan_Knda": 0.0,
+     "INT4|tel_Telu": 0.0,
+     "INT4|yor_Latn": 0.0,
+     "INT4|sun_Latn": 0.0,
+     "INT4|amh_Ethi": 0.0,
+     "INT4|ibo_Latn": 0.0,
+     "INT4|hau_Latn": 0.0,
+     "INT4|khm_Khmr": 0.0,
+     "INT4|lao_Laoo": 0.0
+    }
+   }
+  },
+  "G-NONE:INT4_codes": {
+   "ok": true,
+   "abort": false,
+   "detail": {
+    "reference": "restore_INT4_bounds.pt",
+    "languages_differing": []
+   }
+  },
+  "G-NONE:INT4_floor": {
+   "ok": true,
+   "abort": false,
+   "detail": {
+    "reference": "restore_INT4_bounds.pt",
+    "languages_differing": []
+   }
+  },
+  "G-NONE:INT4_bos": {
+   "ok": true,
+   "abort": false,
+   "detail": {
+    "reference": "restore_INT4_bounds.pt",
+    "languages_differing": []
+   }
+  },
+  "G-NONE:INT4_layers": {
+   "ok": true,
+   "abort": false,
+   "detail": {
+    "reference": "restore_INT4_bounds.pt",
+    "languages_differing": []
+   }
+  },
+  "G-NONE:INT4_controls": {
+   "ok": true,
+   "abort": false,
+   "detail": {
+    "reference": "restore_INT4_bounds.pt",
+    "languages_differing": []
+   }
+  },
+  "G-NONE:INT4_span": {
+   "ok": true,
+   "abort": false,
+   "detail": {
+    "reference": "restore_INT4_bounds.pt",
+    "languages_differing": []
+   }
+  },
+  "G-NONE:INT4_random": {
+   "ok": true,
+   "abort": false,
+   "detail": {
+    "reference": "restore_INT4_bounds.pt",
+    "languages_differing": []
+   }
+  },
+  "G-DONOR": {
+   "ok": true,
+   "abort": true,
+   "detail": {
+    "ok": true,
+    "layers": [
+     6,
+     12,
+     18
+    ]
+   }
+  }
+ },
+ "stages_done": {
+  "FP": {
+   "files": [
+    "restore_FP_none.pt"
+   ],
+   "sha256": {
+    "restore_FP_none.pt": "238626c08310047253fb8c9e4de4041fd6d03b4b144a7faee71a7299de2ba348"
+   },
+   "seconds": 446.18692684173584,
+   "peak_gpu_gb": 9.32784896,
+   "host": "gnode046",
+   "gpu": "NVIDIA GeForce RTX 2080 Ti",
+   "slurm_job": "120402"
+  },
+  "B": {
+   "files": [
+    "fidelity_sent_FP.pt",
+    "geometry_FLOOR.pt",
+    "geometry_INT6.pt",
+    "fidelity_sent_INT6.pt",
+    "span_rank_INT6.pt",
+    "geometry_ISO6.pt",
+    "geometry_INT4.pt",
+    "fidelity_sent_INT4.pt",
+    "span_rank_INT4.pt",
+    "geometry_ISO4.pt"
+   ],
+   "sha256": {
+    "fidelity_sent_FP.pt": "3b7908a0a182ba197f11c1f727f97b2298be7f1fa4f469e20b443c4a44659f6a",
+    "geometry_FLOOR.pt": "8ef7e08bf357e6462518a50ead005c5121051f0af90bb67549626b74ff521ec8",
+    "geometry_INT6.pt": "806650d1b4c61ba38d4e35028b3f73b5abaceab1736a39e9bfcee316971eaaf3",
+    "fidelity_sent_INT6.pt": "13ed3455589b601b14747869faf71bd6fd7a02754cdf7ae4497f36e8cb3a9d87",
+    "span_rank_INT6.pt": "1747e5a64ccb797c657eed7740786e7de6ace10bb68a87d899ed5e24db3ca9be",
+    "geometry_ISO6.pt": "a6fce3b363e92288780f4816db1b173445c19ffa585303e1ec835b5170c20517",
+    "geometry_INT4.pt": "2cbbb9badb29c3159b3ed9ab42cd5b234184a662cdb5fcc585cdaab2dfe4b4a9",
+    "fidelity_sent_INT4.pt": "4b4d6afd113064cc0e60b2fa70c2fcefcdcba547efdb17769e15500e882116e6",
+    "span_rank_INT4.pt": "4a8b75a77e703ca45bd727957fe37196d481a7e7590f98b1454451392cae245f",
+    "geometry_ISO4.pt": "c67c63e11c1b54e1667fc6b9c365da72c3628753f2f3d78d8e2cbe94ee5b1bda"
+   },
+   "seconds": 1047.3580827713013,
+   "peak_gpu_gb": 8.306021376,
+   "host": "gnode046",
+   "gpu": "NVIDIA GeForce RTX 2080 Ti",
+   "slurm_job": "120402"
+  },
+  "Esel": {
+   "files": [
+    "dev_statistic_q1.pt",
+    "controls_q1_policy.json",
+    "controls_q1.json"
+   ],
+   "sha256": {
+    "dev_statistic_q1.pt": "3b42574751f17bb51b7c93e63c7eba030673e0243bb871c117f3b173420914eb",
+    "controls_q1_policy.json": "d2b5acadd8dbdb99bf22eecf54ccc71fef4968e762669bd30e0779f7069f0e73",
+    "controls_q1.json": "35dcce6110d36d60a8b12fb46940608bbb14571c55465045d1cee6caab7929c4"
+   },
+   "seconds": 344.36305356025696,
+   "peak_gpu_gb": 7.379075584,
+   "host": "gnode046",
+   "gpu": "NVIDIA GeForce RTX 2080 Ti",
+   "slurm_job": "120402"
+  },
+  "C_bounds": {
+   "files": [
+    "restore_INT4_bounds.pt"
+   ],
+   "sha256": {
+    "restore_INT4_bounds.pt": "0b131d7e6be7ea23c0ff2ad3296c636ceb5061373c49b395d22dbe36c2f363b6"
+   },
+   "seconds": 1799.1982679367065,
+   "peak_gpu_gb": 9.480741376,
+   "host": "gnode046",
+   "gpu": "NVIDIA GeForce RTX 2080 Ti",
+   "slurm_job": "120402"
+  },
+  "C_codes": {
+   "files": [
+    "restore_INT4_codes.pt"
+   ],
+   "sha256": {
+    "restore_INT4_codes.pt": "823eeb394b2a61da0fbe6387f779713fdee5421c55c6c4d43b104d88470927ad"
+   },
+   "seconds": 1555.052798986435,
+   "peak_gpu_gb": 9.4851968,
+   "host": "gnode046",
+   "gpu": "NVIDIA GeForce RTX 2080 Ti",
+   "slurm_job": "120402"
+  },
+  "C_floor": {
+   "files": [
+    "restore_INT4_floor.pt"
+   ],
+   "sha256": {
+    "restore_INT4_floor.pt": "c92169e5101636c2866325b0c18f71ed7e60fe2a0bdc9343345691d43b1d719d"
+   },
+   "seconds": 733.8420119285583,
+   "peak_gpu_gb": 9.36209152,
+   "host": "gnode046",
+   "gpu": "NVIDIA GeForce RTX 2080 Ti",
+   "slurm_job": "120402"
+  },
+  "C_bos": {
+   "files": [
+    "restore_INT4_bos.pt"
+   ],
+   "sha256": {
+    "restore_INT4_bos.pt": "4db5e7048ea951d4451fbb87234060febee42e61e4003aaafbecd7b5a94a7cea"
+   },
+   "seconds": 991.7999582290649,
+   "peak_gpu_gb": 9.370653184,
+   "host": "gnode046",
+   "gpu": "NVIDIA GeForce RTX 2080 Ti",
+   "slurm_job": "120402"
+  },
+  "C_layers": {
+   "files": [
+    "restore_INT4_layers.pt"
+   ],
+   "sha256": {
+    "restore_INT4_layers.pt": "6c248929414195b8d0f3a6918d8aee3ad1f8b83bf4f185ddb612545b364dd0a0"
+   },
+   "seconds": 1326.2492055892944,
+   "peak_gpu_gb": 9.377601024,
+   "host": "gnode046",
+   "gpu": "NVIDIA GeForce RTX 2080 Ti",
+   "slurm_job": "120402"
+  },
+  "E": {
+   "files": [
+    "restore_INT4_controls.pt"
+   ],
+   "sha256": {
+    "restore_INT4_controls.pt": "e1ea68c4f86590e936e87b6e5741b5eb3c252b4aebd328188c6fbf7dbd8a9303"
+   },
+   "seconds": 3171.169337749481,
+   "peak_gpu_gb": 9.458669056,
+   "host": "gnode046",
+   "gpu": "NVIDIA GeForce RTX 2080 Ti",
+   "slurm_job": "120402"
+  },
+  "C_span": {
+   "files": [
+    "restore_INT4_span.pt"
+   ],
+   "sha256": {
+    "restore_INT4_span.pt": "f30832f15bc3832bba93b193453a91ff94ad831e870a2b4d43dda67d3023b5bd"
+   },
+   "seconds": 5755.85138964653,
+   "peak_gpu_gb": 9.502854656,
+   "host": "gnode046",
+   "gpu": "NVIDIA GeForce RTX 2080 Ti",
+   "slurm_job": "120402"
+  },
+  "C_random": {
+   "files": [
+    "restore_INT4_random.pt"
+   ],
+   "sha256": {
+    "restore_INT4_random.pt": "acf5cfeb3e6fff87188f2b00334045851a9b385ca1828cff7c036b8c888141e6"
+   },
+   "seconds": 17296.89914751053,
+   "peak_gpu_gb": 9.865375744,
+   "host": "gnode046",
+   "gpu": "NVIDIA GeForce RTX 2080 Ti",
+   "slurm_job": "120402"
+  }
+ },
+ "complete": true,
+ "e_policy": {
+  "min_group": 64,
+  "policy": "Languages with fewer than 64 selective features (their manifest group 'all' is shorter than 64) are SKIPPED in experiment E: no K64 group configuration, no activity-matched control draws, no rand64 and no nm64 configuration exists for them, and controls_q1.json contains no entry for them. They still take part in every global configuration of experiment B and C.",
+  "included": [
+   "amh_Ethi",
+   "ben_Beng",
+   "deu_Latn",
+   "eng_Latn",
+   "fra_Latn",
+   "hau_Latn",
+   "hin_Deva",
+   "ibo_Latn",
+   "ind_Latn",
+   "jpn_Jpan",
+   "kan_Knda",
+   "khm_Khmr",
+   "kor_Hang",
+   "lao_Laoo",
+   "pol_Latn",
+   "por_Latn",
+   "rus_Cyrl",
+   "spa_Latn",
+   "sun_Latn",
+   "tam_Taml",
+   "tel_Telu",
+   "tha_Thai",
+   "tur_Latn",
+   "ukr_Cyrl",
+   "vie_Latn",
+   "yor_Latn",
+   "zho_Hans"
+  ],
+  "skipped": {}
+ },
+ "controls_sha256": "fd5f37c5a90f90ac1e73d3e18f3865da70ede2dd24591d73a632087dfd66f286",
+ "bridge_ok": true,
+ "skipped_for_time": [],
+ "seconds": 35054.562541007996,
+ "peak_gpu_gb": 9.865375744,
+ "error": null,
+ "fingerprint": "fc255998ece56b9093b9ea1b0629602b884ed406b85ad34ae4c7dc0676348352"
+}

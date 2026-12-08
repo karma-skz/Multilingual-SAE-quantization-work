@@ -1,0 +1,90 @@
+{
+ "collinearity": {
+  "corr_fvu_absx": -0.7711117420700545,
+  "corr_fvu_logN": 0.8820512364015116,
+  "corr_logN_absx": -0.7885815784944489,
+  "uninformative": false,
+  "vif": [
+   {
+    "predictor": "fvu",
+    "vif": 4.403247040868918
+   },
+   {
+    "predictor": "log_n",
+    "vif": 4.744748222278977
+   },
+   {
+    "predictor": "mean_abs_x",
+    "vif": 2.4767536858834123
+   }
+  ]
+ },
+ "decision": {
+  "outcome": "not_separated",
+  "rules_sha256": "41933ca36006bc93ebf772b9e933c8565048f24dad34f0895123754f98aabb67"
+ },
+ "languages": [
+  "eng_Latn",
+  "deu_Latn",
+  "spa_Latn",
+  "fra_Latn",
+  "por_Latn",
+  "rus_Cyrl",
+  "zho_Hans",
+  "jpn_Jpan",
+  "kor_Hang",
+  "hin_Deva",
+  "ben_Beng",
+  "tam_Taml",
+  "tur_Latn",
+  "vie_Latn",
+  "ind_Latn",
+  "tha_Thai",
+  "pol_Latn",
+  "ukr_Cyrl",
+  "kan_Knda",
+  "tel_Telu",
+  "yor_Latn",
+  "sun_Latn",
+  "amh_Ethi",
+  "ibo_Latn",
+  "hau_Latn",
+  "khm_Khmr",
+  "lao_Laoo"
+ ],
+ "models": {
+  "alone": {
+   "fvu": {
+    "beta": 0.0010537668886653822,
+    "hi": 0.0022139543848068766,
+    "lo": -4.198399747757442e-05,
+    "p": 0.06796601699150424
+   }
+  },
+  "controlled": {
+   "fvu": {
+    "beta": 0.008250329384523797,
+    "hi": 0.010284202667893016,
+    "lo": 0.006277166056243667,
+    "p": 0.0009995002498750624
+   },
+   "log_n": {
+    "beta": -0.0074003421699661365,
+    "hi": -0.0053445224493217786,
+    "lo": -0.009432605286514389,
+    "p": 0.0009995002498750624
+   },
+   "mean_abs_x": {
+    "beta": 0.0008676842778316167,
+    "hi": 0.0024188883138055507,
+    "lo": -0.000550446696535949,
+    "p": 0.24187906046976512
+   }
+  }
+ },
+ "n_boot": 2000,
+ "n_languages": 27,
+ "n_sentences": 300,
+ "seed": 4,
+ "units": "nats per token per within-language SD of the predictor"
+}

@@ -1,0 +1,195 @@
+{
+ "accuracy": {
+  "eng_Latn": {
+   "accuracy": 0.98
+  },
+  "deu_Latn": {
+   "accuracy": 0.99
+  },
+  "spa_Latn": {
+   "accuracy": 0.95
+  },
+  "fra_Latn": {
+   "accuracy": 0.98
+  },
+  "por_Latn": {
+   "accuracy": 0.98
+  },
+  "rus_Cyrl": {
+   "accuracy": 1.0
+  },
+  "zho_Hans": {
+   "accuracy": 0.92
+  },
+  "jpn_Jpan": {
+   "accuracy": 1.0
+  },
+  "kor_Hang": {
+   "accuracy": 1.0
+  },
+  "hin_Deva": {
+   "accuracy": 0.98
+  },
+  "ben_Beng": {
+   "accuracy": 0.98
+  },
+  "tam_Taml": {
+   "accuracy": 1.0
+  },
+  "tur_Latn": {
+   "accuracy": 0.98
+  },
+  "vie_Latn": {
+   "accuracy": 1.0
+  },
+  "ind_Latn": {
+   "accuracy": 0.93
+  },
+  "tha_Thai": {
+   "accuracy": 1.0
+  },
+  "pol_Latn": {
+   "accuracy": 0.98
+  },
+  "ukr_Cyrl": {
+   "accuracy": 0.98
+  },
+  "kan_Knda": {
+   "accuracy": 0.98
+  },
+  "tel_Telu": {
+   "accuracy": 1.0
+  },
+  "yor_Latn": {
+   "accuracy": 0.91
+  },
+  "sun_Latn": {
+   "accuracy": 0.77
+  },
+  "amh_Ethi": {
+   "accuracy": 0.64
+  },
+  "ibo_Latn": {
+   "accuracy": 0.92
+  },
+  "hau_Latn": {
+   "accuracy": 0.91
+  },
+  "khm_Khmr": {
+   "accuracy": 0.93
+  },
+  "lao_Laoo": {
+   "accuracy": 0.88
+  }
+ },
+ "prompt_stats": {
+  "eng_Latn": {
+   "mean_chars": 58.18,
+   "mean_chars_per_token": 4.848333333333334
+  },
+  "deu_Latn": {
+   "mean_chars": 53.41,
+   "mean_chars_per_token": 4.450833333333334
+  },
+  "spa_Latn": {
+   "mean_chars": 53.15,
+   "mean_chars_per_token": 4.429166666666666
+  },
+  "fra_Latn": {
+   "mean_chars": 49.72,
+   "mean_chars_per_token": 4.1433333333333335
+  },
+  "por_Latn": {
+   "mean_chars": 51.15,
+   "mean_chars_per_token": 4.2625
+  },
+  "rus_Cyrl": {
+   "mean_chars": 46.29,
+   "mean_chars_per_token": 3.8575
+  },
+  "zho_Hans": {
+   "mean_chars": 17.63,
+   "mean_chars_per_token": 1.4691666666666667
+  },
+  "jpn_Jpan": {
+   "mean_chars": 20.58,
+   "mean_chars_per_token": 1.715
+  },
+  "kor_Hang": {
+   "mean_chars": 17.67,
+   "mean_chars_per_token": 1.4725
+  },
+  "hin_Deva": {
+   "mean_chars": 30.74,
+   "mean_chars_per_token": 2.5616666666666665
+  },
+  "ben_Beng": {
+   "mean_chars": 21.53,
+   "mean_chars_per_token": 1.7941666666666667
+  },
+  "tam_Taml": {
+   "mean_chars": 25.69,
+   "mean_chars_per_token": 2.140833333333333
+  },
+  "tur_Latn": {
+   "mean_chars": 41.9,
+   "mean_chars_per_token": 3.4916666666666667
+  },
+  "vie_Latn": {
+   "mean_chars": 44.64,
+   "mean_chars_per_token": 3.72
+  },
+  "ind_Latn": {
+   "mean_chars": 55.8,
+   "mean_chars_per_token": 4.65
+  },
+  "tha_Thai": {
+   "mean_chars": 29.78,
+   "mean_chars_per_token": 2.4816666666666665
+  },
+  "pol_Latn": {
+   "mean_chars": 42.66,
+   "mean_chars_per_token": 3.555
+  },
+  "ukr_Cyrl": {
+   "mean_chars": 35.99,
+   "mean_chars_per_token": 2.9991666666666665
+  },
+  "kan_Knda": {
+   "mean_chars": 18.52,
+   "mean_chars_per_token": 1.5433333333333332
+  },
+  "tel_Telu": {
+   "mean_chars": 19.85,
+   "mean_chars_per_token": 1.6541666666666666
+  },
+  "yor_Latn": {
+   "mean_chars": 24.47,
+   "mean_chars_per_token": 2.0391666666666666
+  },
+  "sun_Latn": {
+   "mean_chars": 39.55,
+   "mean_chars_per_token": 3.2958333333333334
+  },
+  "amh_Ethi": {
+   "mean_chars": 12.37,
+   "mean_chars_per_token": 1.0308333333333333
+  },
+  "ibo_Latn": {
+   "mean_chars": 28.86,
+   "mean_chars_per_token": 2.405
+  },
+  "hau_Latn": {
+   "mean_chars": 37.0,
+   "mean_chars_per_token": 3.0833333333333335
+  },
+  "khm_Khmr": {
+   "mean_chars": 13.3,
+   "mean_chars_per_token": 1.1083333333333334
+  },
+  "lao_Laoo": {
+   "mean_chars": 13.7,
+   "mean_chars_per_token": 1.1416666666666666
+  }
+ }
+}

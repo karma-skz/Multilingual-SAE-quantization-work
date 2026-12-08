@@ -1,0 +1,713 @@
+{
+ "B": {
+  "all_draws": {
+   "dropped_languages": [],
+   "group": {
+    "languages": [
+     "eng_Latn",
+     "deu_Latn",
+     "spa_Latn",
+     "fra_Latn",
+     "por_Latn",
+     "rus_Cyrl",
+     "zho_Hans",
+     "jpn_Jpan",
+     "kor_Hang",
+     "hin_Deva",
+     "ben_Beng",
+     "tam_Taml",
+     "tur_Latn",
+     "vie_Latn",
+     "ind_Latn",
+     "tha_Thai",
+     "pol_Latn",
+     "ukr_Cyrl",
+     "kan_Knda",
+     "tel_Telu",
+     "yor_Latn",
+     "sun_Latn",
+     "amh_Ethi",
+     "ibo_Latn",
+     "hau_Latn",
+     "khm_Khmr",
+     "lao_Laoo"
+    ],
+    "n_languages": 27,
+    "share": 0.01973173473465144,
+    "share_hi": 0.022846719973575704,
+    "share_lo": 0.016482344881287598
+   },
+   "hi": 0.014743109285618273,
+   "languages": [
+    "eng_Latn",
+    "deu_Latn",
+    "spa_Latn",
+    "fra_Latn",
+    "por_Latn",
+    "rus_Cyrl",
+    "zho_Hans",
+    "jpn_Jpan",
+    "kor_Hang",
+    "hin_Deva",
+    "ben_Beng",
+    "tam_Taml",
+    "tur_Latn",
+    "vie_Latn",
+    "ind_Latn",
+    "tha_Thai",
+    "pol_Latn",
+    "ukr_Cyrl",
+    "kan_Knda",
+    "tel_Telu",
+    "yor_Latn",
+    "sun_Latn",
+    "amh_Ethi",
+    "ibo_Latn",
+    "hau_Latn",
+    "khm_Khmr",
+    "lao_Laoo"
+   ],
+   "lo": 0.008261192951334092,
+   "nm64": {
+    "languages": [
+     "eng_Latn",
+     "deu_Latn",
+     "spa_Latn",
+     "fra_Latn",
+     "por_Latn",
+     "rus_Cyrl",
+     "zho_Hans",
+     "jpn_Jpan",
+     "kor_Hang",
+     "hin_Deva",
+     "ben_Beng",
+     "tam_Taml",
+     "tur_Latn",
+     "vie_Latn",
+     "ind_Latn",
+     "tha_Thai",
+     "pol_Latn",
+     "ukr_Cyrl",
+     "kan_Knda",
+     "tel_Telu",
+     "yor_Latn",
+     "sun_Latn",
+     "amh_Ethi",
+     "ibo_Latn",
+     "hau_Latn",
+     "khm_Khmr",
+     "lao_Laoo"
+    ],
+    "n_languages": 27,
+    "share": 0.00812523727093486,
+    "share_hi": 0.009849177061446467,
+    "share_lo": 0.006358870557714444
+   },
+   "p": 0.0009995002498750624,
+   "point": 0.011606497463716581
+  },
+  "clean_only": {
+   "dropped_languages": [
+    "eng_Latn",
+    "zho_Hans",
+    "jpn_Jpan",
+    "yor_Latn",
+    "lao_Laoo"
+   ],
+   "group": {
+    "languages": [
+     "deu_Latn",
+     "spa_Latn",
+     "fra_Latn",
+     "por_Latn",
+     "rus_Cyrl",
+     "kor_Hang",
+     "hin_Deva",
+     "ben_Beng",
+     "tam_Taml",
+     "tur_Latn",
+     "vie_Latn",
+     "ind_Latn",
+     "tha_Thai",
+     "pol_Latn",
+     "ukr_Cyrl",
+     "kan_Knda",
+     "tel_Telu",
+     "sun_Latn",
+     "amh_Ethi",
+     "ibo_Latn",
+     "hau_Latn",
+     "khm_Khmr"
+    ],
+    "n_languages": 22,
+    "share": 0.015837024391058368,
+    "share_hi": 0.01872142489509131,
+    "share_lo": 0.012755567960040718
+   },
+   "hi": 0.009358092785669557,
+   "languages": [
+    "deu_Latn",
+    "spa_Latn",
+    "fra_Latn",
+    "por_Latn",
+    "rus_Cyrl",
+    "kor_Hang",
+    "hin_Deva",
+    "ben_Beng",
+    "tam_Taml",
+    "tur_Latn",
+    "vie_Latn",
+    "ind_Latn",
+    "tha_Thai",
+    "pol_Latn",
+    "ukr_Cyrl",
+    "kan_Knda",
+    "tel_Telu",
+    "sun_Latn",
+    "amh_Ethi",
+    "ibo_Latn",
+    "hau_Latn",
+    "khm_Khmr"
+   ],
+   "lo": 0.003203543904487096,
+   "nm64": {
+    "languages": [
+     "deu_Latn",
+     "spa_Latn",
+     "fra_Latn",
+     "por_Latn",
+     "rus_Cyrl",
+     "kor_Hang",
+     "hin_Deva",
+     "ben_Beng",
+     "tam_Taml",
+     "tur_Latn",
+     "vie_Latn",
+     "ind_Latn",
+     "tha_Thai",
+     "pol_Latn",
+     "ukr_Cyrl",
+     "kan_Knda",
+     "tel_Telu",
+     "sun_Latn",
+     "amh_Ethi",
+     "ibo_Latn",
+     "hau_Latn",
+     "khm_Khmr"
+    ],
+    "n_languages": 22,
+    "share": 0.009530343002616777,
+    "share_hi": 0.011341584794085821,
+    "share_lo": 0.007679169770293462
+   },
+   "p": 0.0009995002498750624,
+   "point": 0.006306681388441591
+  },
+  "per_language": {
+   "amh_Ethi": {
+    "flagged_per_draw": [
+     [
+      1178
+     ],
+     [
+      1178
+     ],
+     []
+    ],
+    "group": 0.0328083927369595,
+    "n_clean_draws": 1,
+    "nm64_all": 0.014031509343429283,
+    "nm64_clean": 0.008869855459032348
+   },
+   "ben_Beng": {
+    "flagged_per_draw": [
+     [],
+     [],
+     []
+    ],
+    "group": 0.00016670297969905915,
+    "n_clean_draws": 3,
+    "nm64_all": 0.005128332851674285,
+    "nm64_clean": 0.005128332851674285
+   },
+   "deu_Latn": {
+    "flagged_per_draw": [
+     [],
+     [],
+     []
+    ],
+    "group": -0.003115135822243598,
+    "n_clean_draws": 3,
+    "nm64_all": 0.0045642785670067494,
+    "nm64_clean": 0.0045642785670067494
+   },
+   "eng_Latn": {
+    "flagged_per_draw": [
+     [
+      1178,
+      4667
+     ],
+     [
+      1178,
+      4667
+     ],
+     [
+      1178,
+      6810
+     ]
+    ],
+    "group": 0.012621491139143393,
+    "n_clean_draws": 0,
+    "nm64_all": -0.0019513144203202096,
+    "nm64_clean": null
+   },
+   "fra_Latn": {
+    "flagged_per_draw": [
+     [],
+     [],
+     []
+    ],
+    "group": -0.002627890744275274,
+    "n_clean_draws": 3,
+    "nm64_all": 0.004548558514200643,
+    "nm64_clean": 0.004548558514200643
+   },
+   "hau_Latn": {
+    "flagged_per_draw": [
+     [],
+     [],
+     []
+    ],
+    "group": 0.037900388594861896,
+    "n_clean_draws": 3,
+    "nm64_all": 0.022566623937815816,
+    "nm64_clean": 0.022566623937815816
+   },
+   "hin_Deva": {
+    "flagged_per_draw": [
+     [],
+     [],
+     [
+      1178
+     ]
+    ],
+    "group": 0.012334171029655753,
+    "n_clean_draws": 2,
+    "nm64_all": 0.011136295179157006,
+    "nm64_clean": 0.009594214216968398
+   },
+   "ibo_Latn": {
+    "flagged_per_draw": [
+     [
+      1178,
+      4667
+     ],
+     [
+      1178,
+      4667
+     ],
+     []
+    ],
+    "group": 0.031404692292819135,
+    "n_clean_draws": 1,
+    "nm64_all": 0.01326176616023465,
+    "nm64_clean": 0.014262691150994381
+   },
+   "ind_Latn": {
+    "flagged_per_draw": [
+     [],
+     [],
+     []
+    ],
+    "group": -0.0027286949345413296,
+    "n_clean_draws": 3,
+    "nm64_all": 0.007146988660140904,
+    "nm64_clean": 0.007146988660140904
+   },
+   "jpn_Jpan": {
+    "flagged_per_draw": [
+     [
+      1178
+     ],
+     [
+      1178
+     ],
+     [
+      1178
+     ]
+    ],
+    "group": 0.015069473786277685,
+    "n_clean_draws": 0,
+    "nm64_all": 0.009105893123977355,
+    "nm64_clean": null
+   },
+   "kan_Knda": {
+    "flagged_per_draw": [
+     [],
+     [
+      1178
+     ],
+     [
+      1178
+     ]
+    ],
+    "group": -0.006113779419738826,
+    "n_clean_draws": 1,
+    "nm64_all": 0.004078328877567629,
+    "nm64_clean": 0.0017531949562276318
+   },
+   "khm_Khmr": {
+    "flagged_per_draw": [
+     [],
+     [
+      1178,
+      4667
+     ],
+     [
+      4667
+     ]
+    ],
+    "group": 0.011075173246027482,
+    "n_clean_draws": 1,
+    "nm64_all": 0.005655373778971411,
+    "nm64_clean": 0.005217757826601259
+   },
+   "kor_Hang": {
+    "flagged_per_draw": [
+     [
+      4667
+     ],
+     [],
+     []
+    ],
+    "group": 0.011346727886428518,
+    "n_clean_draws": 2,
+    "nm64_all": 0.006427907533753678,
+    "nm64_clean": 0.005909783390064725
+   },
+   "lao_Laoo": {
+    "flagged_per_draw": [
+     [
+      1178
+     ],
+     [
+      1178
+     ],
+     [
+      1178
+     ]
+    ],
+    "group": 0.02236438617538682,
+    "n_clean_draws": 0,
+    "nm64_all": -0.004456371178628099,
+    "nm64_clean": null
+   },
+   "pol_Latn": {
+    "flagged_per_draw": [
+     [
+      4667
+     ],
+     [
+      4667
+     ],
+     []
+    ],
+    "group": 0.005849930403847036,
+    "n_clean_draws": 1,
+    "nm64_all": 0.004469534613339365,
+    "nm64_clean": 0.0038068322955016254
+   },
+   "por_Latn": {
+    "flagged_per_draw": [
+     [
+      4667
+     ],
+     [
+      4667
+     ],
+     []
+    ],
+    "group": 0.013245162454941605,
+    "n_clean_draws": 1,
+    "nm64_all": -0.006501825307404055,
+    "nm64_clean": 0.003162965901117278
+   },
+   "rus_Cyrl": {
+    "flagged_per_draw": [
+     [
+      4667
+     ],
+     [],
+     [
+      4667
+     ]
+    ],
+    "group": 0.0006625966312960672,
+    "n_clean_draws": 1,
+    "nm64_all": 0.0015691018467010342,
+    "nm64_clean": 0.0005551528692481908
+   },
+   "spa_Latn": {
+    "flagged_per_draw": [
+     [],
+     [],
+     []
+    ],
+    "group": -0.004078419633518989,
+    "n_clean_draws": 3,
+    "nm64_all": 0.0037984400258117648,
+    "nm64_clean": 0.0037984400258117648
+   },
+   "sun_Latn": {
+    "flagged_per_draw": [
+     [],
+     [
+      4667
+     ],
+     [
+      1178,
+      4667
+     ]
+    ],
+    "group": 0.1036331403180867,
+    "n_clean_draws": 1,
+    "nm64_all": 0.036763354164322984,
+    "nm64_clean": 0.03502857535969894
+   },
+   "tam_Taml": {
+    "flagged_per_draw": [
+     [],
+     [],
+     []
+    ],
+    "group": 0.0015977702211749766,
+    "n_clean_draws": 3,
+    "nm64_all": 0.014631856551885905,
+    "nm64_clean": 0.014631856551885905
+   },
+   "tel_Telu": {
+    "flagged_per_draw": [
+     [],
+     [],
+     []
+    ],
+    "group": 0.011760473962418513,
+    "n_clean_draws": 3,
+    "nm64_all": 0.013349274019760732,
+    "nm64_clean": 0.013349274019760732
+   },
+   "tha_Thai": {
+    "flagged_per_draw": [
+     [],
+     [],
+     []
+    ],
+    "group": 0.025561579992969697,
+    "n_clean_draws": 3,
+    "nm64_all": 0.017716347271964437,
+    "nm64_clean": 0.017716347271964437
+   },
+   "tur_Latn": {
+    "flagged_per_draw": [
+     [],
+     [],
+     []
+    ],
+    "group": 0.04650888152180476,
+    "n_clean_draws": 3,
+    "nm64_all": 0.013815967592273867,
+    "nm64_clean": 0.013815967592273867
+   },
+   "ukr_Cyrl": {
+    "flagged_per_draw": [
+     [],
+     [],
+     []
+    ],
+    "group": 0.005571485757570772,
+    "n_clean_draws": 3,
+    "nm64_all": 0.009134964835217793,
+    "nm64_clean": 0.009134964835217793
+   },
+   "vie_Latn": {
+    "flagged_per_draw": [
+     [],
+     [
+      1178
+     ],
+     []
+    ],
+    "group": 0.01565118712704064,
+    "n_clean_draws": 2,
+    "nm64_all": 0.008087348333386484,
+    "nm64_clean": 0.005104889804361426
+   },
+   "yor_Latn": {
+    "flagged_per_draw": [
+     [
+      1178,
+      4667
+     ],
+     [
+      1178,
+      4667
+     ],
+     [
+      1178,
+      4667
+     ]
+    ],
+    "group": 0.12169561146020103,
+    "n_clean_draws": 0,
+    "nm64_all": -0.0007559826526009363,
+    "nm64_clean": null
+   },
+   "zho_Hans": {
+    "flagged_per_draw": [
+     [
+      1178
+     ],
+     [
+      1178
+     ],
+     [
+      1178
+     ]
+    ],
+    "group": 0.012591338671295858,
+    "n_clean_draws": 0,
+    "nm64_all": 0.0020588540916007506,
+    "nm64_clean": null
+   }
+  },
+  "restricted_all_draws": {
+   "dropped_languages": [
+    "eng_Latn",
+    "zho_Hans",
+    "jpn_Jpan",
+    "yor_Latn",
+    "lao_Laoo"
+   ],
+   "group": {
+    "languages": [
+     "deu_Latn",
+     "spa_Latn",
+     "fra_Latn",
+     "por_Latn",
+     "rus_Cyrl",
+     "kor_Hang",
+     "hin_Deva",
+     "ben_Beng",
+     "tam_Taml",
+     "tur_Latn",
+     "vie_Latn",
+     "ind_Latn",
+     "tha_Thai",
+     "pol_Latn",
+     "ukr_Cyrl",
+     "kan_Knda",
+     "tel_Telu",
+     "sun_Latn",
+     "amh_Ethi",
+     "ibo_Latn",
+     "hau_Latn",
+     "khm_Khmr"
+    ],
+    "n_languages": 22,
+    "share": 0.015837024391058368,
+    "share_hi": 0.01872142489509131,
+    "share_lo": 0.012755567960040718
+   },
+   "hi": 0.009050157171760064,
+   "languages": [
+    "deu_Latn",
+    "spa_Latn",
+    "fra_Latn",
+    "por_Latn",
+    "rus_Cyrl",
+    "kor_Hang",
+    "hin_Deva",
+    "ben_Beng",
+    "tam_Taml",
+    "tur_Latn",
+    "vie_Latn",
+    "ind_Latn",
+    "tha_Thai",
+    "pol_Latn",
+    "ukr_Cyrl",
+    "kan_Knda",
+    "tel_Telu",
+    "sun_Latn",
+    "amh_Ethi",
+    "ibo_Latn",
+    "hau_Latn",
+    "khm_Khmr"
+   ],
+   "lo": 0.002948618049519676,
+   "nm64": {
+    "languages": [
+     "deu_Latn",
+     "spa_Latn",
+     "fra_Latn",
+     "por_Latn",
+     "rus_Cyrl",
+     "kor_Hang",
+     "hin_Deva",
+     "ben_Beng",
+     "tam_Taml",
+     "tur_Latn",
+     "vie_Latn",
+     "ind_Latn",
+     "tha_Thai",
+     "pol_Latn",
+     "ukr_Cyrl",
+     "kan_Knda",
+     "tel_Telu",
+     "sun_Latn",
+     "amh_Ethi",
+     "ibo_Latn",
+     "hau_Latn",
+     "khm_Khmr"
+    ],
+    "n_languages": 22,
+    "share": 0.00979001487960056,
+    "share_hi": 0.011623864456063318,
+    "share_lo": 0.007987058869280209
+   },
+   "p": 0.0009995002498750624,
+   "point": 0.006047009511457807
+  }
+ },
+ "flagged": [
+  1041,
+  6810,
+  4667,
+  1178
+ ],
+ "languages_kept_for_clean": [
+  "deu_Latn",
+  "spa_Latn",
+  "fra_Latn",
+  "por_Latn",
+  "rus_Cyrl",
+  "kor_Hang",
+  "hin_Deva",
+  "ben_Beng",
+  "tam_Taml",
+  "tur_Latn",
+  "vie_Latn",
+  "ind_Latn",
+  "tha_Thai",
+  "pol_Latn",
+  "ukr_Cyrl",
+  "kan_Knda",
+  "tel_Telu",
+  "sun_Latn",
+  "amh_Ethi",
+  "ibo_Latn",
+  "hau_Latn",
+  "khm_Khmr"
+ ],
+ "n_boot": 2000,
+ "seed": 0
+}

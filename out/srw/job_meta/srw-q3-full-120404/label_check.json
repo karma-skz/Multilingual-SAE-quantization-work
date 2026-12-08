@@ -1,0 +1,24 @@
+{
+ "n_model_labels": 2060,
+ "model_sha256": "3b26297652e105cb63acde0fbf5aa228161528b519331e58a7c94ea9fe58474c",
+ "n_roster": 27,
+ "n_resolved": 27,
+ "problems": [],
+ "zho_Hans_candidates_present": [
+  "cmn_Hani"
+ ],
+ "zho_Hans_chosen": "cmn_Hani",
+ "chinese_like_model_labels": [
+  "cmn_Hani",
+  "hak_Hani",
+  "hak_Latn",
+  "lzh_Hani",
+  "nan_Latn",
+  "wuu_Hani",
+  "yue_Hani",
+  "zho_Bopo"
+ ],
+ "sibling_labels_missing": {},
+ "duplicate_labels": [],
+ "identity_for_all_other_codes": true
+}

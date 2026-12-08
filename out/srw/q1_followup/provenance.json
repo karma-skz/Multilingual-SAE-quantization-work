@@ -1,0 +1,39 @@
+{
+ "code_sha256": {
+  "gap_stats.py": "99e1e83d1f22c824fb9184eb48b011787234cc332b1a9e86f691c3caba8dce82",
+  "q1_analysis.py": "cfcd474b88ad632b4679510f728430c38f7de1eccbe187fc6f4c4974500f6d27",
+  "q1_followup.py": "57a293971a85c80ad289f2981764a5bcad49d7ca2beb0eca8c6b7b43e57082d6",
+  "q1_sensitivity.py": "5a0d3e84fcc127331f88d2a9fa7b2a11bcd84f1db3f2884b29b1a3704cd624cc"
+ },
+ "command": "cd scripts/g0 && ../../.venv/bin/python -m srw.q1_followup --job-dir <job> --out ../../out/srw/q1_followup --q1-restoration ../../out/srw/q1_restoration --q2 ../../out/srw/q2_lowrank",
+ "input_sha256": {
+  "controls_q1.json": "35dcce6110d36d60a8b12fb46940608bbb14571c55465045d1cee6caab7929c4",
+  "geometry_FLOOR.pt": "8ef7e08bf357e6462518a50ead005c5121051f0af90bb67549626b74ff521ec8",
+  "geometry_INT4.pt": "2cbbb9badb29c3159b3ed9ab42cd5b234184a662cdb5fcc585cdaab2dfe4b4a9",
+  "geometry_INT6.pt": "806650d1b4c61ba38d4e35028b3f73b5abaceab1736a39e9bfcee316971eaaf3",
+  "geometry_ISO4.pt": "c67c63e11c1b54e1667fc6b9c365da72c3628753f2f3d78d8e2cbe94ee5b1bda",
+  "geometry_ISO6.pt": "a6fce3b363e92288780f4816db1b173445c19ffa585303e1ec835b5170c20517",
+  "q1_restoration/contrasts.csv": "4052bedaf2bb868231686d07cde5be4fb58bf5d76f1a764c6d17b85ed188cde8",
+  "q1_restoration/restoration_by_language.csv": "699e01dfcdfb41649c6fb20c3a124980dcced62e539b04fb2758f98d8714defd",
+  "q1_restoration/restoration_macro.csv": "d95321707b421f7c1a78eddf56b8e5dbd87d75b0ec49793685e6351a1c84bb84",
+  "q2_lowrank/restoration_by_language.csv": "8424cac3606ceb8334ed5e47f3d0cfc723565851d7b0858ba25f151bba14c79e",
+  "restore_FP_none.pt": "238626c08310047253fb8c9e4de4041fd6d03b4b144a7faee71a7299de2ba348",
+  "restore_INT4_bos.pt": "4db5e7048ea951d4451fbb87234060febee42e61e4003aaafbecd7b5a94a7cea",
+  "restore_INT4_bounds.pt": "0b131d7e6be7ea23c0ff2ad3296c636ceb5061373c49b395d22dbe36c2f363b6",
+  "restore_INT4_codes.pt": "823eeb394b2a61da0fbe6387f779713fdee5421c55c6c4d43b104d88470927ad",
+  "restore_INT4_controls.pt": "e1ea68c4f86590e936e87b6e5741b5eb3c252b4aebd328188c6fbf7dbd8a9303",
+  "restore_INT4_floor.pt": "c92169e5101636c2866325b0c18f71ed7e60fe2a0bdc9343345691d43b1d719d",
+  "restore_INT4_layers.pt": "6c248929414195b8d0f3a6918d8aee3ad1f8b83bf4f185ddb612545b364dd0a0",
+  "restore_INT4_random.pt": "acf5cfeb3e6fff87188f2b00334045851a9b385ca1828cff7c036b8c888141e6",
+  "restore_INT4_span.pt": "f30832f15bc3832bba93b193453a91ff94ad831e870a2b4d43dda67d3023b5bd"
+ },
+ "job_dir": "/home/karma/Documents/ANLP/project/transfer_runs/srw-q1-full-120402",
+ "job_id": "120402",
+ "n_boot": 2000,
+ "seeds": {
+  "cluster": 1,
+  "geometry": 2,
+  "sentence_draws": 0,
+  "spearman": 5
+ }
+}

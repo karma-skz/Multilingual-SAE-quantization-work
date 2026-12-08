@@ -2,6 +2,9 @@
 % Gemma-2-2B, layer-12 Gemma Scope 16k, 27 FLORES-200 languages. GPTQ is the standard quantizer; legacy (head-shared) and matched (per-channel) RTN appear only in the "Earlier RTN Experiments" appendix.
 % --- FP group ablation (reports/functional_validation/results/eval/report.md)
 \newcommand{\nLang}{27}
+\newcommand{\nSelective}{8,086}% reports/phase1_results.md l.46 and l.97 (of 10,946 supported features; pre-registered null cutoff S 1.83); also reports/COMPLETE_FINDINGS.md l.330 (Selective features K=64 row)
+\newcommand{\nCtrlPool}{2,860}% reports/phase1_results.md l.46 and l.97 (supported non-selective control features at null cutoff S 1.83); reports/PROJECT_RESULTS.md l.39/l.92 (random 2,860-feature pool)
+\newcommand{\nStatTok}{27,036}% reports/phase1_results.md l.15 (primary stream, BOS masked, equal token budget: 27,036 devtest tokens per language)
 \newcommand{\fpHarmPos}{27/27}
 \newcommand{\fpHarmMedian}{0.262}
 \newcommand{\fpHarmMean}{0.704}
@@ -10,8 +13,35 @@
 % --- INT4 group-effect amplification, median ratio to FP (reports/gptq_extension/RESULTS.md 4.4)
 \newcommand{\ratioLegacy}{1.54}
 \newcommand{\ratioMatched}{1.36}
-\newcommand{\ratioGptq}{1.22}
-% Gemma-2-9B INT4 amplification r (out/analysis/g9-compare/report.md, Tier 1 Q1). VERIFY: r is the amendment's statistic, not the median ratio (9B legacy median ratio is 1.586); state which one the text uses.
+\newcommand{\ratioGptq}{1.22}% median ratio E_INT4/E_FP, language-cluster CI below; NEVER state it without \ratioGptqClearFp and \dEGptq (headline_findings.md section 3)
+% --- E1 additive-like rise of the group effect under GPTQ (2026-12-08; out/srw/e1_amplification/arms_summary.csv, gptq_int4/language_level.csv, gptq_int6; report out/srw/e1_amplification/report.md). CPU re-analysis of ONE GPTQ artifact / one calibration draw; extra seeds and matched weight-noise control NOT run.
+\newcommand{\ratioGptqLo}{1.06}% arms_summary.csv gptq_int4 median_ratio language-cluster lo 1.0645
+\newcommand{\ratioGptqHi}{1.33}% same, hi 1.3335
+\newcommand{\dEGptq}{0.022}% arms_summary.csv gptq_int4 median_dE 0.02236 (nats/token; language-cluster CI)
+\newcommand{\dEGptqLo}{0.006}% median_dE lo 0.00628
+\newcommand{\dEGptqHi}{0.069}% median_dE hi 0.06926
+\newcommand{\nPersistGptq}{27/27}% language_level.csv gptq_int4: languages with E_q_lo > 0 (computed 2026-12-08)
+\newcommand{\nUpGptq}{18}% arms_summary.csv gptq_int4 count_dE_holm_positive 18 (Holm; language_level.csv holm_dE_tot agrees)
+\newcommand{\nDownGptq}{3}% count_dE_holm_negative 3 (eng, por, sun)
+\newcommand{\nFlatGptq}{6}% 27 - 18 - 3 (language_level.csv holm_dE_tot False count 6)
+\newcommand{\ratioGptqClearFp}{1.09}% arms_summary.csv gptq_int4 median_ratio_Efp_gt_0.1 1.0885 (languages with E_FP > 0.1)
+\newcommand{\ratioGptqClearFpLo}{1.01}% lo 1.00952
+\newcommand{\ratioGptqClearFpHi}{1.26}% hi 1.26144
+\newcommand{\nClearFp}{19}% language_level.csv gptq_int4: languages with E_fp > 0.1 (computed 2026-12-08)
+\newcommand{\nratioGptqClearFp}{1.04}% arms_summary.csv gptq_int4 median_nratio_Efp_gt_0.1 1.0395 (baseline-normalised ratio E/L; E_FP > 0.1)
+\newcommand{\nratioGptqClearFpLo}{0.97}% lo 0.97070 (CI includes 1)
+\newcommand{\nratioGptqClearFpHi}{1.22}% hi 1.21828
+\newcommand{\loglogSlopeGptq}{0.90}% arms_summary.csv gptq_int4 shape_loglog_slope 0.9046 (two-stage bootstrap CI [0.798, 0.969])
+\newcommand{\ratioGptqSix}{0.995}% arms_summary.csv gptq_int6 median_ratio 0.99525 (language-cluster CI [0.978, 1.006])
+\newcommand{\ratioGptqSixLo}{0.978}% gptq_int6 median_ratio lo 0.97827
+\newcommand{\ratioGptqSixHi}{1.006}% hi 1.00559
+% --- Dense-feature density screen (English anomaly follow-up; out/srw/q2_english; geometry from the public decoder, loss consequence untested)
+\newcommand{\denseOneRateEngPct}{45}% q2_english/top_dominant_coord_features.csv feature 1041 rate_eng 0.4506 (firing rate on English tokens; percent)
+\newcommand{\denseOneRateOtherPct}{34}% same row rate_max_other 0.3416 (highest firing rate in any other language)
+\newcommand{\denseCtrlOvOrig}{0.62}% q2_english/e_redrawn_controls.csv eng_Latn ov_V1_ctrl_orig_mean 0.62438 (rank-1 overlap of English control spans with the dominant damage direction)
+\newcommand{\denseCtrlOvRedrawn}{0.03}% same row ov_V1_ctrl_redrawn_mean 0.02946 (controls redrawn without features 1041, 6810, 4667, 1178; random level \qTwoOvRandom)
+\newcommand{\denseEngNmDraws}{3}% q2_english/q1_controls_flagged_features.csv eng_Latn nm64 draws 0-2 each contain a flagged feature (3 of 3)
+% Gemma-2-9B INT4 amplification r (out/analysis/g9-compare/report.md, Tier 1 Q1). VERIFY: r is the amendment's statistic, not the median ratio (9B legacy median ratio is 1.586); state which one the text uses. Checked 2026-12-08 against g9-compare report.md: the 2B counterpart of this r is 1.239 while the E1 median ratio is 1.223, so r is a different statistic and is NOT used in either paper (the 4-bit claim is scoped to Gemma-2-2B; a 9B GPTQ arm exists but is not re-analysed with E1).
 \newcommand{\nineRatioLegacy}{1.689}
 \newcommand{\nineRatioMatched}{1.490}
 \newcommand{\nineRatioGptq}{1.165}
@@ -56,14 +86,6 @@
 \newcommand{\readFloorUnitsMatched}{40.9}
 \newcommand{\writeFloorUnitsMatched}{47.5}
 % --- NEW: hardened identity + noise control (plan Tasks 3-4) -- Gate G2
-\newcommand{\knnTopOneMatched}{\pending{k=10 top-1, matched INT4}}
-\newcommand{\knnTopOneGptq}{\pending{k=10 top-1, GPTQ INT4}}
-\newcommand{\knnTopOneRandom}{\pending{k=10 top-1, random directions}}
-\newcommand{\noiseWOne}{\pending{W1 median, matched-noise state}}
-% --- NEW: output-language test (plan Task 5)
-\newcommand{\olFpPos}{\pending{n/27 FP target-share drop}}
-\newcommand{\olFpDrop}{\pending{median target-language share drop, FP}}
-\newcommand{\olRatioGptq}{\pending{INT4/FP ratio, GPTQ}}
 % --- Q2 language-conditional low-rank repair (NULL result), GPTQ INT4, layer 12, 27 languages; shares are fractions of the INT4 loss gap
 % source: out/srw/q2_lowrank/restoration_macro.csv (macro_share), contrasts.csv, decision.json, predictions.csv, heldout_r2.csv, principal_angles.csv; report out/srw/q2_lowrank/report.md
 \newcommand{\qTwoFull}{0.414}% restoration_macro.csv rescue_full 0.4136 (same quantity as \restoreResGptq)
@@ -82,6 +104,7 @@
 \newcommand{\qTwoOracleLangKSixtyFour}{0.188}% restoration_macro.csv oracle_lang_k64 0.18809
 \newcommand{\qTwoOracleGlobalKEight}{0.063}% restoration_macro.csv oracle_global_k8 0.06298
 \newcommand{\qTwoOracleGlobalKSixtyFour}{0.163}% restoration_macro.csv oracle_global_k64 0.16318
+\newcommand{\qTwoRidgeLangPct}{14.6}% restoration_macro.csv ridge_lang 0.14595 (percent, one decimal; same quantity as qTwoRidgeLang)
 \newcommand{\qTwoRidgeLang}{0.146}% restoration_macro.csv ridge_lang 0.14595
 \newcommand{\qTwoRidgeGlobal}{0.116}% restoration_macro.csv ridge_global 0.11588
 \newcommand{\qTwoMeanGlobal}{0.025}% restoration_macro.csv mean_global 0.02530
@@ -116,3 +139,147 @@
 \newcommand{\qTwoShareHigherN}{20}% languages with K64 share above mean control share (computed from restoration_by_language.csv)
 \newcommand{\qTwoRatioKSpan}{1.56}% macro share / macro R2 for K64: 0.0800/0.0513
 \newcommand{\qTwoRatioCtrl}{1.10}% same for mean control spans: 0.0647/0.0587
+% --- Q1 can an SAE localize GPTQ damage (job 120402; INT4, GPTQ, layer 12, 27 languages; shares are percent of the INT4 loss gap, 1.0 point = 1 percentage point of the gap)
+% sources: out/srw/q1_restoration, q1_geometry, q1_sensitivity, q1_followup, q1_fvu; report out/srw/q1_report.md. Macros generated from the CSVs and checked against them 2026-12-08; the E contrast, sensitivity B, ISO-paired, Spearman and R2 tables are EXPLORATORY follow-ups (q1_followup), the rest are the pre-registered tables.
+\newcommand{\qOneSpanPct}{25.1}% q1_restoration/restoration_macro.csv span 0.25147 (percent of the INT4 loss gap)
+\newcommand{\qOneSpanLoPct}{24.3}% q1_restoration/restoration_macro.csv span share_lo 0.24320
+\newcommand{\qOneSpanHiPct}{26.0}% q1_restoration/restoration_macro.csv span share_hi 0.25961
+\newcommand{\qOneCospanPct}{24.9}% q1_restoration/restoration_macro.csv cospan 0.24928
+\newcommand{\qOneHaarPct}{3.3}% q1_restoration/restoration_macro.csv haar0 0.03281
+\newcommand{\qOneRdictPct}{5.7}% q1_restoration/restoration_macro.csv rdict 0.05691
+\newcommand{\qOneAmpPct}{14.2}% q1_restoration/restoration_macro.csv amp 0.14176
+\newcommand{\qOneFlipPct}{5.4}% q1_restoration/restoration_macro.csv flip 0.05383
+\newcommand{\qOneAllPct}{10.8}% q1_restoration/restoration_macro.csv all 0.10763 (= 10.8; restoreSaeGptq rounds it to 11)
+\newcommand{\qOneErrPct}{$-4.4$}% q1_restoration/restoration_macro.csv error -0.04410
+\newcommand{\qOneFullPct}{41.4}% q1_restoration/restoration_macro.csv full 0.41364 (= restoreResGptq 41 rounded)
+\newcommand{\qOneNmPct}{0.81}% q1_restoration/restoration_macro.csv nm64 0.00813 (norm-matched-64 control, mean of 3 draws)
+\newcommand{\qOneRandPct}{0.23}% q1_restoration/restoration_macro.csv rand64 0.00230
+\newcommand{\qOneActPct}{1.08}% q1_restoration/restoration_macro.csv act 0.01081 (activity-matched control, mean of 3 draws)
+\newcommand{\qOneGroupPct}{1.97}% q1_restoration/restoration_macro.csv group 0.01973 (restoreGrpGptq = 2.0 rounded)
+\newcommand{\qOneLayerSixPct}{34.4}% q1_restoration/restoration_macro.csv full_L6 0.34435 (whole-residual restoration at layer 6)
+\newcommand{\qOneLayerEighteenPct}{56.5}% q1_restoration/restoration_macro.csv full_L18 0.56545
+\newcommand{\qOneInterPct}{35.0}% q1_restoration/interactions.csv full=all+error 0.35011 (points of gap; CI [0.342, 0.359])
+\newcommand{\qOneInterSpanPct}{$-8.7$}% q1_restoration/interactions.csv full=span+cospan -0.08711
+\newcommand{\qOneInterSpanAbsPct}{8.7}% q1_restoration/interactions.csv full=span+cospan -0.08711, absolute value in points: span + complement recover 8.7 points MORE than the whole residual (span+cospan = 50.1% vs full 41.4%)
+\newcommand{\qOneSpanEnergyPct}{25.4}% q1_sensitivity/a_energy_vs_share_27lang.csv span energy 0.2536 (orthogonal projection: R2 0.2534); percent, one decimal (was 25; fixed 2026-12-08 per verification nit)
+\newcommand{\qOneRdictEnergyPct}{5.6}% q1_sensitivity/a_energy_vs_share_27lang.csv rdict energy 0.0558
+\newcommand{\qOneHaarEnergyPct}{4.6}% q1_sensitivity/a_energy_vs_share_27lang.csv haar0 energy 0.0461
+\newcommand{\qOneSpanPerUnit}{0.99}% q1_followup/share_per_r2_macro.csv span share_per_r2 0.9923
+\newcommand{\qOneRdictPerUnit}{1.02}% q1_followup/share_per_r2_macro.csv rdict share_per_r2 1.0237
+\newcommand{\qOneCospanPerUnit}{0.33}% q1_followup/share_per_r2_macro.csv cospan share_per_r2 0.3340
+\newcommand{\qOneErrRsq}{0.34}% q1_followup/share_per_r2_macro.csv error r2 0.3367 (R2 = captured energy; the patch size |de|^2/|dx|^2 is 0.998)
+\newcommand{\qOneAllRsq}{0.002}% q1_followup/share_per_r2_macro.csv all r2 0.0022
+\newcommand{\qOneGroupRsq}{0.0033}% q1_followup/share_per_r2_macro.csv group r2 0.00330
+\newcommand{\qOneNmRsq}{0.0067}% q1_followup/share_per_r2_macro.csv nm64 r2 0.00670
+\newcommand{\qOneCosFour}{$-0.413$}% q1_geometry/geometry_macro.csv INT4 cos_r_e macro -0.41348 (macro median over 27 languages of per-language median cos(dr,de))
+\newcommand{\qOneCosSix}{$-0.732$}% q1_geometry/geometry_macro.csv INT6 cos_r_e macro -0.73224 (macro median over 27 languages of per-language median cos(dr,de))
+\newcommand{\qOneCosIsoFour}{$-0.442$}% q1_geometry/geometry_macro.csv ISO4 cos_r_e macro -0.44247 (macro median over 27 languages of per-language median cos(dr,de))
+\newcommand{\qOneCosIsoSix}{$-0.698$}% q1_geometry/geometry_macro.csv ISO6 cos_r_e macro -0.69768 (macro median over 27 languages of per-language median cos(dr,de))
+\newcommand{\qOneCosFourLo}{$-0.431$}% q1_geometry/geometry_macro.csv INT4 cos_r_e lo -0.43092 (two-stage cluster bootstrap, B=2000, seed 2)
+\newcommand{\qOneCosFourHi}{$-0.401$}% q1_geometry/geometry_macro.csv INT4 cos_r_e hi -0.40122 (two-stage cluster bootstrap, B=2000, seed 2)
+\newcommand{\qOneCosSixLo}{$-0.743$}% q1_geometry/geometry_macro.csv INT6 cos_r_e lo -0.74315 (two-stage cluster bootstrap, B=2000, seed 2)
+\newcommand{\qOneCosSixHi}{$-0.721$}% q1_geometry/geometry_macro.csv INT6 cos_r_e hi -0.72053 (two-stage cluster bootstrap, B=2000, seed 2)
+\newcommand{\qOnePhiFlipFourPct}{76}% q1_geometry/geometry_macro.csv INT4 phi_flip_pool 0.7563 (flip share of |dr|^2, token-pooled)
+\newcommand{\qOnePhiFlipSixPct}{89}% q1_geometry/geometry_macro.csv INT6 phi_flip_pool 0.8850
+\newcommand{\qOneCosFlipE}{$-0.457$}% q1_geometry/geometry_macro.csv INT4 cos_flip_e -0.45681
+\newcommand{\qOneCosAmpE}{$-0.031$}% q1_geometry/geometry_macro.csv INT4 cos_amp_e -0.03142
+\newcommand{\qOneCosDx}{0.368}% q1_followup/iso_paired.csv INT4 cos_r_x int_macro 0.3684 (cos(dr,dx))
+\newcommand{\qOneCosDxIso}{0.151}% q1_followup/iso_paired.csv ISO4 cos_r_x iso_macro 0.1511
+\newcommand{\qOneCosDxDiff}{0.217}% q1_followup/iso_paired.csv INT4-ISO4 cos_r_x point 0.2173
+\newcommand{\qOneCosDxDiffLo}{0.211}% q1_followup/iso_paired.csv lo 0.2110 (paired two-stage bootstrap, B=2000, seed 2)
+\newcommand{\qOneCosDxDiffHi}{0.220}% q1_followup/iso_paired.csv hi 0.2196
+\newcommand{\qOnePhiFlipIsoPct}{89}% q1_followup/iso_paired.csv ISO4 phi_flip_pool iso_macro 0.8862
+\newcommand{\qOneCosIsoDiffFour}{0.029}% q1_geometry/iso_vs_int.csv INT4-ISO4 cos_r_e point 0.02900 (inside the pre-registered 0.1 band)
+\newcommand{\qOneCosIsoDiffSix}{$-0.035$}% q1_geometry/iso_vs_int.csv INT6-ISO6 cos_r_e point -0.03456
+\newcommand{\qOneCosNegLang}{27}% q1_geometry/geometry_by_language.csv: languages (of 27) with negative INT4 cos(dr,de); INT6 count 27
+\newcommand{\qOneEMarginPts}{1.0}% pre-registered margin 0.01 = 1.0 points of the gap (q1_analysis.RULES.e_margin)
+\newcommand{\qOneEPts}{1.16}% q1_followup/cluster_contrasts.csv group-nm64mean point 0.01161 (points of the gap)
+\newcommand{\qOneESentLoPts}{0.83}% q1_followup/cluster_contrasts.csv sentence_lo 0.00826 (pre-registered sentence bootstrap, languages fixed)
+\newcommand{\qOneESentHiPts}{1.47}% q1_followup/cluster_contrasts.csv sentence_hi 0.01474
+\newcommand{\qOneEClLoPts}{0.30}% q1_followup/cluster_contrasts.csv cluster_lo 0.00296 (language-cluster bootstrap, B=2000, seed 1)
+\newcommand{\qOneEClHiPts}{2.36}% q1_followup/cluster_contrasts.csv cluster_hi 0.02356
+\newcommand{\qOneENPos}{17}% q1_followup/cluster_contrasts.csv languages (of 27) with group > nm64
+\newcommand{\qOneRandPts}{1.74}% q1_followup/cluster_contrasts.csv group-rand64mean point 0.01744
+\newcommand{\qOneRandClLoPts}{0.78}% q1_followup/cluster_contrasts.csv cluster_lo 0.00779
+\newcommand{\qOneRandClHiPts}{3.04}% q1_followup/cluster_contrasts.csv cluster_hi 0.03045
+\newcommand{\qOneActPts}{0.89}% q1_followup/cluster_contrasts.csv group-actmean point 0.00892
+\newcommand{\qOneActClLoPts}{$-0.02$}% q1_followup/cluster_contrasts.csv cluster_lo -0.00016 (interval includes 0)
+\newcommand{\qOneActClHiPts}{2.22}% q1_followup/cluster_contrasts.csv cluster_hi 0.02224
+\newcommand{\qOneSpanAllClLo}{12.0}% q1_followup/cluster_contrasts.csv span-all cluster_lo 0.12039 (points of gap; span - all code patch, 27/27 languages positive)
+\newcommand{\qOneSpanHaarClLo}{20.2}% q1_followup/cluster_contrasts.csv span-haar0 cluster_lo 0.20225
+\newcommand{\qOneSpanRdictClLo}{17.9}% q1_followup/cluster_contrasts.csv span-rdict cluster_lo 0.17922
+\newcommand{\qOneENSens}{22}% q1_followup/cluster_sensitivity_b.csv clean_only n_languages (languages with at least one nm64 draw free of the dense features 1041/6810/4667/1178)
+\newcommand{\qOneESensPts}{0.63}% q1_followup/cluster_sensitivity_b.csv clean_only point 0.00631 (nm64 clean draws only; same 22 languages: all draws 0.60)
+\newcommand{\qOneESensClLoPts}{$-0.03$}% q1_followup/cluster_sensitivity_b.csv clean_only cluster lo -0.00028 (language-cluster; includes 0)
+\newcommand{\qOneESensClHiPts}{1.44}% q1_followup/cluster_sensitivity_b.csv clean_only cluster hi 0.01436
+\newcommand{\qOneESensNPos}{13}% q1_followup/cluster_sensitivity_b.csv clean_only languages with a positive contrast
+\newcommand{\qOneDroppedN}{5}% q1_sensitivity/b_contrast.csv dropped_languages (eng, zho, jpn, yor, lao: all three nm64 draws contain a flagged feature)
+\newcommand{\qOneYorPart}{0.45}% q1_sensitivity/b_per_language.csv yor_Latn group-nm64 0.12245 / 27 languages (points of the macro E contrast contributed by Yoruba)
+\newcommand{\qOneYorGroupPct}{12.2}% q1_restoration/restoration_by_language.csv yor_Latn group share 0.12170
+\newcommand{\qOneSunGroupPct}{10.4}% q1_restoration/restoration_by_language.csv sun_Latn group share 0.10363
+\newcommand{\qOneFvuAloneLo}{$-0.00004$}% q1_fvu/within_language.csv alone fvu lo -0.000042 (point 0.00105, hi 0.00221, nats per token per within-language SD; sentence-cluster bootstrap)
+\newcommand{\qOneFvuAloneHi}{0.0022}% q1_fvu/within_language.csv alone fvu hi 0.00221
+\newcommand{\qOneFvuAlone}{0.0011}% q1_fvu/within_language.csv alone fvu beta 0.00105
+\newcommand{\qOneFvuCtl}{0.0083}% q1_fvu/within_language.csv controlled (with log N, mean abs x) fvu beta 0.00825 [0.00628, 0.01028]
+\newcommand{\qOneFvuLogN}{$-0.0074$}% q1_fvu/within_language.csv controlled log_n beta -0.00740 [-0.00943, -0.00534]
+\newcommand{\qOneFvuCorr}{0.88}% q1_fvu/within_language_collinearity.csv corr_fvu_logN 0.8821
+\newcommand{\qOneRhoGap}{0.14}% q1_followup/spearman_exploratory.csv group_share vs gap_int4 rho 0.1404 (exploratory, n=27)
+\newcommand{\qOneRhoGapLo}{$-0.31$}% q1_followup/spearman_exploratory.csv lo -0.3112 (language bootstrap, B=2000, seed 5)
+\newcommand{\qOneRhoGapHi}{0.56}% q1_followup/spearman_exploratory.csv hi 0.5608
+\newcommand{\qOneRhoQTwo}{0.06}% q1_followup/spearman_exploratory.csv group_share vs q2_whole_residual_share rho 0.0623; CI [-0.39, 0.48]
+\newcommand{\qOneRhoSize}{0.69}% q1_followup/spearman_exploratory.csv group_share vs group_energy (patch size |delta|^2/|dx|^2) rho 0.6947; CI [0.43, 0.84]
+\newcommand{\qOneIdErr}{$4\times10^{-7}$}% transfer_runs/srw-q1-full-120402/gates.json G-ID max_relative_to_x 3.78e-7 (max |dx - dr - de|/|x| over 2048 rows; same as out/srw/job_meta where copied)
+\newcommand{\qOneNTokens}{442{,}613}% q1_geometry/geometry_macro.csv n_tokens 442613 (content tokens, BOS excluded, n_excluded 0; INT4 cos_r_e row)
+\newcommand{\qOneSpanRankMean}{91.6}% transfer_runs/srw-q1-full-120402/span_rank_INT4.pt (not in a repo CSV): mean of k (numerical rank of the active decoder span) over the 4096-token sample = 91.562 (min 6, max 251; k == n_union); recomputed 2026-12-08; also out/srw/q1_analysis_draft.md ERRATUM 6
+\newcommand{\qOneSpanDimPct}{4.0}% same file: mean k / d_model 2304 = 3.97% (percent of the 2304 residual dimensions spanned by the active decoder directions)
+% ---- Q3 output-language check (GlotLID on 32 greedy tokens, 100 FLORES prompts x 27 languages x 5 conditions, GPTQ INT4 Gemma-2-2B, job srw-q3-full-120404; verdict out/srw/q3_opus_verdict.md; all values checked against out/srw/q3_analysis/ on 2026-12-08) ----
+\newcommand{\qThreePOne}{$+0.213$}% q3_analysis/contrasts.csv P3.1 point 0.21278 (mean X^FP of {eng,por,sun} minus mean X^FP of the 18 languages whose harm rises; prompt-cluster bootstrap B=2000 seed 3)
+\newcommand{\qThreePOneLo}{0.164}% contrasts.csv P3.1 lo 0.16352
+\newcommand{\qThreePOneHi}{0.263}% contrasts.csv P3.1 hi 0.26315 (Holm p 0.0030, holds)
+\newcommand{\qThreePTwo}{$-0.011$}% contrasts.csv P3.2 point -0.01111 (difference of the INT4-minus-FP change of the unablated off-target share, {eng,por,sun} minus the 18; Holm p 1.0, fails)
+\newcommand{\qThreePTwoLo}{$-0.046$}% contrasts.csv P3.2 lo -0.04556
+\newcommand{\qThreePTwoHi}{0.022}% contrasts.csv P3.2 hi 0.02222
+\newcommand{\qThreeRho}{$-0.13$}% contrasts.csv P3.3 point -0.12794 (Spearman of E1 harm change dE and baseline-confusion change dB over 27 languages; pre-registered bar <= -0.4; fails)
+\newcommand{\qThreeRhoLo}{$-0.49$}% contrasts.csv P3.3 lo -0.48692 (language bootstrap)
+\newcommand{\qThreeRhoHi}{0.29}% contrasts.csv P3.3 hi 0.29060
+\newcommand{\qThreeNPos}{13}% decision.json validity.n_positive_holm (languages with ablation off-target share above control, Holm-positive; pre-registered bar \qThreeBar)
+\newcommand{\qThreeBar}{20}% decision.json rules.min_positive_languages
+\newcommand{\qThreeNFlag}{10}% decision.json validity.flagged_x_gt_0_2 (length; X^FP > 0.2: eng por spa zho kor amh lao deu fra ibo)
+\newcommand{\qThreeNVar}{4}% sensitivity.csv rows (primary, confident, no_degenerate, gold_filtered): all not_supported with P3.2 false
+\newcommand{\qThreeLoo}{$+0.002$}% arithmetic from validity.csv, no interval: P3.1 without por = mean X^FP(eng,sun) 0.18667 minus U18 mean 0.185 (= 0.39778 - 0.21278) = 0.0017
+\newcommand{\qThreePorN}{72}% transfer_runs/srw-q3-full-120404/lid_labels.jsonl FP zero_K64 por_Latn top-1 label spa_Latn (72 of 100; category sibling 73 incl. 1 glg_Latn; sibling_shares.csv por 0.73)
+\newcommand{\qThreePorSibN}{73}% lid_labels.jsonl FP zero_K64 por_Latn category sibling = 73 (72 spa_Latn + 1 glg_Latn); sibling_shares.csv FP por Sib_zero 0.73
+\newcommand{\qThreePorTargetN}{15}% lid_labels.jsonl FP zero_K64 por_Latn category target
+\newcommand{\qThreeSpaEngN}{20}% lid_labels.jsonl FP zero_K64 spa_Latn top-1 label eng_Latn (descriptive; no Portuguese label among the top-5 labels, sibling_shares.csv spa Sib_zero 0.0)
+\newcommand{\qThreeZhoEngN}{89}% transfer_runs/srw-q3-full-120404/lid_labels.jsonl, state FP, cond zero_K64, lang zho_Hans (100 rows): top-1 label top3[0][0] = eng_Latn in 89 (87 with category other_script plus 2 low_confidence); definition: top-1 GlotLID label irrespective of confidence; recounted 2026-12-08; descriptive, not in the pre-registered family; 3 more jpn_Jpan, 2 kor_Hang, 4 degenerate
+\newcommand{\qThreeKorJpnN}{30}% same file, state FP, cond zero_K64, lang kor_Hang (100 rows): top-1 label jpn_Jpan in 30 (all category other_script, none low-confidence; 60 stay kor_Hang, 3 eng_Latn, 6 degenerate); recounted 2026-12-08; descriptive
+\newcommand{\qThreeEngRepN}{86}% gen_FP.jsonl eng_Latn zero_K64: continuations with an adjacent repeated 'the the' or 'a a' (python re \b(the|a)\s+\1\b with re.I, searched in gen_text), recomputed 2026-12-08 (86/100); 0/100 at none and at ctrl0-2
+\newcommand{\qThreeEngRepIntN}{78}% gen_INT4.jsonl same regex: 78/100 (verdict text said 77; recomputed 78); 0/100 at none and ctrl0-2
+\newcommand{\qThreeEngLidDegN}{24}% lid_labels.jsonl FP zero_K64 eng_Latn category degenerate (LID catches only 24 of the 86)
+\newcommand{\qThreeFraRepN}{53}% gen_FP.jsonl fra_Latn zero_K64: continuations in which one whitespace-delimited token is repeated three times in a row; python re (?<!\S)(\S+)(\s+\1){2}(?!\S), case-insensitive, recomputed 2026-12-08 (53/100; the \b(\w+)(\s+\1){2}\b variant gives 52); 0/100 at none
+\newcommand{\qThreeLidSun}{0.77}% gold_calibration.csv sun_Latn accuracy (19 low-confidence, 4 sibling); gate threshold rules.gold_min_accuracy 0.9
+\newcommand{\qThreeLidAmh}{0.64}% gold_calibration.csv amh_Ethi accuracy (31 too short)
+\newcommand{\qThreeLidLao}{0.88}% gold_calibration.csv lao_Laoo accuracy (10 low-confidence)
+\newcommand{\qThreeLidEng}{0.98}% gold_calibration.csv eng_Latn accuracy
+\newcommand{\qThreeLidPor}{0.98}% gold_calibration.csv por_Latn accuracy
+\newcommand{\qThreeXEng}{0.28 [0.19, 0.37]}% switch_by_language.csv FP eng_Latn X 0.28 (X = off-target share under K64 ablation minus mean of the three controls), CI 0.19-0.37
+\newcommand{\qThreeXPor}{0.82 [0.74, 0.89]}% switch_by_language.csv FP por_Latn X 0.82, CI 0.74-0.89
+\newcommand{\qThreeXSun}{0.09 [0.01, 0.18]}% switch_by_language.csv FP sun_Latn X 0.0933, CI 0.0100-0.1767 (not Holm-positive)
+\newcommand{\qThreeDBEng}{0.02 [0.00, 0.05]}% switch_by_language.csv INT4 eng_Latn dB 0.02 (change of the unablated off-target share, INT4 minus FP)
+\newcommand{\qThreeDBPor}{0.03 [0.00, 0.07]}% switch_by_language.csv INT4 por_Latn dB 0.03
+\newcommand{\qThreeDBSun}{$-0.04$ [$-0.14$, 0.06]}% validity.csv sun_Latn dB -0.04, CI -0.14025 to 0.06
+\newcommand{\qThreeRhoEFp}{0.869}% decision.json validity.spearman_x_fp_vs_E_fp 0.86931 (Spearman of X^FP and full-precision excess harm E^FP over 27 languages; descriptive, appendix only; no CI computed)
+\newcommand{\qThreeNPrompts}{100}% decision.json n_prompts (FLORES devtest sentences per language with >= 28 tokens; prompts_q3.json n_qualifying 107)
+\newcommand{\qThreeNNew}{32}% meta_q3.json args.n_new (greedy tokens)
+\newcommand{\qThreePromptLen}{16}% prompts_q3.json prompt_len (tokens after BOS)
+\newcommand{\qThreeGoldLen}{12}% prompts_q3.json gold_len (gold tokens following the prompt used for the LID calibration)
+\newcommand{\qThreeGoldMin}{0.9}% decision.json rules.gold_min_accuracy
+\newcommand{\qThreeNGoldOk}{24}% gold_calibration.csv: languages with accuracy >= 0.9 (all except sun, amh, lao)
+\newcommand{\qThreeSunLowConf}{19}% gold_calibration.csv sun_Latn low_confidence
+\newcommand{\qThreeSunSibGold}{4}% gold_calibration.csv sun_Latn sibling
+\newcommand{\qThreeAmhShort}{31}% gold_calibration.csv amh_Ethi too_short
+\newcommand{\qThreeSunBase}{0.63}% switch_by_language.csv FP sun_Latn N_none 0.63 (off-target share of the unedited model)
+\newcommand{\qThreeSunSibNone}{0.26}% sibling_shares.csv FP sun_Latn Sib_none 0.26
+\newcommand{\qThreeSunSibZero}{0.12}% sibling_shares.csv FP sun_Latn Sib_zero 0.12
+\newcommand{\qThreeSunEngN}{21}% lid_labels.jsonl FP zero_K64 sun_Latn top-1 label eng_Latn (2 unedited)
+\newcommand{\qThreeRhoBar}{$-0.4$}% decision.json rules.rho_max -0.4 (pre-registered bar for P3.3)

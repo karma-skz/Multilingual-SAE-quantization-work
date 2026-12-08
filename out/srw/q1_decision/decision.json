@@ -1,0 +1,64 @@
+{
+ "B": {
+  "cos_r_e_int4": {
+   "hi": -0.4012220915406942,
+   "lo": -0.43092021644115447,
+   "macro": -0.4134754091501236
+  },
+  "cos_r_e_int6": {
+   "hi": -0.7205274283885956,
+   "lo": -0.7431490905582905,
+   "macro": -0.7322435081005096
+  },
+  "outcome": "confirm"
+ },
+ "C": {
+  "outcome": "intermediate",
+  "span_share": {
+   "cl_hi": 0.27023027577061765,
+   "cl_lo": 0.2327448196674776,
+   "hi": 0.2596070606017341,
+   "lo": 0.2431972370800665,
+   "point": 0.25146548761775644
+  },
+  "strong_conditions_met": false
+ },
+ "E": {
+  "control_read": "nm64",
+  "floor_control": "rand64",
+  "group_not_above_rand64": false,
+  "outcome": "language_features_carry_more"
+ },
+ "ISO": {
+  "outcome": "similar",
+  "per_state": {
+   "INT4": "similar",
+   "INT6": "similar"
+  }
+ },
+ "inputs": {
+  "geometry_summary_sha256": "892590d053673a581579515c4ec887de275cc5b89bf534b909a50bcb94ff7851",
+  "restoration_summary_sha256": "ad113e518bb21bacf33fc9f85a398246f5f6394f8a5925099c2a08d069af06d5"
+ },
+ "predictions": {
+  "P1_cos_int4": true,
+  "P1_cos_int6": true,
+  "P1_rho_int6": true,
+  "P2_flip_more_anti_aligned": true,
+  "P2_phi_int4": true,
+  "P2_phi_int6": true,
+  "P3_amp_ge_all": true,
+  "P3_span_ge_0.25": true,
+  "P3_span_ge_2x_haar0": true,
+  "P3_span_ge_2x_rdict": true,
+  "P_BOS_bos_only_lt_0.05": true,
+  "P_BOS_full_bos_minus_full_le_0.05": true,
+  "P_E_group_above_rand64": true,
+  "P_E_group_minus_nm64_le_0.01": false,
+  "P_FLOOR_ulp_le_0.01": true,
+  "P_ISO_within_0.1": true,
+  "P_LAYER_order": true
+ },
+ "row": "unlisted_confirm_intermediate",
+ "rules_sha256": "41933ca36006bc93ebf772b9e933c8565048f24dad34f0895123754f98aabb67"
+}
