@@ -54,3 +54,4 @@
 - 2026-12-08 (handover): user asked that nothing useful stay untracked. Added HANDOVER.md, copied small job metadata to out/srw/job_meta/, updated instructions.md rule 3, committed all SRW work locally on branch srw-work (NOT pushed; push needs user OK).
 - 2026-12-08 (pass, coordinator): Q1 120402 RUNNING 6:39 (C_random, expected ~5h stage), Q3 120404 RUNNING 2:41. Nothing to fetch; no agents running. Branch srw-work not pushed (awaiting user OK). No Opus.
 - 2026-12-08 (handover): user approved push; branch srw-work pushed to origin (TH4KUR/always-late). No PR opened.
+- 2026-12-08 (user): cron maintenance job stopped at user request. Q1 120402 and Q3 120404 were still RUNNING on Ada; next agent must check squeue and fetch/analyse them (see HANDOVER.md).
