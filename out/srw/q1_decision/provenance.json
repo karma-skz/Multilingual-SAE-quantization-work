@@ -1,0 +1,69 @@
+{
+ "code_sha256": {
+  "e1_amplification.py": "c67829403f7d1eb9146b8042e208a3f7bb4007995ed257d16595863707aac1db",
+  "gap_stats.py": "99e1e83d1f22c824fb9184eb48b011787234cc332b1a9e86f691c3caba8dce82",
+  "q1_analysis.py": "cfcd474b88ad632b4679510f728430c38f7de1eccbe187fc6f4c4974500f6d27",
+  "q1_fvu.py": "c48abc12a3478dcc9728c2e3de0ba6075c07bec789a44531ae7854353b8d326b",
+  "q1_geometry.py": "57e57bf738eb17917e21476e6038835b32e9fe20c703c1ddbff14734fb0c8844",
+  "run_q1_analysis.py": "6047e519c24673724225c7fd945ebd952afbb9253fc26f9dd06070bd3031208c"
+ },
+ "geometry_out": "/home/karma/Documents/ANLP/project/always-late/out/srw/q1_geometry",
+ "input_sha256": {},
+ "job_dir": "/home/karma/Documents/ANLP/project/transfer_runs/srw-q1-full-120402",
+ "part": "decide",
+ "restoration_out": "/home/karma/Documents/ANLP/project/always-late/out/srw/q1_restoration",
+ "rules": {
+  "alpha": 0.05,
+  "bos_only_max": 0.05,
+  "bridge_n_languages": 27,
+  "bridge_targets": [
+   [
+    "all",
+    0.108
+   ],
+   [
+    "error",
+    -0.044
+   ],
+   [
+    "full",
+    0.414
+   ]
+  ],
+  "bridge_tol": 0.002,
+  "cos_int4_max": -0.3,
+  "cos_int6_max": -0.5,
+  "e_control_read": "nm64",
+  "e_floor_control": "rand64",
+  "e_margin": 0.01,
+  "falsify_band": 0.1,
+  "full_bos_delta_max": 0.05,
+  "fvu_uninformative_corr": 0.9,
+  "holm_family": [
+   "span-all",
+   "span-haar0",
+   "span-rdict",
+   "amp-all",
+   "group-nm64mean",
+   "group-rand64mean",
+   "group-actmean"
+  ],
+  "int6_shares": false,
+  "iso_band": 0.1,
+  "min_gap": 0.02,
+  "n_boot": 2000,
+  "phi_flip_int4_min": 0.35,
+  "phi_flip_int6_min": 0.5,
+  "rho_r_int6_min": 1.0,
+  "seed_fvu": 4,
+  "seed_geometry": 2,
+  "seed_language": 1,
+  "seed_sentence": 0,
+  "span_ratio_min": 2.0,
+  "span_strong_lo": 0.25,
+  "span_weak_hi": 0.15,
+  "ulp_max": 0.01,
+  "vif_limit": 10.0
+ },
+ "rules_sha256": "41933ca36006bc93ebf772b9e933c8565048f24dad34f0895123754f98aabb67"
+}

@@ -82,6 +82,7 @@
 \newcommand{\qTwoOracleLangKSixtyFour}{0.188}% restoration_macro.csv oracle_lang_k64 0.18809
 \newcommand{\qTwoOracleGlobalKEight}{0.063}% restoration_macro.csv oracle_global_k8 0.06298
 \newcommand{\qTwoOracleGlobalKSixtyFour}{0.163}% restoration_macro.csv oracle_global_k64 0.16318
+\newcommand{\qTwoRidgeLangPct}{14.6}% restoration_macro.csv ridge_lang 0.14595 (percent, one decimal; same quantity as qTwoRidgeLang)
 \newcommand{\qTwoRidgeLang}{0.146}% restoration_macro.csv ridge_lang 0.14595
 \newcommand{\qTwoRidgeGlobal}{0.116}% restoration_macro.csv ridge_global 0.11588
 \newcommand{\qTwoMeanGlobal}{0.025}% restoration_macro.csv mean_global 0.02530
@@ -116,3 +117,96 @@
 \newcommand{\qTwoShareHigherN}{20}% languages with K64 share above mean control share (computed from restoration_by_language.csv)
 \newcommand{\qTwoRatioKSpan}{1.56}% macro share / macro R2 for K64: 0.0800/0.0513
 \newcommand{\qTwoRatioCtrl}{1.10}% same for mean control spans: 0.0647/0.0587
+% --- Q1 can an SAE localize GPTQ damage (job 120402; INT4, GPTQ, layer 12, 27 languages; shares are percent of the INT4 loss gap, 1.0 point = 1 percentage point of the gap)
+% sources: out/srw/q1_restoration, q1_geometry, q1_sensitivity, q1_followup, q1_fvu; report out/srw/q1_report.md. Macros generated from the CSVs and checked against them 2026-12-08; the E contrast, sensitivity B, ISO-paired, Spearman and R2 tables are EXPLORATORY follow-ups (q1_followup), the rest are the pre-registered tables.
+\newcommand{\qOneSpanPct}{25.1}% q1_restoration/restoration_macro.csv span 0.25147 (percent of the INT4 loss gap)
+\newcommand{\qOneSpanLoPct}{24.3}% q1_restoration/restoration_macro.csv span share_lo 0.24320
+\newcommand{\qOneSpanHiPct}{26.0}% q1_restoration/restoration_macro.csv span share_hi 0.25961
+\newcommand{\qOneCospanPct}{24.9}% q1_restoration/restoration_macro.csv cospan 0.24928
+\newcommand{\qOneHaarPct}{3.3}% q1_restoration/restoration_macro.csv haar0 0.03281
+\newcommand{\qOneRdictPct}{5.7}% q1_restoration/restoration_macro.csv rdict 0.05691
+\newcommand{\qOneAmpPct}{14.2}% q1_restoration/restoration_macro.csv amp 0.14176
+\newcommand{\qOneFlipPct}{5.4}% q1_restoration/restoration_macro.csv flip 0.05383
+\newcommand{\qOneAllPct}{10.8}% q1_restoration/restoration_macro.csv all 0.10763 (= 10.8; restoreSaeGptq rounds it to 11)
+\newcommand{\qOneErrPct}{$-4.4$}% q1_restoration/restoration_macro.csv error -0.04410
+\newcommand{\qOneFullPct}{41.4}% q1_restoration/restoration_macro.csv full 0.41364 (= restoreResGptq 41 rounded)
+\newcommand{\qOneNmPct}{0.81}% q1_restoration/restoration_macro.csv nm64 0.00813 (norm-matched-64 control, mean of 3 draws)
+\newcommand{\qOneRandPct}{0.23}% q1_restoration/restoration_macro.csv rand64 0.00230
+\newcommand{\qOneActPct}{1.08}% q1_restoration/restoration_macro.csv act 0.01081 (activity-matched control, mean of 3 draws)
+\newcommand{\qOneGroupPct}{1.97}% q1_restoration/restoration_macro.csv group 0.01973 (restoreGrpGptq = 2.0 rounded)
+\newcommand{\qOneLayerSixPct}{34.4}% q1_restoration/restoration_macro.csv full_L6 0.34435 (whole-residual restoration at layer 6)
+\newcommand{\qOneLayerEighteenPct}{56.5}% q1_restoration/restoration_macro.csv full_L18 0.56545
+\newcommand{\qOneInterPct}{35.0}% q1_restoration/interactions.csv full=all+error 0.35011 (points of gap; CI [0.342, 0.359])
+\newcommand{\qOneInterSpanPct}{$-8.7$}% q1_restoration/interactions.csv full=span+cospan -0.08711
+\newcommand{\qOneInterSpanAbsPct}{8.7}% q1_restoration/interactions.csv full=span+cospan -0.08711, absolute value in points: span + complement recover 8.7 points MORE than the whole residual (span+cospan = 50.1% vs full 41.4%)
+\newcommand{\qOneSpanEnergyPct}{25.4}% q1_sensitivity/a_energy_vs_share_27lang.csv span energy 0.2536 (orthogonal projection: R2 0.2534); percent, one decimal (was 25; fixed 2026-12-08 per verification nit)
+\newcommand{\qOneRdictEnergyPct}{5.6}% q1_sensitivity/a_energy_vs_share_27lang.csv rdict energy 0.0558
+\newcommand{\qOneHaarEnergyPct}{4.6}% q1_sensitivity/a_energy_vs_share_27lang.csv haar0 energy 0.0461
+\newcommand{\qOneSpanPerUnit}{0.99}% q1_followup/share_per_r2_macro.csv span share_per_r2 0.9923
+\newcommand{\qOneRdictPerUnit}{1.02}% q1_followup/share_per_r2_macro.csv rdict share_per_r2 1.0237
+\newcommand{\qOneCospanPerUnit}{0.33}% q1_followup/share_per_r2_macro.csv cospan share_per_r2 0.3340
+\newcommand{\qOneErrRsq}{0.34}% q1_followup/share_per_r2_macro.csv error r2 0.3367 (R2 = captured energy; the patch size |de|^2/|dx|^2 is 0.998)
+\newcommand{\qOneAllRsq}{0.002}% q1_followup/share_per_r2_macro.csv all r2 0.0022
+\newcommand{\qOneGroupRsq}{0.0033}% q1_followup/share_per_r2_macro.csv group r2 0.00330
+\newcommand{\qOneNmRsq}{0.0067}% q1_followup/share_per_r2_macro.csv nm64 r2 0.00670
+\newcommand{\qOneCosFour}{$-0.413$}% q1_geometry/geometry_macro.csv INT4 cos_r_e macro -0.41348 (macro median over 27 languages of per-language median cos(dr,de))
+\newcommand{\qOneCosSix}{$-0.732$}% q1_geometry/geometry_macro.csv INT6 cos_r_e macro -0.73224 (macro median over 27 languages of per-language median cos(dr,de))
+\newcommand{\qOneCosIsoFour}{$-0.442$}% q1_geometry/geometry_macro.csv ISO4 cos_r_e macro -0.44247 (macro median over 27 languages of per-language median cos(dr,de))
+\newcommand{\qOneCosIsoSix}{$-0.698$}% q1_geometry/geometry_macro.csv ISO6 cos_r_e macro -0.69768 (macro median over 27 languages of per-language median cos(dr,de))
+\newcommand{\qOneCosFourLo}{$-0.431$}% q1_geometry/geometry_macro.csv INT4 cos_r_e lo -0.43092 (two-stage cluster bootstrap, B=2000, seed 2)
+\newcommand{\qOneCosFourHi}{$-0.401$}% q1_geometry/geometry_macro.csv INT4 cos_r_e hi -0.40122 (two-stage cluster bootstrap, B=2000, seed 2)
+\newcommand{\qOneCosSixLo}{$-0.743$}% q1_geometry/geometry_macro.csv INT6 cos_r_e lo -0.74315 (two-stage cluster bootstrap, B=2000, seed 2)
+\newcommand{\qOneCosSixHi}{$-0.721$}% q1_geometry/geometry_macro.csv INT6 cos_r_e hi -0.72053 (two-stage cluster bootstrap, B=2000, seed 2)
+\newcommand{\qOnePhiFlipFourPct}{76}% q1_geometry/geometry_macro.csv INT4 phi_flip_pool 0.7563 (flip share of |dr|^2, token-pooled)
+\newcommand{\qOnePhiFlipSixPct}{89}% q1_geometry/geometry_macro.csv INT6 phi_flip_pool 0.8850
+\newcommand{\qOneCosFlipE}{$-0.457$}% q1_geometry/geometry_macro.csv INT4 cos_flip_e -0.45681
+\newcommand{\qOneCosAmpE}{$-0.031$}% q1_geometry/geometry_macro.csv INT4 cos_amp_e -0.03142
+\newcommand{\qOneCosDx}{0.368}% q1_followup/iso_paired.csv INT4 cos_r_x int_macro 0.3684 (cos(dr,dx))
+\newcommand{\qOneCosDxIso}{0.151}% q1_followup/iso_paired.csv ISO4 cos_r_x iso_macro 0.1511
+\newcommand{\qOneCosDxDiff}{0.217}% q1_followup/iso_paired.csv INT4-ISO4 cos_r_x point 0.2173
+\newcommand{\qOneCosDxDiffLo}{0.211}% q1_followup/iso_paired.csv lo 0.2110 (paired two-stage bootstrap, B=2000, seed 2)
+\newcommand{\qOneCosDxDiffHi}{0.220}% q1_followup/iso_paired.csv hi 0.2196
+\newcommand{\qOnePhiFlipIsoPct}{89}% q1_followup/iso_paired.csv ISO4 phi_flip_pool iso_macro 0.8862
+\newcommand{\qOneCosIsoDiffFour}{0.029}% q1_geometry/iso_vs_int.csv INT4-ISO4 cos_r_e point 0.02900 (inside the pre-registered 0.1 band)
+\newcommand{\qOneCosIsoDiffSix}{$-0.035$}% q1_geometry/iso_vs_int.csv INT6-ISO6 cos_r_e point -0.03456
+\newcommand{\qOneCosNegLang}{27}% q1_geometry/geometry_by_language.csv: languages (of 27) with negative INT4 cos(dr,de); INT6 count 27
+\newcommand{\qOneEMarginPts}{1.0}% pre-registered margin 0.01 = 1.0 points of the gap (q1_analysis.RULES.e_margin)
+\newcommand{\qOneEPts}{1.16}% q1_followup/cluster_contrasts.csv group-nm64mean point 0.01161 (points of the gap)
+\newcommand{\qOneESentLoPts}{0.83}% q1_followup/cluster_contrasts.csv sentence_lo 0.00826 (pre-registered sentence bootstrap, languages fixed)
+\newcommand{\qOneESentHiPts}{1.47}% q1_followup/cluster_contrasts.csv sentence_hi 0.01474
+\newcommand{\qOneEClLoPts}{0.30}% q1_followup/cluster_contrasts.csv cluster_lo 0.00296 (language-cluster bootstrap, B=2000, seed 1)
+\newcommand{\qOneEClHiPts}{2.36}% q1_followup/cluster_contrasts.csv cluster_hi 0.02356
+\newcommand{\qOneENPos}{17}% q1_followup/cluster_contrasts.csv languages (of 27) with group > nm64
+\newcommand{\qOneRandPts}{1.74}% q1_followup/cluster_contrasts.csv group-rand64mean point 0.01744
+\newcommand{\qOneRandClLoPts}{0.78}% q1_followup/cluster_contrasts.csv cluster_lo 0.00779
+\newcommand{\qOneRandClHiPts}{3.04}% q1_followup/cluster_contrasts.csv cluster_hi 0.03045
+\newcommand{\qOneActPts}{0.89}% q1_followup/cluster_contrasts.csv group-actmean point 0.00892
+\newcommand{\qOneActClLoPts}{$-0.02$}% q1_followup/cluster_contrasts.csv cluster_lo -0.00016 (interval includes 0)
+\newcommand{\qOneActClHiPts}{2.22}% q1_followup/cluster_contrasts.csv cluster_hi 0.02224
+\newcommand{\qOneSpanAllClLo}{12.0}% q1_followup/cluster_contrasts.csv span-all cluster_lo 0.12039 (points of gap; span - all code patch, 27/27 languages positive)
+\newcommand{\qOneSpanHaarClLo}{20.2}% q1_followup/cluster_contrasts.csv span-haar0 cluster_lo 0.20225
+\newcommand{\qOneSpanRdictClLo}{17.9}% q1_followup/cluster_contrasts.csv span-rdict cluster_lo 0.17922
+\newcommand{\qOneENSens}{22}% q1_followup/cluster_sensitivity_b.csv clean_only n_languages (languages with at least one nm64 draw free of the dense features 1041/6810/4667/1178)
+\newcommand{\qOneESensPts}{0.63}% q1_followup/cluster_sensitivity_b.csv clean_only point 0.00631 (nm64 clean draws only; same 22 languages: all draws 0.60)
+\newcommand{\qOneESensClLoPts}{$-0.03$}% q1_followup/cluster_sensitivity_b.csv clean_only cluster lo -0.00028 (language-cluster; includes 0)
+\newcommand{\qOneESensClHiPts}{1.44}% q1_followup/cluster_sensitivity_b.csv clean_only cluster hi 0.01436
+\newcommand{\qOneESensNPos}{13}% q1_followup/cluster_sensitivity_b.csv clean_only languages with a positive contrast
+\newcommand{\qOneDroppedN}{5}% q1_sensitivity/b_contrast.csv dropped_languages (eng, zho, jpn, yor, lao: all three nm64 draws contain a flagged feature)
+\newcommand{\qOneYorPart}{0.45}% q1_sensitivity/b_per_language.csv yor_Latn group-nm64 0.12245 / 27 languages (points of the macro E contrast contributed by Yoruba)
+\newcommand{\qOneYorGroupPct}{12.2}% q1_restoration/restoration_by_language.csv yor_Latn group share 0.12170
+\newcommand{\qOneSunGroupPct}{10.4}% q1_restoration/restoration_by_language.csv sun_Latn group share 0.10363
+\newcommand{\qOneFvuAloneLo}{$-0.00004$}% q1_fvu/within_language.csv alone fvu lo -0.000042 (point 0.00105, hi 0.00221, nats per token per within-language SD; sentence-cluster bootstrap)
+\newcommand{\qOneFvuAloneHi}{0.0022}% q1_fvu/within_language.csv alone fvu hi 0.00221
+\newcommand{\qOneFvuAlone}{0.0011}% q1_fvu/within_language.csv alone fvu beta 0.00105
+\newcommand{\qOneFvuCtl}{0.0083}% q1_fvu/within_language.csv controlled (with log N, mean abs x) fvu beta 0.00825 [0.00628, 0.01028]
+\newcommand{\qOneFvuLogN}{$-0.0074$}% q1_fvu/within_language.csv controlled log_n beta -0.00740 [-0.00943, -0.00534]
+\newcommand{\qOneFvuCorr}{0.88}% q1_fvu/within_language_collinearity.csv corr_fvu_logN 0.8821
+\newcommand{\qOneRhoGap}{0.14}% q1_followup/spearman_exploratory.csv group_share vs gap_int4 rho 0.1404 (exploratory, n=27)
+\newcommand{\qOneRhoGapLo}{$-0.31$}% q1_followup/spearman_exploratory.csv lo -0.3112 (language bootstrap, B=2000, seed 5)
+\newcommand{\qOneRhoGapHi}{0.56}% q1_followup/spearman_exploratory.csv hi 0.5608
+\newcommand{\qOneRhoQTwo}{0.06}% q1_followup/spearman_exploratory.csv group_share vs q2_whole_residual_share rho 0.0623; CI [-0.39, 0.48]
+\newcommand{\qOneRhoSize}{0.69}% q1_followup/spearman_exploratory.csv group_share vs group_energy (patch size |delta|^2/|dx|^2) rho 0.6947; CI [0.43, 0.84]
+\newcommand{\qOneIdErr}{$4\times10^{-7}$}% transfer_runs/srw-q1-full-120402/gates.json G-ID max_relative_to_x 3.78e-7 (max |dx - dr - de|/|x| over 2048 rows; same as out/srw/job_meta where copied)
+\newcommand{\qOneNTokens}{442{,}613}% q1_geometry/geometry_macro.csv n_tokens 442613 (content tokens, BOS excluded, n_excluded 0; INT4 cos_r_e row)
+\newcommand{\qOneSpanRankMean}{91.6}% transfer_runs/srw-q1-full-120402/span_rank_INT4.pt (not in a repo CSV): mean of k (numerical rank of the active decoder span) over the 4096-token sample = 91.562 (min 6, max 251; k == n_union); recomputed 2026-12-08; also out/srw/q1_analysis_draft.md ERRATUM 6
+\newcommand{\qOneSpanDimPct}{4.0}% same file: mean k / d_model 2304 = 3.97% (percent of the 2304 residual dimensions spanned by the active decoder directions)
