@@ -8,7 +8,7 @@ See also `HANDOVER.md` (directory map and how to hand over via git + Ada).
 
 1. NEVER read, modify or quote `/home/karma/Documents/ANLP/project/personal_note_DoNotTouch.md`.
 2. Never print, log, commit or paste secrets. HF and wandb tokens live in `~/semeval27-reteco-1b/.env` on Ada (copied to `~/ANLP/always-late/.env` on Ada, mode 600) and in `/home2/karma/duan-verify/hf/token` on Ada. Use them only inside Ada shell commands (`set -a; . .env`), never echo them. Never copy them to the laptop or into the repo (`.env` is gitignored).
-3. Do not push, tag, open PRs, or submit anything (OpenReview, email) unless the user explicitly asks. Useful work must be committed (local commits on branch `srw-work`; user decision 2026-12-08: nothing useful stays untracked) so another agent can pick it up via git; see `HANDOVER.md`. Never commit secrets, large `.pt` files (put them on HF with hashes in progress.md) or build artefacts.
+3. Do not push, tag, open PRs, or submit anything (OpenReview, email) unless the user explicitly asks. Useful work must be committed (branch `srw-work`, pushed, one commit per session under the lock protocol in section 0b; user decision 2026-12-08: nothing useful stays untracked) so another agent can pick it up via git; see `HANDOVER.md`. Never commit secrets, large `.pt` files (put them on HF with hashes in progress.md) or build artefacts.
 4. Never invent numbers, citations, author names or results. Every number in the papers is a macro in `paper/srw/shared/numbers.tex` with a source comment; uncomputed values stay `\pending{...}`. Unverified bibliography entries keep `note={VERIFY ...}`. Quotes from papers returned by summarising tools must be checked against the PDF before they go into a paper. Claims of subagents are unverified until you check the file or number yourself.
 5. Report outcomes honestly: if an effect is weak or null, say so plainly and change the claim, not the number. Fix any text that the data contradicts.
 6. GPTQ is the ONLY quantizer in the main text and in new experiments (user decision). RTN appears only as one Setup sentence and the appendix "Earlier RTN Experiments". No "better quantizer preserves X" claims.
@@ -16,6 +16,17 @@ See also `HANDOVER.md` (directory map and how to hand over via git + Ada).
 8. Replications are cited, never claimed as first. See the claim table in the plan file.
 9. Anything outward-facing or hard to reverse (deleting on Ada, killing other people's jobs, overwriting results) needs the user's OK. Do not touch `~/semeval27-reteco-1b` (another project in active use) except reading `.env` on Ada.
 10. Do NOT rerun the Duan-exact BOS protocol: it was done (job R2, `reports/audit_our_vs_duan.md`).
+
+## 0b. Session lock (ONLY ONE AGENT WORKS AT A TIME): mandatory for every agent and every cron pass
+
+The lock is a tracked file `LOCK` at the repo root on branch `srw-work` (pushed to origin). Present on origin = someone is working. Do this at the start and end of every working session:
+
+1. **Check:** `git checkout srw-work && git fetch origin && git pull --rebase origin srw-work`. If `LOCK` exists and its `expires_utc` is in the future and it is not yours: STOP, do no work (a cron pass just reports "locked by <agent> until <time>"). If it is expired (stale; crashed agent) you may take over: say so in `progress.md`.
+2. **Acquire:** write `LOCK` (`agent: <name/model>`, `acquired_utc`, `expires_utc` = now + 3 h, `task: <one line>`), `git add LOCK && git commit -m "WIP: <agent> session"` and `git push origin srw-work` (plain push, NO force). If the push is rejected someone else got in first: `git fetch`, go back to step 1.
+3. **Work.** Do NOT make extra commits for lock handling. Put all work of the session into that same single commit: `git add -A <relevant files> && git commit --amend --no-edit` then `git push --force-with-lease origin srw-work` (safe: only your own unreleased commit is rewritten). Do this after each significant step so work survives a crash. If the work will run past `expires_utc`, bump it in `LOCK` the same way.
+4. **Release when done:** `git rm -q LOCK` (or delete and add), put a real commit message on the commit (`git commit --amend -m "<what was done>"` plus the attribution trailer), `git push --force-with-lease origin srw-work`. Check `git ls-tree origin/srw-work --name-only | grep -x LOCK` returns nothing. Never leave the lock held when you stop; if you must stop on an error, release and write the blocker in `progress.md` first.
+5. **Never** amend or force-push a commit that is not your own unreleased session commit, and never push to `main` or open PRs unless the user asks.
+6. **Communicate through `progress.md`:** end every session with a dated entry that has a `NEXT:` line listing the direct next steps for the next agent (job ids to fetch, analyses to run, who/what is blocked). Read the latest `NEXT:` lines before starting.
 
 ## 1. Read these first, in this order
 

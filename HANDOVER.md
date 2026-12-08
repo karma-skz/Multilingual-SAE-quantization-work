@@ -2,6 +2,8 @@
 
 A new agent needs: (1) this repo, (2) SSH access `karma@ada-gw1` (key auth; VPN must be up), (3) the HF/wandb tokens that already live on Ada (never print them). Nothing else is required. Start with `instructions.md` (hard rules, procedures), then `progress.md` (newest entries and any HOLD override everything).
 
+**Concurrency: only one agent at a time. Follow the session-lock protocol in `instructions.md` section 0b (LOCK file on branch `srw-work`; acquire and push before working, release when done; leave a `NEXT:` line in `progress.md`).**
+
 ## Directory map
 - `instructions.md`: entry point: hard rules, reading order, Ada access, logging/archiving policy, VPN procedure, model routing.
 - `progress.md`: dated log of everything done, job ids, sha256 hashes, decisions. Append, never rewrite. (Also linked from `docs/superpowers/plans/progress-log.md`.)
