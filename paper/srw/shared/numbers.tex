@@ -1,0 +1,118 @@
+% Every headline number used by either paper. Source file in the comment. \pending = not computed yet.
+% Gemma-2-2B, layer-12 Gemma Scope 16k, 27 FLORES-200 languages. GPTQ is the standard quantizer; legacy (head-shared) and matched (per-channel) RTN appear only in the "Earlier RTN Experiments" appendix.
+% --- FP group ablation (reports/functional_validation/results/eval/report.md)
+\newcommand{\nLang}{27}
+\newcommand{\fpHarmPos}{27/27}
+\newcommand{\fpHarmMedian}{0.262}
+\newcommand{\fpHarmMean}{0.704}
+\newcommand{\fpHarmMeanCI}{[0.684, 0.723]}
+\newcommand{\nineFpHarmMedian}{0.270}
+% --- INT4 group-effect amplification, median ratio to FP (reports/gptq_extension/RESULTS.md 4.4)
+\newcommand{\ratioLegacy}{1.54}
+\newcommand{\ratioMatched}{1.36}
+\newcommand{\ratioGptq}{1.22}
+% Gemma-2-9B INT4 amplification r (out/analysis/g9-compare/report.md, Tier 1 Q1). VERIFY: r is the amendment's statistic, not the median ratio (9B legacy median ratio is 1.586); state which one the text uses.
+\newcommand{\nineRatioLegacy}{1.689}
+\newcommand{\nineRatioMatched}{1.490}
+\newcommand{\nineRatioGptq}{1.165}
+% --- Activation survival R1>0.9, INT4, mean over languages (RESULTS.md 4.1; g9-compare Tier 2 S1)
+\newcommand{\survLegacy}{12.7}
+\newcommand{\survMatched}{18.6}
+\newcommand{\survGptq}{30.5}
+\newcommand{\nineSurvLegacy}{22.3}
+\newcommand{\nineSurvMatched}{32.9}
+\newcommand{\nineSurvGptq}{46.6}
+% INT4 mean loss increase, nats/token
+\newcommand{\lossLegacy}{0.590}
+\newcommand{\lossMatched}{0.385}
+\newcommand{\lossGptq}{0.130}
+% --- Restoration share of INT4 loss gap (RESULTS.md 4.4): language group / all SAE features / whole residual
+\newcommand{\restoreGrpLegacy}{2.6}
+\newcommand{\restoreGrpMatched}{2.3}
+\newcommand{\restoreGrpGptq}{2.0}
+\newcommand{\restoreSaeMatched}{14}
+\newcommand{\restoreSaeGptq}{11}
+\newcommand{\restoreResMatched}{35}
+\newcommand{\restoreResGptq}{41}
+% --- Belebele INT4 accuracy (%) and FP null (results/mc_eval/report.md)
+\newcommand{\belLegacy}{23.6}
+\newcommand{\belMatched}{29.1}
+\newcommand{\belGptq}{31.8}
+\newcommand{\belFpEffect}{$-0.0001$}
+% --- BOS audit (reports/audit_our_vs_duan.md)
+\newcommand{\bosPplWithout}{458.4}
+\newcommand{\bosPplWith}{16.1}
+\newcommand{\bosSurvSixWithout}{51.15}
+\newcommand{\bosSurvSixWith}{97.52}
+% --- F5 sample, existing (results/f5/report.md); write side W1 median at INT4
+\newcommand{\fiveN}{1{,}487}
+\newcommand{\wOneLegacy}{0.839}
+\newcommand{\wOneMatched}{0.875}
+\newcommand{\wOneGptq}{0.923}
+% --- NEW: symmetric read/write analysis (plan Task 2) -- Gate G1
+% source: out/srw/symmetric_table.csv (scripts/g0/srw/run_symmetric.py); median drift (1-sim) / median INT16 floor drift; CIs over languages still TODO
+\newcommand{\readFloorUnitsGptq}{27.0}
+\newcommand{\writeFloorUnitsGptq}{29.2}
+\newcommand{\readFloorUnitsMatched}{40.9}
+\newcommand{\writeFloorUnitsMatched}{47.5}
+% --- NEW: hardened identity + noise control (plan Tasks 3-4) -- Gate G2
+\newcommand{\knnTopOneMatched}{\pending{k=10 top-1, matched INT4}}
+\newcommand{\knnTopOneGptq}{\pending{k=10 top-1, GPTQ INT4}}
+\newcommand{\knnTopOneRandom}{\pending{k=10 top-1, random directions}}
+\newcommand{\noiseWOne}{\pending{W1 median, matched-noise state}}
+% --- NEW: output-language test (plan Task 5)
+\newcommand{\olFpPos}{\pending{n/27 FP target-share drop}}
+\newcommand{\olFpDrop}{\pending{median target-language share drop, FP}}
+\newcommand{\olRatioGptq}{\pending{INT4/FP ratio, GPTQ}}
+% --- Q2 language-conditional low-rank repair (NULL result), GPTQ INT4, layer 12, 27 languages; shares are fractions of the INT4 loss gap
+% source: out/srw/q2_lowrank/restoration_macro.csv (macro_share), contrasts.csv, decision.json, predictions.csv, heldout_r2.csv, principal_angles.csv; report out/srw/q2_lowrank/report.md
+\newcommand{\qTwoFull}{0.414}% restoration_macro.csv rescue_full 0.4136 (same quantity as \restoreResGptq)
+\newcommand{\qTwoDOne}{0.015}% contrasts.csv C2.1 0.01516
+\newcommand{\qTwoDOneLo}{0.013}% contrasts.csv C2.1 ci_lo 0.01294
+\newcommand{\qTwoDOneHi}{0.017}% contrasts.csv C2.1 ci_hi 0.01732
+\newcommand{\qTwoMargin}{0.03}% pre-registered margin, decision.json delta
+\newcommand{\qTwoDTwo}{$-0.120$}% contrasts.csv C2.2 -0.11958 (oracle_lang_k8 minus half of rescue_full)
+\newcommand{\qTwoDThree}{0.015}% contrasts.csv C2.3 0.01532
+\newcommand{\qTwoDThreeLo}{0.011}% contrasts.csv C2.3 ci_lo 0.01104
+\newcommand{\qTwoDThreeHi}{0.019}% contrasts.csv C2.3 ci_hi 0.01940
+\newcommand{\qTwoKSpan}{0.080}% restoration_macro.csv k64span 0.08005
+\newcommand{\qTwoCtrlSpan}{0.065}% restoration_macro.csv ctrlspan_mean 0.06472
+\newcommand{\qTwoRandSixtyFour}{0.020}% restoration_macro.csv randsub_k64 0.02032
+\newcommand{\qTwoOracleLangKEight}{0.087}% restoration_macro.csv oracle_lang_k8 0.08724
+\newcommand{\qTwoOracleLangKSixtyFour}{0.188}% restoration_macro.csv oracle_lang_k64 0.18809
+\newcommand{\qTwoOracleGlobalKEight}{0.063}% restoration_macro.csv oracle_global_k8 0.06298
+\newcommand{\qTwoOracleGlobalKSixtyFour}{0.163}% restoration_macro.csv oracle_global_k64 0.16318
+\newcommand{\qTwoRidgeLang}{0.146}% restoration_macro.csv ridge_lang 0.14595
+\newcommand{\qTwoRidgeGlobal}{0.116}% restoration_macro.csv ridge_global 0.11588
+\newcommand{\qTwoMeanGlobal}{0.025}% restoration_macro.csv mean_global 0.02530
+\newcommand{\qTwoMeanLang}{0.034}% restoration_macro.csv mean_lang 0.03406
+\newcommand{\qTwoRrrGlobalKTwo}{0.019}% restoration_macro.csv rrr_global_k2 0.01898
+\newcommand{\qTwoRrrLangKTwo}{0.034}% restoration_macro.csv rrr_lang_k2 0.03414
+\newcommand{\qTwoRrrGlobalKEight}{0.023}% restoration_macro.csv rrr_global_k8 0.02270
+\newcommand{\qTwoRrrLangKEight}{0.050}% restoration_macro.csv rrr_lang_k8 0.04962
+\newcommand{\qTwoRrrGlobalKSixtyFour}{0.042}% restoration_macro.csv rrr_global_k64 0.04171
+\newcommand{\qTwoRrrLangKSixtyFour}{0.087}% restoration_macro.csv rrr_lang_k64 0.08684
+\newcommand{\qTwoPredHolds}{2}% predictions.csv: rows within range
+\newcommand{\qTwoPredTotal}{8}% predictions.csv: number of pre-stated rows
+\newcommand{\qTwoHeldoutRidge}{0.14}% heldout_r2.csv ridge_global 0.1413, ridge_lang 0.1409 (macro-mean activation-space R2 on devtest)
+\newcommand{\qTwoOvKSpanEight}{0.124}% principal_angles.csv oracle_V k=8 mean overlap with K64 span 0.1236 (report.md table)
+\newcommand{\qTwoOvCtrlEight}{0.161}% principal_angles.csv oracle_V k=8 mean overlap with control spans 0.1612
+\newcommand{\qTwoOvRandom}{0.028}% random expectation 64/2304
+% --- Q2 follow-up and Opus analysis (2026-12-08): coordinate-334 damage direction, energy vs loss, K64 vs controls (post hoc, descriptive; not in the Holm family)
+% source: out/srw/q2_english/b_direction_cosines.csv (abs_cos_V1_lang_dominant_coord: mean 0.9196, min 0.848, max 0.950), out/srw/q2_english/report.md
+\newcommand{\qTwoCosDom}{0.920}% b_direction_cosines.csv mean over 27 languages 0.919638
+\newcommand{\qTwoCosDomLo}{0.848}% b_direction_cosines.csv min 0.847991
+\newcommand{\qTwoCosDomHi}{0.950}% b_direction_cosines.csv max 0.950468
+\newcommand{\qTwoEnergyOne}{0.046}% q2_lowrank/heldout_r2.csv oracle_global_k1 macro R2 0.0460 (oracle_lang_k1 0.0476)
+\newcommand{\qTwoGapOneGlobal}{0.0155}% restoration_macro.csv oracle_global_k1 0.015459
+\newcommand{\qTwoGapOneLang}{0.0230}% restoration_macro.csv oracle_lang_k1 0.023005
+\newcommand{\qTwoYorubaRidge}{0.413}% restoration_by_language.csv ridge_lang yor_Latn 0.41339
+\newcommand{\qTwoYorubaWhole}{0.326}% restoration_by_language.csv rescue_full yor_Latn 0.32574
+\newcommand{\qTwoRidgeLangCILo}{0.106}% restoration_macro.csv ridge_lang lang_cluster_lo 0.10558
+\newcommand{\qTwoRidgeLangCIHi}{0.189}% restoration_macro.csv ridge_lang lang_cluster_hi 0.18947
+\newcommand{\qTwoKSpanRsq}{0.051}% heldout_r2.csv k64span macro R2 0.0513 (post hoc)
+\newcommand{\qTwoCtrlRsq}{0.059}% heldout_r2.csv mean of ctrlspan0-2 macro R2 0.0587 (post hoc)
+\newcommand{\qTwoRsqLowerN}{24}% languages with K64 R2 below mean control R2 (computed from heldout_r2.csv)
+\newcommand{\qTwoShareHigherN}{20}% languages with K64 share above mean control share (computed from restoration_by_language.csv)
+\newcommand{\qTwoRatioKSpan}{1.56}% macro share / macro R2 for K64: 0.0800/0.0513
+\newcommand{\qTwoRatioCtrl}{1.10}% same for mean control spans: 0.0647/0.0587

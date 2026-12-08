@@ -1,0 +1,52 @@
+{
+ "job_dir": "/home/karma/Documents/ANLP/project/transfer_runs/srw-q2-full-120403",
+ "inputs": {
+  "fit_diagnostics.json": "e3369bdeb4586c65c4daac67e0325f592bbf662f47800bb422649b804f176775",
+  "fvu_FP.json": "60fa24b99ba4f2968498bbb1b4b90cc318248a75cebd1b1a2367e12e99b803f5",
+  "gates.json": "4d942a1fa35ee2fc396fc977afc5f65422ea51f295e7f164210357f282740a18",
+  "meta_q2.json": "ee7bc0ff2a330d720101959455ddd4810b023e4744de5dae9d8b3e514d1b25ce",
+  "q2_fits.pt": "1bf02beec72426c395478368eaf1a3162df499ae50b337767300e87bacbe41d0",
+  "restore_FP_none.pt": "ff0caf21025b56acc275c5eaa87df4fdda3e7b7325d7d937f96f2c2bd6bc6704",
+  "restore_INT4_q2_bounds.pt": "20687bf8007256a8d79e777274250699aba23607fd9b31131faeb2644bcf3297",
+  "restore_INT4_q2_mean.pt": "37c7a23b8541fc40919f7f4437ac55ae32ae0fb5e1b23c7da09f3c0716eeff29",
+  "restore_INT4_q2_oracle.pt": "007c9c85e1822a95d286f27164763d6e7cfc80d1564fcd09853680efd7565f93",
+  "restore_INT4_q2_ridge.pt": "8cf58a1ee1413a56d034c45b1642aa51e8d4934d8630ba2ab8367b16b66a4f9b",
+  "restore_INT4_q2_rrr.pt": "003e222394ed08055e2f0a37f617da39342be2c2eaab9d8a7f768f97a2d8b4aa",
+  "restore_INT4_q2_spans.pt": "2bae6174ef4d96e44316d0d07a49f90f7038c3370cc18d9a676ffe86e774f6b0",
+  "stages.json": "31595e469c209a66fa000a9681aa3f78a4be1d18e590818506ab5e343acee9c8",
+  "weights_manifest.json": "ba272527698a4715390e1a696753d7ed3ecb564de344d369b1e861e6e863e3ed"
+ },
+ "outputs": {
+  "contrasts.csv": "90e573fbaef877c1c93e81d9d4c363790163281f9db8677d1c4cc385556ccda0",
+  "decision.json": "04ae43cab3cb0b242ce7fadd182f555a675a12f01b29f35a02a3daf129ca8276",
+  "fit_cv.csv": "a3b10e7867fcf9ab25bab7a64cf4b703cd53a35e6e76911ca6caa0a7de24be78",
+  "heldout_r2.csv": "861436e4a31422465c89d4215ea36db4293e045de35fa8a825ae2fa14b79d70a",
+  "predictions.csv": "ac59558364c55ee5f6a0258f2b17c4299b340e5c7fd8368b1907c32112ee9cc8",
+  "principal_angles.csv": "3eb4b0d0efda6f9bf5bfc28cfdc3b5fe44e59bee267ae65de2ef101d4c78c05d",
+  "report.md": "ad7b397f138d32ae681b390b57854e4e5b623af8b1e8d6b07e1af5751bc9cbd5",
+  "restoration_by_language.csv": "8424cac3606ceb8334ed5e47f3d0cfc723565851d7b0858ba25f151bba14c79e",
+  "restoration_macro.csv": "454180c92a2b6cda1e8206db5b90d9ea89f090a26045def0964b3771a4444445"
+ },
+ "spec_sha256": "a78b6f0def023968eb4c0fea624dba02355f8dfd4ed890ae4ee338ab6b1d8cae",
+ "code_sha256": {
+  "scripts/g0/srw/gap_stats.py": "99e1e83d1f22c824fb9184eb48b011787234cc332b1a9e86f691c3caba8dce82",
+  "scripts/g0/srw/q2_analysis.py": "5079ae9119ee73b678adb674dbde7926218ec8429a09621f26d4aa5d2b392334",
+  "scripts/g0/srw/q2_deltas.py": "bb08407f3b851690b201f2aadfd791509003e3178b97d82ab2deeb235e879e43",
+  "scripts/g0/srw/q2_fit.py": "a67742ecf1d33bbeed6a4ae3ee9b3e14faa80f4b959431c911b81cced33ba1bb",
+  "scripts/g0/srw/q2_run.py": "af6818f227bb58adbf77c98fe07a6ec01f815b3ca84370c1b8ddf2f5ca6638b0",
+  "scripts/g0/srw/q2_stream.py": "d17d8a48c9ea3723679d0370b9852c0323e202b3d77c691970e016dd89726614"
+ },
+ "job_meta": {
+  "slurm_job": "120403",
+  "commit": "dc090fe45fe457eb24e8af881cd10144e0008cdf+plain-copy-uncommitted-srw-20261208e",
+  "spec_sha256": "a78b6f0def023968eb4c0fea624dba02355f8dfd4ed890ae4ee338ab6b1d8cae",
+  "artifact_sha256": {
+   "4": "e595f8af1cb47de7f01b42c1b646bdc5f3b076f52d34ec1ed64430e9045b3ae5"
+  },
+  "fingerprint": "4bf48893bf983b70ee39079ab10320d985912e785a57dd5acd4710f9d5e239fb",
+  "complete": true,
+  "full_data": true,
+  "wandb_run": "edd7391f",
+  "max_rss_gb": 20.338332
+ }
+}

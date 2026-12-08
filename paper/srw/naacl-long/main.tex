@@ -1,0 +1,153 @@
+% NAACL 2027 Student Research Workshop -- LONG paper (8 pages of content; references and appendix unlimited).
+% Build: bash paper/srw/build.sh naacl-long   Checks: bash paper/srw/check_anon.sh paper/srw/naacl-long/main.pdf ; bash paper/srw/check_pending.sh paper/srw/naacl-long
+% Shares numbers.tex, macros.tex, references.bib and figures with the EACL short paper. Keep claims in sync with eacl-short/main.tex.
+% FRAMING: set by the novelty audit and Gate G1 (comparable read/write drift at 4 bits); see the header of eacl-short/main.tex. No "read more than write" claim, no "13% vs 99.7%" dissociation.
+\documentclass[11pt]{article}
+\usepackage[review]{acl}
+\usepackage{times}
+\usepackage{latexsym}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\input{macros}
+\input{numbers}
+\graphicspath{{../shared/figures/}}
+
+\title{Language Features Stay Causal under 4-bit GPTQ,\\but Do Not Carry Its Damage}
+\author{Anonymous submission}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+Prior audits of quantized language models ask whether sparse-autoencoder (SAE) features keep their activations. We ask whether language-selective features keep their \emph{function}, and whether quantization damage passes through them. In Gemma-2-2B and Gemma-2-9B with fixed Gemma Scope SAEs, across \nLang{} FLORES-200 languages, GPTQ \todo{and two deployment formats} at 8- to 4-bit weights, removing a language's 64 most selective features harms next-token prediction in that language more than matched controls in all \nLang{} languages, replicating and extending known results on Gemma-2 \todo{and shifts generation away from it}. Under GPTQ the effect is preserved at 6 bits and larger at 4 bits \pending{baseline-normalised ratio, CI, matched weight-noise control}. Restoring the features' full-precision activations repairs only \restoreGrpGptq\% of the 4-bit loss gap, against \restoreResGptq\% for the whole residual stream, and restoring only the SAE error term slightly worsens the model, so the restorable damage is non-additive across the feature code and its error term and the remainder arises in later layers. \todo{Layer sweep sentence.} Finally, we correct the protocol of a prior study that omitted Gemma's beginning-of-sequence token, which inflates full-precision perplexity from \bosPplWith{} to \bosPplWithout{} and roughly halves measured feature survival.
+\end{abstract}
+
+\section{Introduction}
+Weight quantization makes language models cheaper to store and run, but its harm is uneven across languages: lower-resource languages and non-Latin scripts tend to lose more \citep{marchisio-etal-2024-quantization,marie2025uneven,chimoto2026calibrating}. Output metrics show \emph{that} a language suffers, not \emph{where} in the model. Mechanistic interpretability offers candidate units for that question. Sparse autoencoders (SAEs) rewrite a hidden state as a few active features from a learned dictionary \citep{gao2024,rajamanoharan2024}, and some of these features fire for one language and can be edited to suppress or steer it \citep{deng-etal-2025-unveiling,chou2025steering,andrylie2026saelape}.
+
+If such features are to explain or diagnose quantization damage, we must know what quantization does to them. Existing work measures whether SAE feature \emph{activations} survive quantization \citep{duan2026} or pruning \citep{borobia2026,gupte2025transfer}. That leaves two questions open. Does a language feature keep its causal role after quantization? And does quantization harm a language \emph{by way of} its features? Activation agreement answers neither: a feature can change its activations and keep its effect, or keep both and still be irrelevant to the damage.
+
+We answer both with interventions on a fixed dictionary. For each of \nLang{} languages we remove, scale and restore the language's most selective SAE features in quantized Gemma-2 models and compare with matched non-selective features. Our contributions are:
+\begin{enumerate}
+\setlength\itemsep{0pt}
+\item \textbf{Causal persistence and amplification under GPTQ (main).} To our knowledge no prior work runs SAE feature interventions on a GPTQ-quantized model. Removing a language's 64 selective features keeps its language-specific harm at 6 bits and increases it at 4 bits. \todo{baseline-normalised ratio, language-cluster bootstrap CIs, extra GPTQ calibration seeds and a matched Gaussian weight-noise control; ``amplified'' only if the CI excludes 1 and the noise control does not reproduce it.}
+\item \textbf{Restoration localizes the damage.} Restoring the language group's full-precision activations repairs \restoreGrpGptq\% of the 4-bit loss gap, compared with \restoreSaeGptq\% for all SAE features and \restoreResGptq\% for the layer's residual stream; restoring only the SAE error term slightly worsens the model ($-4.4$\%), so the restorable damage is non-additive across the feature code and its error term and the remainder arises in later layers. A language-conditional low-rank repair fitted on held-out text does not recover the damage either (best deployable \qTwoRidgeLang{} of the gap against \qTwoFull{} for the whole residual; a pre-registered null, Appendix~\ref{app:q2}). \todo{random-64 and norm-matched-64 controls.}
+\item \textbf{A protocol correction.} Omitting BOS, which Gemma Scope excludes in training and Gemma-2 requires, distorts feature-survival measurements of prior work.
+\item \textbf{Robustness.} \todo{deployment formats (GGUF Q4\_K\_M, NF4), layers 5/12/19, second family.}
+\end{enumerate}
+As a precondition we replicate, at \nLang{} languages, that group ablation is language-specific and causal on Gemma-2 with Gemma Scope \citep{deng-etal-2025-unveiling,andrylie2026saelape,anon2604matched}; new there are the number of languages, 64-feature groups, a dose response over group size, and the crossing with GPTQ.
+
+\section{Related Work}
+\paragraph{Quantization and languages.} Quantization harms some languages more than others, with larger losses for lower-resource languages at low bit widths \citep{marchisio-etal-2024-quantization,marie2025uneven}. Calibration language matters for GPTQ and AWQ, and failures track cross-language differences in activation ranges \citep{chimoto2026calibrating}. \citet{chang-etal-2025-inputs} use activation patching to locate which inputs break low-bit models, showing that low-bit damage accumulates across layers and that patching full-precision upper-layer activations repairs most of the 3-bit gap. These studies analyse outputs or activations in aggregate, not interpretable units.
+
+\paragraph{Language features and neurons.} Language-specific neurons concentrate in early and late layers \citep{tang-etal-2024-language,kojima-etal-2024-multilingual}, while middle layers are more shared \citep{wendler-etal-2024-llamas}. With SAEs, \citet{deng-etal-2025-unveiling} find language-specific features in Gemma-2 whose ablation mainly harms their language, \citet{anon2604matched} ablate language feature sets with matched random controls on Gemma-2-2B, and \citet{chou2025steering} steer output language with single Gemma Scope features. \citet{andrylie2026saelape} and \citet{gurgurov2025arithmetics} identify language features and neurons across many languages; the latter find non-Latin scripts more specialised, consistent with our feature counts. \citet{alghussin2026steering} caution that SAEs trained mostly on English give less reliable language control, a concern for Gemma Scope that our matched controls partly address.
+
+\paragraph{Interpretable features under compression.} \citet{duan2026}, the work we extend, measure the survival of Gemma Scope feature activations under RTN quantization of Gemma-2-2B with the same SAE and layer, observationally, and name causal validation as the next step; we ask whether the causal role survives. For pruning, \citet{borobia2026} report that geometric survival does not predict causal importance; \citet{gupte2025transfer} show that an SAE trained on the full model still describes the compressed one, and \citet{gupte2026pruning} tie the damage to an activation-weighted perturbation energy, favouring activation-aware methods. Circuit and crosscoder analyses of compressed vision-language models \citep{elluru2026vlm} and pruned GPT-2 \citep{faumi2026pruning} find mechanisms that persist while their parts change. Steering vectors are largely preserved under INT8/NF4, and an earlier 1.1--1.2$\times$ coefficient inflation did not replicate \citep{bhandari2026steering}; GPTQ and AWQ were excluded there. The read/write distinction is established for SAE features \citep{arad2025saes,cheli2026}. We differ in testing the causal role of language features under GPTQ and locating the damage by restoration.
+
+\paragraph{SAE evaluation.} SAE features are not canonical units \citep{leask2025canonical} and differ across training seeds \citep{paulo2025seeds}, and proxy scores need not predict usefulness \citep{karvonen2025saebench}. Following \citet{makelov2025principled}, we judge features by controlled edits with matched controls. Massive activations, which in Gemma-2 depend on BOS \citep{owen2025massive}, can confound SAE metrics \citep{massive2025refined,delisle2026massive}.
+
+\section{Setup}
+\paragraph{Models and SAEs.} Gemma-2-2B \citep{gemma2024} with the Gemma Scope JumpReLU SAE \citep{lieberum-etal-2024-gemma,rajamanoharan2024} of 16,384 features on the layer-12 residual stream (of 26), and Gemma-2-9B with the layer-20 (of 42) 16k SAE. \todo{Layer sweep: layers 5 and 19 of 2B (Section~\ref{sec:layers}).} We prepend BOS and exclude it and padding from every statistic and edit. Model inference uses bfloat16; SAE computations and edits use float32.
+
+\paragraph{Data.} Aligned FLORES-200 \citep{nllb2022} in \nLang{} languages, nine per resource tier of \citet{joshi-etal-2020-state} (Appendix~\ref{app:langs}). Feature selection uses the dev split; loss tests use 300 aligned devtest sentences per language; activation statistics use 27,036 content tokens per language. Tiers describe available data, not what the model saw, and serve only for description.
+
+\paragraph{Quantization.} Weight-only GPTQ \citep{frantar2022} calibrated on 8,192 Wikipedia tokens per language, disjoint from test text. Embeddings and norms stay in full precision and the quantized weights are evaluated in floating point. \todo{Deployment formats: GGUF Q8\_0/Q6\_K/Q4\_K\_M via llama.cpp and bitsandbytes NF4; GGUF also quantizes embeddings.} Our earlier experiments used round-to-nearest (RTN), as did \citet{duan2026}; they point the same way and are summarised in Appendix~\ref{app:rtn}.
+
+\paragraph{Language features and controls.} A feature is language-selective if its peak per-language firing rate is high relative to its mean across languages, it exceeds a shuffled-language null (50 permutations), it has enough active tokens, and its peak language is stable in 80 of 100 resamples; 8,086 features qualify. Each language's group holds its 64 selective features with the highest mean dev-set activation (\Kgrp). Controls are drawn from 2,860 supported non-selective features matched on firing rate and mean activation on a log scale; we use three draws.
+
+\paragraph{Edits and outcomes.} For hidden state $x$, activations $a_f$ and decoder directions $d_f$, an edit of group $G$ is
+\begin{equation}
+x' = x + \textstyle\sum_{f\in G}(a'_f - a_f)\,d_f,
+\end{equation}
+which keeps the SAE reconstruction error. Removal sets $a'_f=0$, scaling $a'_f=\alpha a_f$, and restoration sets $a'_f$ to the full-precision activation at the same token. \emph{Excess harm} $E^b_\ell$ is the rise in next-token loss (nats/token) on language $\ell$ from removing its group minus the rise from removing a matched control, at precision $b$. \todo{Output-language outcome: share of greedy continuations identified as $\ell$ by GlotLID.} Brackets are 95\% bootstrap intervals over sentences unless stated.
+
+\section{Language Features Stay Causal (Replication) and Are Amplified under GPTQ}
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{fig-harm}
+\caption{\todo{regenerate for GPTQ only.} Removing a language's 64 selective features harms that language (Gemma-2-2B). (a) Excess harm at full precision, positive in all \nLang{} languages. (b) Ratio of excess harm at lower precision to full precision, per language.}
+\label{fig:harm}
+\end{figure*}
+At full precision, removing a language's group harms that language more than a matched control in all \nLang{} languages (Figure~\ref{fig:harm}a): median excess harm \fpHarmMedian{} nats/token, mean \fpHarmMean{} \fpHarmMeanCI. Scaling the group down instead of removing it gives a graded response: harm rises as the multiplier falls in every language. Gemma-2-9B is positive in all \nLang{} languages as well (median \nineFpHarmMedian). \todo{Llama-3.2-1B cross-family check: positive in 21/27; or Gemma-3-1B if Task 11 is done.}
+
+\paragraph{Amplification at 4 bits.} At 6 bits the group effect matches full precision. At 4 bits the median ratio to full precision is \ratioGptq{}, a size that failed to replicate for steering vectors \citep{bhandari2026steering}, and a higher 4-bit baseline loss alone can shift an intervention effect. \pending{baseline-normalised ratio, CI, matched weight-noise control.} We scope the claim to Gemma-2-2B (quantized 9B is untested) and offer redundancy loss or compensation only as hypotheses. \todo{deployment formats.}  % nineRatioGptq unused on purpose (VERIFY in numbers.tex).
+
+\paragraph{Output language.} \todo{Task 5: after removal at full precision, the share of continuations in the target language drops in \olFpPos{} languages (median \olFpDrop); INT4/FP ratio under GPTQ \olRatioGptq.}
+
+\paragraph{Reading comprehension.} On held-out Belebele \citep{bandarkar-etal-2024-belebele} in 18 languages, the full-precision group effect on correct-option loss is \belFpEffect{} nats/item, indistinguishable from zero, although larger control edits are detected. This is consistent with \citet{andrylie2026saelape}; we do not claim language features are unneeded for comprehension.
+
+\section{Language Features Do Not Carry the Damage}
+If quantization harmed a language by disrupting its features, restoring their full-precision activations in the 4-bit model should repair much of the loss. Patching the \Kgrp{} activations back at layer 12 recovers \restoreGrpGptq\% of the gap between 4-bit and full-precision loss. Restoring all SAE features recovers \restoreSaeGptq\%, and the whole residual stream \restoreResGptq\%. These are benefits of specific patches, not additive shares of a cause. The jump from \restoreSaeGptq\% to \restoreResGptq\% means most restorable layer-12 damage lies in the SAE reconstruction error; since restoring the whole layer-12 state leaves most of the gap, more than half is added after layer 12, consistent with layer-wise accumulation of quantization error \citep{chang-etal-2025-inputs}. The claim is scoped to one layer, 64 features and activation restoration. \todo{random-64 and norm-matched-64 controls; SAE-plus-error sanity check; residual restoration at layers 6 and 18.} Selecting the groups anew in the quantized model changes their membership but does not make their removal more harmful. \todo{fixed-edit decomposition (context vs. later weights) from the course report, if space.}
+
+\paragraph{Is the damage a language-specific low-rank correction?} A learned correction of this kind can recover much of the perplexity gap at 3 bits \citep{lcd2026} (we have seen that work at abstract level only, so the comparison is hedged: it applies corrections to weights and activations, at 3 bits and on other models). We asked whether the layer-12 damage fits that shape. On \nLang{} languages under GPTQ INT4, we fitted on 300 FLORES dev sentences per language and evaluated on 300 devtest sentences, with the same loss-gap share as above: a constant mean shift, a ridge or reduced-rank regression from the quantized residual (deployable; global, fitted to an equal-weight language mixture, or per language), and oracle fixed subspaces (top-$k$ damage directions on the evaluation text), each patched into the quantized residual. Three contrasts were fixed before the data (Appendix~\ref{app:q2}); we read them as effect sizes against the whole-residual patch, which is a reference and not an upper bound (for Yoruba the per-language ridge reaches \qTwoYorubaRidge{} against \qTwoYorubaWhole{} for the whole residual). (C2.1) Conditioning on language adds $d_1=\qTwoDOne$ (95\% interval [\qTwoDOneLo, \qTwoDOneHi]) of the gap share at rank 2 over a global correction: statistically distinguishable from zero, but tiny next to the \qTwoFull{} recovered by the whole residual, so a small but nonzero language effect. (C2.2) The best rank-8 per-language oracle subspace recovers \qTwoOracleLangKEight{} of the gap against \qTwoFull{} for the whole residual (rank 64: \qTwoOracleLangKSixtyFour); the contrast with half the whole-residual share is reliably negative ($d_2$ = \qTwoDTwo{}), so the restorable damage is high-dimensional (whether it is token-dependent we did not test). (C2.3) The 64-dimensional decoder span of the language's own features restores \qTwoKSpan{} against \qTwoCtrlSpan{} for same-size, activity-matched control spans ($d_3=\qTwoDThree$ [\qTwoDThreeLo, \qTwoDThreeHi]), a small excess, so the language's features are not special carriers of the damage on this measure. Only \qTwoPredHolds{} of \qTwoPredTotal{} pre-stated numerical predictions held. The best deployable repair, a per-language ridge regression from the quantized residual, recovers \qTwoRidgeLang{} of the gap (global \qTwoRidgeGlobal; held-out activation $R^2$ about \qTwoHeldoutRidge; interval over languages [\qTwoRidgeLangCILo, \qTwoRidgeLangCIHi], driven by Yoruba, and no better activation fit than the global map), and a constant mean shift only \qTwoMeanGlobal{} (global) or \qTwoMeanLang{} (per language). The best fixed rank-64 subspace recovers \qTwoOracleLangKSixtyFour{} per language. Our reading: at layer 12 the language features do not carry the damage, and neither does any static, token-independent low-rank, language-specific correction we tried; such corrections could still work when applied at every layer or to weights. The pre-registered contrasts on language conditioning and span alignment were null by the pre-stated criteria, and we report them as such.
+
+\paragraph{What the damage looks like.} The dominant damage direction is nearly one residual coordinate (334) in all \nLang{} languages (mean $|\cos|$ \qTwoCosDom{}, range \qTwoCosDomLo--\qTwoCosDomHi). It holds only about \qTwoEnergyOne{} of the damage energy and recovers \qTwoGapOneGlobal{} (global) to \qTwoGapOneLang{} (per language) of the loss gap, so a large energy share is not a large loss share for that direction. Activation fit and loss recovery are not generally dissociated: across the fitted corrections the loss share is within a factor of two of held-out activation $R^2$, and recovery is low mainly because the fits capture little energy (full-rank ridge, held-out $R^2$ about \qTwoHeldoutRidge). Control disclosure: our activity-matched control sets can contain dense features aligned with coordinate 334 (features 1041, 6810, 4667, 1178; feature 1041 is in English's K64 and two of three English control sets contain such a feature), so English comparisons against controls are contaminated. Post hoc and descriptive only (not in the pre-registered family): K64 recovers less activation energy than the control spans in \qTwoRsqLowerN{} of \nLang{} languages (held-out $R^2$ \qTwoKSpanRsq{} against \qTwoCtrlRsq{}) but more loss in \qTwoShareHigherN{} (loss share per unit $R^2$ \qTwoRatioKSpan{} against \qTwoRatioCtrl{}); this points the opposite way from ``not aligned'' and we do not promote it. The Holm $p$-values come from a sentence bootstrap over fixed languages and do not generalise over languages; language-cluster intervals for $d_1$ and $d_3$ are not reported.
+
+This is a null result for the hypothesis that language conditioning or low-rank structure carries the damage at one layer, and we report it as such. Caveats: layer 12 only, one model; static, token-independent subspaces only; shares are relative to the 4-bit gap, and even the full residual patch recovers only \qTwoFull{} because upper blocks stay quantized; the global comparator uses an equal-weight language-mixture covariance, so C2.1 means ``beyond one global map''; no floor for numerical jitter was applied, so the smallest effects are uninterpretable. Details in Appendix~\ref{app:q2}.
+
+\section{Activation Survival versus Function}
+\label{sec:readwrite}
+At 4 bits only \survGptq\% of active features pass the standard $R>0.9$ survival test \citep{duan2026} although the same groups remain causal. On one noise-calibrated yardstick (drift in units of the 16-bit reference floor), read- and write-side drift of the same features are comparable at 4 bits (\readFloorUnitsGptq{} versus \writeFloorUnitsGptq{}), so survival thresholds alone are not informative about function. \todo{full table, CIs, matched-noise state \noiseWOne, and identity-retrieval nulls (\knnTopOneGptq{} vs \knnTopOneRandom) move to an appendix, as in the EACL paper; no read/write asymmetry claim.}
+
+\section{Layers and Formats}
+\label{sec:layers}
+\todo{Task 9: GGUF Q4\_K\_M and NF4 results for survival, group effect, restoration. Task 10: layers 5 and 19. Task 11: second family.}
+
+\section{The BOS Correction}
+The prior activation study \citep{duan2026} fed Gemma-2 without BOS. Gemma Scope was trained on tokens that are neither BOS, EOS nor padding \citep{lieberum-etal-2024-gemma}, Gemma-2's massive activations appear only with BOS \citep{massive2025refined}, and frozen-SAE transfer is known to break on outlier-norm BOS activations \citep{kissane2024transfer}. Running the released code, we reproduce the reported survival (6 bits: \bosSurvSixWithout\%). Adding BOS to the same 256-token WikiText windows and excluding it from statistics lowers full-precision perplexity from \bosPplWithout{} to \bosPplWith{} and raises 6-bit survival to \bosSurvSixWith\%. The two settings define different active-feature sets, so this shows a large protocol effect on the Gemma measurements, not that every conclusion of that study is wrong.
+
+\section{Conclusion}
+Language-selective SAE features in Gemma-2 remain causally used for their language under GPTQ, with a larger effect at 4 bits that still needs its baseline-normalised statistic, intervals and a weight-noise control. Restoring them at layer 12 repairs about \restoreGrpGptq\% of the quantization damage; the restorable damage is non-additive across the feature code and the SAE error term (error term alone: $-4.4$\%), and the remainder arises in later layers; low-rank, language-conditional corrections fitted on held-out text do not capture it either. For auditing quantized models, activation-agreement tests should be complemented by interventions and by a stated null for each measure.
+
+\section*{Limitations}
+\todo{update after Tasks 9--11.} Results rest on one public SAE per model and, for most analyses, one middle layer. GPTQ quantization is simulated in floating point. Next-token loss is the main outcome; the Belebele group effect is null, as expected from \citet{andrylie2026saelape}. Gemma Scope SAEs were trained mostly on English. Tiers mix script, tokenization and training exposure. Most analyses are exploratory; we froze some predictions (e.g.\ for Gemma-2-9B) before running them, and report two of those predictions as badly specified rather than confirmed.
+
+\bibliography{references}
+
+\appendix
+\section{Languages}
+\label{app:langs}
+\todo{tier table; Gemma-2-9B tables; feature counts by language.}
+
+\section{Language-Conditional Low-Rank Repair (Negative Result)}
+\label{app:q2}
+\paragraph{Design.} Gemma-2-2B, GPTQ INT4, layer 12 (\texttt{resid\_post}), \nLang{} languages. Fit on 300 FLORES dev sentences per language, evaluate on 300 devtest sentences per language. Each correction $\delta$ is added to the quantized residual in place of the full-precision one; the share is the fraction of the 4-bit loss gap recovered, macro-averaged over languages. Predictive methods (mean shift, ridge, reduced-rank regression RRR) see only the quantized residual; oracle methods project the true damage onto its top-$k$ directions on the evaluation text and so are reference points for static rank-$k$ corrections. ``Global'' fits an equal-weight language-mixture covariance; ``lang'' fits one map per language. The contrasts are C2.1 (language-conditional minus global rank-2 RRR), C2.2 (rank-8 per-language oracle minus half the whole-residual share) and C2.3 (K64 span minus same-size activity-matched control spans), tested with Holm correction over the three. C2.1 and C2.3 are reliably nonzero but small ($d_1$, $d_3$) and C2.2 is reliably negative ($d_2$ = \qTwoDTwo{}). A practical-significance margin of \qTwoMargin{} was pre-registered before the data, so the pre-stated labels read ``not supported''/``not aligned''; we do not build the argument on that threshold.
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}{lcc}
+\toprule
+Correction & Global & Per language \\
+\midrule
+Constant mean shift & \qTwoMeanGlobal & \qTwoMeanLang \\
+Ridge from quantized residual & \qTwoRidgeGlobal & \qTwoRidgeLang \\
+RRR rank 2 & \qTwoRrrGlobalKTwo & \qTwoRrrLangKTwo \\
+RRR rank 8 & \qTwoRrrGlobalKEight & \qTwoRrrLangKEight \\
+RRR rank 64 & \qTwoRrrGlobalKSixtyFour & \qTwoRrrLangKSixtyFour \\
+Oracle rank 8 & \qTwoOracleGlobalKEight & \qTwoOracleLangKEight \\
+Oracle rank 64 & \qTwoOracleGlobalKSixtyFour & \qTwoOracleLangKSixtyFour \\
+\midrule
+Language K64 decoder span & \multicolumn{2}{c}{\qTwoKSpan} \\
+Activity-matched control spans (mean of 3) & \multicolumn{2}{c}{\qTwoCtrlSpan} \\
+Random 64-dim subspace & \multicolumn{2}{c}{\qTwoRandSixtyFour} \\
+Whole FP residual (reference) & \multicolumn{2}{c}{\qTwoFull} \\
+\bottomrule
+\end{tabular}
+\caption{Share of the INT4 loss gap recovered at layer 12 (GPTQ, 27 languages, devtest). RRR: reduced-rank regression. The K64 span, controls, random and full-residual rows have no global/language split.}
+\label{tab:q2}
+\end{table}
+
+\paragraph{Reading.} Predictive low-rank maps do no better than a constant shift until rank 64, and only the full-rank per-language ridge reaches \qTwoRidgeLang. Language conditioning helps at every rank, but only by a few points ($d_1=\qTwoDOne$ at rank 2, against \qTwoFull{} for the whole residual); rank-64 RRR (\qTwoRrrLangKSixtyFour) shows no overfitting plateau, so more capacity might add more. The K64 span beats same-size control spans by $d_3=\qTwoDThree$ and random 64-dimensional subspaces by about four times, so decoder directions in general carry some of the damage, but the language's own features are not special.
+
+\paragraph{Principal angles.} The mean overlap of the rank-8 oracle damage subspace with the K64 span is \qTwoOvKSpanEight, against \qTwoOvCtrlEight{} with the control spans (random expectation \qTwoOvRandom): above chance, but lower for the language's own features than for controls. For English two control spans overlap the dominant damage direction as strongly as the K64 span; a follow-up traces this to dense features aligned with coordinate 334 (features 1041, 6810, 4667, 1178) that the control construction can select.
+
+\paragraph{Limits.} Layer 12 only, one model; token-independent (static) subspaces only, so token-conditional corrections are not excluded; upper blocks stay quantized, so even the whole-residual patch recovers only \qTwoFull{}; no numerical-jitter floor was applied, so effects near zero (random rank 2 and 8, oracle global rank 1) are uninterpretable; INT6 was not run because it has no defined share; the pre-stated predictions mostly missed (\qTwoPredHolds{} of \qTwoPredTotal{}), which we report as badly calibrated priors, not as support.
+
+\section{Earlier RTN Experiments}
+\label{app:rtn}
+Our first experiments used round-to-nearest (RTN) weights, both with head-shared attention scales as in \citet{duan2026} and with one scale per output channel. RTN damages the model more than GPTQ at 4 bits (mean loss increase \lossLegacy{} and \lossMatched{} against \lossGptq{} nats/token), but the findings point the same way: the group effect is amplified at 4 bits (median ratio \ratioLegacy{} and \ratioMatched), and restoring the language features repairs \restoreGrpLegacy\% and \restoreGrpMatched\% of the 4-bit loss gap. \todo{one table with the RTN numbers for survival, group effect and restoration.}
+
+\end{document}

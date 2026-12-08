@@ -1,0 +1,413 @@
+{
+ "experiment": "srw-q2",
+ "spec_sha256": "7e0f0325c47dbcaaefe6bec1aeba4955c57f37a50ec08d9494e53fc49262653c",
+ "code_sha256": {
+  "scripts/g0/srw/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "scripts/g0/srw/common.py": "8fca10b1fb23f590394969a08d98e683d093a2fcee2f5a116ad8b62af5e7610f",
+  "scripts/g0/srw/e1_amplification.py": "c67829403f7d1eb9146b8042e208a3f7bb4007995ed257d16595863707aac1db",
+  "scripts/g0/srw/gap_stats.py": "99e1e83d1f22c824fb9184eb48b011787234cc332b1a9e86f691c3caba8dce82",
+  "scripts/g0/srw/q1_controls.py": "16467f76159669957937771c800cf92f0520d9f80491c757de63083881151e50",
+  "scripts/g0/srw/q1_deltas.py": "d101c7e6a27ba3efe7bd0aceb82770db89ba51a3f5b058f9dcb74f25f2b18acc",
+  "scripts/g0/srw/q1_fvu.py": "c48abc12a3478dcc9728c2e3de0ba6075c07bec789a44531ae7854353b8d326b",
+  "scripts/g0/srw/q1_geometry.py": "57e57bf738eb17917e21476e6038835b32e9fe20c703c1ddbff14734fb0c8844",
+  "scripts/g0/srw/q1_run.py": "658781b9219cbdb05b5d7369c1b534398dcc9f08d15a5961fe3241c2fde24ae5",
+  "scripts/g0/srw/q2_analysis.py": "5079ae9119ee73b678adb674dbde7926218ec8429a09621f26d4aa5d2b392334",
+  "scripts/g0/srw/q2_deltas.py": "bb08407f3b851690b201f2aadfd791509003e3178b97d82ab2deeb235e879e43",
+  "scripts/g0/srw/q2_fit.py": "a67742ecf1d33bbeed6a4ae3ee9b3e14faa80f4b959431c911b81cced33ba1bb",
+  "scripts/g0/srw/q2_run.py": "af6818f227bb58adbf77c98fe07a6ec01f815b3ca84370c1b8ddf2f5ca6638b0",
+  "scripts/g0/srw/q2_stream.py": "d17d8a48c9ea3723679d0370b9852c0323e202b3d77c691970e016dd89726614",
+  "scripts/g0/srw/q3_analysis.py": "a437b8876d24cd41a9fc6df0728c19da788938d00caa3a041cb50fe95a320398",
+  "scripts/g0/srw/q3_generate.py": "d40a61c1e64f2c104940e131a774b57e7e25874f55f21f2b6310bac67c13e5e2",
+  "scripts/g0/srw/q3_lid.py": "2cc09d47f43e53e5899111add41a8961d5c50331b58c8b9aec75bb0d474ec9cb",
+  "scripts/g0/srw/q3_prompts.py": "74f169a8302d5da291f634d46977a9b67c7e50642009e6b7887c5e044c6def74",
+  "scripts/g0/srw/q3_run.py": "d9ce8ec37498540cb1692446d1acc0d8c8d2f0dac09958bbbfd897fc2ad799a5",
+  "scripts/g0/srw/restore_engine.py": "6ffc583268d7b53de9de786fc416da70ff6d969b535d1ebb38050b26521cf3f3",
+  "scripts/g0/srw/run_e1_amplification.py": "5e2923d1a41a430cc9785f28c193e5092b1a6a4973c3dbe8f519ab3d4bed5215",
+  "scripts/g0/srw/run_symmetric.py": "8487c1cf9d0a9b21a573601d5a7cca7d86b296b46e78c171df5cc799a9c88a2d",
+  "scripts/g0/srw/summarize_e1.py": "cd5df5c710e8503b4ebafd9f5cb90ae5bdb80b4c29af60fdbbd6d347a47bc6a0",
+  "scripts/g0/srw/symmetric.py": "11eb96d06dfa7ca823b7fd43ce6ec9876eaffd49d6dfc499d849d569ce1f4fec",
+  "scripts/g0/phase1_func_run.py": "a712550561503faaef5634dc0ceffc13f8ee105ddf9168a94abde4ad25b416cf",
+  "scripts/g0/phase1_func_intervene.py": "64c0f12031490e2aa9b8fbca217b3ed653cd62fc9fdd401c8bdd964fdbf25265",
+  "scripts/g0/phase1_func_groups.py": "0f8a27bdd963eecde9d68bc809cf6e17c69717b32f675ca870a9623edf3af735",
+  "scripts/g0/phase1_func_tasks.py": "40117845e7059d372f2d4826d8601794dc670ce6864dd689f97fad4208fb22da",
+  "scripts/g0/phase1_lib.py": "8207fab0ed3574907a6fcc6bfbbf47ff44bbba3e99d402204139cd90a8f870ec",
+  "scripts/g0/phase1_func_analysis.py": "ce18fe50b37472f2ede6c829b3af903ad3c4bd2c94db6484fe8cdf24b5a4650f",
+  "scripts/g0/phase1_data.py": "4799a9e1fa86c0ec65937b3d666b636ac2dd01b171a7630a52cabd4f98d466d2"
+ },
+ "argv": [
+  "--entry",
+  "srw.q2_run:main",
+  "--weights",
+  "gptq",
+  "--calibration-freeze",
+  "/home2/karma/duan-verify/phase1/repo_srw_20261208/reports/gptq_extension/calibration_freeze.json",
+  "--calibration-text",
+  "/home2/karma/duan-verify/gptq/calibration",
+  "--record-weights-hashes",
+  "--gptq-freeze",
+  "/home2/karma/duan-verify/phase1/repo_srw_20261208/reports/gptq_extension/artifact_hashes.json",
+  "--",
+  "--out",
+  "/home2/karma/duan-verify/out/phase1/srw-q2-smoke-20261208",
+  "--flores-root",
+  "/home2/karma/duan-verify/phase1/data",
+  "--selectivity",
+  "/home2/karma/duan-verify/out/phase1/p1-mask/eq/selectivity.pt",
+  "--manifest",
+  "/home2/karma/duan-verify/phase1/repo_srw_20261208/reports/functional_validation/groups_manifest.json",
+  "--commit",
+  "dc090fe45fe457eb24e8af881cd10144e0008cdf+plain-copy-uncommitted-srw-20261208",
+  "--precisions",
+  "FP",
+  "4",
+  "--fit-n",
+  "300",
+  "--ranks",
+  "1",
+  "2",
+  "8",
+  "64",
+  "--languages",
+  "eng_Latn",
+  "por_Latn",
+  "hin_Deva"
+ ],
+ "args": {
+  "out": "/home2/karma/duan-verify/out/phase1/srw-q2-smoke-20261208",
+  "flores_root": "/home2/karma/duan-verify/phase1/data",
+  "selectivity": "/home2/karma/duan-verify/out/phase1/p1-mask/eq/selectivity.pt",
+  "manifest": "/home2/karma/duan-verify/phase1/repo_srw_20261208/reports/functional_validation/groups_manifest.json",
+  "roster": "/home2/karma/duan-verify/phase1/repo_srw_20261208/reports/g0/phase1_languages.json",
+  "commit": "dc090fe45fe457eb24e8af881cd10144e0008cdf+plain-copy-uncommitted-srw-20261208",
+  "precisions": [
+   "FP",
+   "4"
+  ],
+  "fit_n": 300,
+  "ranks": [
+   1,
+   2,
+   8,
+   64
+  ],
+  "n_controls": 3,
+  "randsub_ranks": [
+   2,
+   8,
+   64
+  ],
+  "stages": [
+   "gates",
+   "fit",
+   "fp_none",
+   "eval"
+  ],
+  "groups": [
+   "bounds",
+   "mean",
+   "ridge",
+   "rrr",
+   "oracle",
+   "spans"
+  ],
+  "languages": [
+   "eng_Latn",
+   "por_Latn",
+   "hin_Deva"
+  ],
+  "max_sentences": null,
+  "batch_size": 32,
+  "max_tokens": 1024,
+  "expected_int4_sha": "e595f8af1cb47de7f01b42c1b646bdc5f3b076f52d34ec1ed64430e9045b3ae5",
+  "thresholds_csv": "/home2/karma/duan-verify/phase1/repo_srw_20261208/reports/phase1/sae_thresholds.csv",
+  "fidelity_csv": "/home2/karma/duan-verify/phase1/repo_srw_20261208/out/srw/q1_ref/fidelity.csv",
+  "bridge_fp": "/home2/karma/duan-verify/phase1/repo_srw_20261208/out/srw/q1_ref/func_lm_eval_FP.pt",
+  "bridge_int4": "/home2/karma/duan-verify/phase1/repo_srw_20261208/out/srw/q1_ref/func_lm_eval_INT4.pt",
+  "wandb_project": "anlp-project",
+  "no_compact_ridge": false
+ },
+ "fingerprint": "057951771347789a7ca63ea615eb5573f30f10ad6e79fa055756894fdd1c02bd",
+ "commit": "dc090fe45fe457eb24e8af881cd10144e0008cdf+plain-copy-uncommitted-srw-20261208",
+ "slurm_job": "119755",
+ "artifact_sha256": {
+  "4": "e595f8af1cb47de7f01b42c1b646bdc5f3b076f52d34ec1ed64430e9045b3ae5"
+ },
+ "model": "gemma-2-2b",
+ "languages": [
+  "eng_Latn",
+  "por_Latn",
+  "hin_Deva"
+ ],
+ "n_fit_sentences": 300,
+ "n_eval_sentences": 300,
+ "complete": true,
+ "design": "global covariance = equal-weight language mixture (decision for review)",
+ "memory_estimate_gb": {
+  "matrix_gb": 0.042467328,
+  "full_stats_gb": 1.401421824,
+  "streaming_peak_gb": 2.611740672,
+  "streaming_parts_gb": {
+   "global_fold_sums": 0.976748544,
+   "live_language_stats": 0.467140608,
+   "fold_moment_pairs": 0.84934656,
+   "solver_workspace": 0.254803968,
+   "per_language_ridge": 0.063700992
+  }
+ },
+ "wandb_run": "a87e790f",
+ "full_data": false,
+ "seconds": 1128.044382572174,
+ "max_rss_gb": 18.52878,
+ "peak_gpu_gb": 8.873302016,
+ "gates": {
+  "G-MANIFEST": {
+   "ok": true,
+   "abort": true,
+   "detail": {
+    "manifest_source_sha256": "2f0422c2c4c4fdeae9024b8afa9c0b68a2baca926f0df5a16aac838e5a0db3f6",
+    "selectivity_sha256": "2f0422c2c4c4fdeae9024b8afa9c0b68a2baca926f0df5a16aac838e5a0db3f6"
+   }
+  },
+  "G-DISJ": {
+   "ok": true,
+   "abort": true,
+   "detail": {
+    "ok": true,
+    "overlaps": {}
+   }
+  },
+  "G-ART": {
+   "ok": true,
+   "abort": true,
+   "detail": {
+    "ok": true,
+    "sha256": "e595f8af1cb47de7f01b42c1b646bdc5f3b076f52d34ec1ed64430e9045b3ae5"
+   }
+  },
+  "G-SPLIT": {
+   "ok": true,
+   "abort": true,
+   "detail": {
+    "split_equals_full": true,
+    "scale_one_identity": true,
+    "donor_self_identity": true,
+    "sham_identity": true
+   }
+  },
+  "G-HOOK": {
+   "ok": true,
+   "abort": true,
+   "detail": {
+    "ok": true,
+    "hook": "blocks.12.hook_resid_post"
+   }
+  },
+  "G-THR": {
+   "ok": true,
+   "abort": true,
+   "detail": {
+    "ok": true,
+    "n_features": 16384,
+    "n_active_checked": 35881
+   }
+  },
+  "G-STATE-fit": {
+   "ok": true,
+   "abort": true,
+   "detail": {
+    "ok": true,
+    "n_parameters_differing": 182,
+    "expect": "differs"
+   }
+  },
+  "G-STATE-fit-restore": {
+   "ok": true,
+   "abort": true,
+   "detail": {
+    "ok": true,
+    "n_parameters_differing": 0,
+    "expect": "equal"
+   }
+  },
+  "G-FVU": {
+   "ok": true,
+   "abort": true,
+   "detail": {
+    "ok": true,
+    "max_relative_difference": 0.0,
+    "n_languages": 3
+   }
+  },
+  "G-STATE-eval": {
+   "ok": true,
+   "abort": true,
+   "detail": {
+    "ok": true,
+    "n_parameters_differing": 182,
+    "expect": "differs"
+   }
+  },
+  "G-BRIDGE": {
+   "ok": true,
+   "abort": false,
+   "detail": {
+    "ok": true,
+    "bitwise": true,
+    "macro_ok": false,
+    "macro_off": [],
+    "tol": 0.002,
+    "macro": {
+     "all": 0.11501426828255203,
+     "error": 0.0038926027875079683,
+     "full": 0.3621073294618297
+    },
+    "macro_skipped": "language subset: the 27-language macro targets do not apply (per-language shares are in the bounds file)"
+   }
+  },
+  "G-STATE-eval-restore": {
+   "ok": true,
+   "abort": true,
+   "detail": {
+    "ok": true,
+    "n_parameters_differing": 0,
+    "expect": "equal"
+   }
+  },
+  "G-DONOR": {
+   "ok": true,
+   "abort": true,
+   "detail": {
+    "ok": true,
+    "layers": [
+     12
+    ]
+   }
+  }
+ },
+ "soft_gate_failures": [],
+ "stage_hashes": {
+  "fit": {
+   "files": [
+    "q2_fits.pt",
+    "q2_ridge_full.pt",
+    "fit_diagnostics.json"
+   ],
+   "sha256": {
+    "q2_fits.pt": "7f915d4e2cd7d271c58b1394283bfd0e868e533ef610d80b2eaa02e9c0f969b3",
+    "q2_ridge_full.pt": "e5b2218784f3d976d6c3c49513f2acb750ab52c273653781a0eeb58b1fdf8f05",
+    "fit_diagnostics.json": "0199e548d0728e6411eb47443ef07807482070d49f383449d9fb2aa218f05b2d"
+   },
+   "seconds": 213.76677918434143
+  },
+  "fp_none": {
+   "files": [
+    "restore_FP_none.pt",
+    "fvu_FP.json"
+   ],
+   "sha256": {
+    "restore_FP_none.pt": "eeb285fd7d54065375721ee2a2837a9c237ad35dd858b2e22541840fd16a43ee",
+    "fvu_FP.json": "88700d509e21534711ab27172f20e5fbaa44102a6a7e8ff4a02d0b3c1d90c981"
+   },
+   "seconds": 48.428749799728394
+  },
+  "eval:bounds": {
+   "files": [
+    "restore_INT4_q2_bounds.pt"
+   ],
+   "sha256": {
+    "restore_INT4_q2_bounds.pt": "11f186ec2b56de12360f126c732ab35548b926c2037973e98a087fa7cd02f91d"
+   },
+   "seconds": 112.93252778053284,
+   "configs": [
+    "rescue_K64@eng_Latn",
+    "rescue_K64@por_Latn",
+    "rescue_K64@hin_Deva",
+    "rescue_all",
+    "rescue_error",
+    "rescue_full"
+   ]
+  },
+  "eval:mean": {
+   "files": [
+    "restore_INT4_q2_mean.pt"
+   ],
+   "sha256": {
+    "restore_INT4_q2_mean.pt": "c3a435c4b49a748e952b4e4202d1267f7627d4d13644794af06434676f83d1e3"
+   },
+   "seconds": 73.07075476646423,
+   "configs": [
+    "mean_global",
+    "mean_lang"
+   ]
+  },
+  "eval:ridge": {
+   "files": [
+    "restore_INT4_q2_ridge.pt"
+   ],
+   "sha256": {
+    "restore_INT4_q2_ridge.pt": "c58812830b2d3f0b2a097546d0cd54d79a8fa6837e612d0b9fbf99bfeb261102"
+   },
+   "seconds": 73.28262305259705,
+   "configs": [
+    "ridge_global",
+    "ridge_lang"
+   ]
+  },
+  "eval:rrr": {
+   "files": [
+    "restore_INT4_q2_rrr.pt"
+   ],
+   "sha256": {
+    "restore_INT4_q2_rrr.pt": "67544a8515d88225ec7d6b18f48e685a0e8d69b6e360d2c60988a8d72d3dd761"
+   },
+   "seconds": 194.07498121261597,
+   "configs": [
+    "rrr_global_k1",
+    "rrr_lang_k1",
+    "rrr_global_k2",
+    "rrr_lang_k2",
+    "rrr_global_k8",
+    "rrr_lang_k8",
+    "rrr_global_k64",
+    "rrr_lang_k64"
+   ]
+  },
+  "eval:oracle": {
+   "files": [
+    "restore_INT4_q2_oracle.pt"
+   ],
+   "sha256": {
+    "restore_INT4_q2_oracle.pt": "6f6b4dc79e5cf857dc6be8d10aab1f8d130c431d6058775813ec9d861cd8f044"
+   },
+   "seconds": 194.2590320110321,
+   "configs": [
+    "oracle_global_k1",
+    "oracle_lang_k1",
+    "oracle_global_k2",
+    "oracle_lang_k2",
+    "oracle_global_k8",
+    "oracle_lang_k8",
+    "oracle_global_k64",
+    "oracle_lang_k64"
+   ]
+  },
+  "eval:spans": {
+   "files": [
+    "restore_INT4_q2_spans.pt"
+   ],
+   "sha256": {
+    "restore_INT4_q2_spans.pt": "299ca360b824f89a983c80a3d9d7487ed704767e56592b1f355467deccf2fd80"
+   },
+   "seconds": 174.10705375671387,
+   "configs": [
+    "k64span",
+    "ctrlspan0",
+    "ctrlspan1",
+    "ctrlspan2",
+    "randsub_k2",
+    "randsub_k8",
+    "randsub_k64"
+   ]
+  }
+ }
+}

@@ -1,0 +1,152 @@
+{
+ "fingerprint": "4bf48893bf983b70ee39079ab10320d985912e785a57dd5acd4710f9d5e239fb",
+ "stages_done": {
+  "fit": {
+   "files": [
+    "q2_fits.pt",
+    "q2_ridge_full.pt",
+    "fit_diagnostics.json"
+   ],
+   "sha256": {
+    "q2_fits.pt": "1bf02beec72426c395478368eaf1a3162df499ae50b337767300e87bacbe41d0",
+    "q2_ridge_full.pt": "954fc1822e9ce5a0274c12ee98541219cd2643898d180f735963cabbabcf5b95",
+    "fit_diagnostics.json": "e3369bdeb4586c65c4daac67e0325f592bbf662f47800bb422649b804f176775"
+   },
+   "seconds": 1223.7965483665466
+  },
+  "fp_none": {
+   "files": [
+    "restore_FP_none.pt",
+    "fvu_FP.json"
+   ],
+   "sha256": {
+    "restore_FP_none.pt": "ff0caf21025b56acc275c5eaa87df4fdda3e7b7325d7d937f96f2c2bd6bc6704",
+    "fvu_FP.json": "60fa24b99ba4f2968498bbb1b4b90cc318248a75cebd1b1a2367e12e99b803f5"
+   },
+   "seconds": 616.5682792663574
+  },
+  "eval:bounds": {
+   "files": [
+    "restore_INT4_q2_bounds.pt"
+   ],
+   "sha256": {
+    "restore_INT4_q2_bounds.pt": "20687bf8007256a8d79e777274250699aba23607fd9b31131faeb2644bcf3297"
+   },
+   "seconds": 1504.3172883987427,
+   "configs": [
+    "rescue_K64@eng_Latn",
+    "rescue_K64@deu_Latn",
+    "rescue_K64@spa_Latn",
+    "rescue_K64@fra_Latn",
+    "rescue_K64@por_Latn",
+    "rescue_K64@rus_Cyrl",
+    "rescue_K64@zho_Hans",
+    "rescue_K64@jpn_Jpan",
+    "rescue_K64@kor_Hang",
+    "rescue_K64@hin_Deva",
+    "rescue_K64@ben_Beng",
+    "rescue_K64@tam_Taml",
+    "rescue_K64@tur_Latn",
+    "rescue_K64@vie_Latn",
+    "rescue_K64@ind_Latn",
+    "rescue_K64@tha_Thai",
+    "rescue_K64@pol_Latn",
+    "rescue_K64@ukr_Cyrl",
+    "rescue_K64@kan_Knda",
+    "rescue_K64@tel_Telu",
+    "rescue_K64@yor_Latn",
+    "rescue_K64@sun_Latn",
+    "rescue_K64@amh_Ethi",
+    "rescue_K64@ibo_Latn",
+    "rescue_K64@hau_Latn",
+    "rescue_K64@khm_Khmr",
+    "rescue_K64@lao_Laoo",
+    "rescue_all",
+    "rescue_error",
+    "rescue_full"
+   ]
+  },
+  "eval:mean": {
+   "files": [
+    "restore_INT4_q2_mean.pt"
+   ],
+   "sha256": {
+    "restore_INT4_q2_mean.pt": "37c7a23b8541fc40919f7f4437ac55ae32ae0fb5e1b23c7da09f3c0716eeff29"
+   },
+   "seconds": 965.8266999721527,
+   "configs": [
+    "mean_global",
+    "mean_lang"
+   ]
+  },
+  "eval:ridge": {
+   "files": [
+    "restore_INT4_q2_ridge.pt"
+   ],
+   "sha256": {
+    "restore_INT4_q2_ridge.pt": "8cf58a1ee1413a56d034c45b1642aa51e8d4934d8630ba2ab8367b16b66a4f9b"
+   },
+   "seconds": 968.1546547412872,
+   "configs": [
+    "ridge_global",
+    "ridge_lang"
+   ]
+  },
+  "eval:rrr": {
+   "files": [
+    "restore_INT4_q2_rrr.pt"
+   ],
+   "sha256": {
+    "restore_INT4_q2_rrr.pt": "003e222394ed08055e2f0a37f617da39342be2c2eaab9d8a7f768f97a2d8b4aa"
+   },
+   "seconds": 2564.6023597717285,
+   "configs": [
+    "rrr_global_k1",
+    "rrr_lang_k1",
+    "rrr_global_k2",
+    "rrr_lang_k2",
+    "rrr_global_k8",
+    "rrr_lang_k8",
+    "rrr_global_k64",
+    "rrr_lang_k64"
+   ]
+  },
+  "eval:oracle": {
+   "files": [
+    "restore_INT4_q2_oracle.pt"
+   ],
+   "sha256": {
+    "restore_INT4_q2_oracle.pt": "007c9c85e1822a95d286f27164763d6e7cfc80d1564fcd09853680efd7565f93"
+   },
+   "seconds": 2566.0763626098633,
+   "configs": [
+    "oracle_global_k1",
+    "oracle_lang_k1",
+    "oracle_global_k2",
+    "oracle_lang_k2",
+    "oracle_global_k8",
+    "oracle_lang_k8",
+    "oracle_global_k64",
+    "oracle_lang_k64"
+   ]
+  },
+  "eval:spans": {
+   "files": [
+    "restore_INT4_q2_spans.pt"
+   ],
+   "sha256": {
+    "restore_INT4_q2_spans.pt": "2bae6174ef4d96e44316d0d07a49f90f7038c3370cc18d9a676ffe86e774f6b0"
+   },
+   "seconds": 2300.284727573395,
+   "configs": [
+    "k64span",
+    "ctrlspan0",
+    "ctrlspan1",
+    "ctrlspan2",
+    "randsub_k2",
+    "randsub_k8",
+    "randsub_k64"
+   ]
+  }
+ }
+}

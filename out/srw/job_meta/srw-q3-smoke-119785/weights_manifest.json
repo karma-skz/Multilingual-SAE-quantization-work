@@ -1,0 +1,57 @@
+{
+ "artifact_sha256": {
+  "4": "e595f8af1cb47de7f01b42c1b646bdc5f3b076f52d34ec1ed64430e9045b3ae5"
+ },
+ "bits": [
+  4
+ ],
+ "calibration_freeze_sha256": "ef36fe86dcee81c7f6eae4b6db9aba944207c8929d47e66aa8866dd50fd93ca5",
+ "calibration_report": {
+  "4": {
+   "bos_trace_share": {
+    "max": 0.009030258913823992,
+    "max_target": "blocks.12.mlp.W_in",
+    "mean": 0.002779072568949875
+   },
+   "dead_total": 9,
+   "n_rows": 222994,
+   "peak_gpu_gb": 8.873302016,
+   "seconds": 1161.1180167198181
+  }
+ },
+ "code_sha256": {
+  "__init__.py": "d19e0a0db09193da217aef5281a35b08e8246e67472be1fa25eab3569cdc9c18",
+  "artifact.py": "34b5b320c75b60f9e6a6f18338cafc6066effef01df662bd3acbaa222996aaa6",
+  "bridge_transfer.py": "22e679eea01d559142722c1632ecf8fa88914244f85462891aac5cd38a399540",
+  "calibrate.py": "06bc987889434970e661ed3a3ab0761b5e021bcbf24bf88b054f0641c41cec5d",
+  "calibration.py": "ba65a74e16bea3045e2e94ccd66fa58c5783a1801ca676e71289cd6bfa8dd798",
+  "canonical.py": "c6d99bce6638b4819ec5ab654456275ce1bd5023f3f3a8dd534098e57d35ccc8",
+  "compare_stage1.py": "379149e8918ffe896ef492663fbc2b87b50b76d7a5569fe43ae2a398d0da2171",
+  "compare_transfer.py": "9f05745e018b3a2a0110261c70e10023382d8a3a5c70a2aac56e801333eff205",
+  "gate_run.py": "3578f26e42bd6c3fbe8f9f5cc03b658f2a3f7a9c39b5652538b108852cfc75ae",
+  "grids.py": "009ff71babec956d6bb2ce217b7c1f31744edc8609e46eddc7c57eadc6306b15",
+  "ram_guard.py": "81bbee322bd1af955f4d7b5452811bef291fb0b163b80aef7e11d9b76a1c0444",
+  "record_hashes.py": "ac435f9532518fe565f78080879586d7a6c0ec21783122652a75b8f9e2efe55c",
+  "run_with_weights.py": "ac181b928ab6fd366c86288d48caefed953eb846a779ccdc58488388f1288836",
+  "states.py": "6d270c52bd80a73d9c7490078b71f9beb471fa55d8828c075384c19a9a666b80",
+  "tokenizer_check.py": "b03215ea7d4c519f3a90340917b9a35e45cd4c4df15dc9f663dc823507c8bc7b",
+  "upstream/gptq.py": "bb47468cc2c788577562751de414d76eeb9968ff1c6098e21153557ef3d154c7",
+  "upstream/quant.py": "211528568b962b868d20fc58b55200b615f41ebd9f36b4d2d7e4a196a095ea5a",
+  "validate_func_job.py": "1d4923a9561f0e714e5d52aa40d1b594e39a6270905289c66c70666daf9cd0eb",
+  "validate_job.py": "c9a0c1a3c23b3dda345fd8c23840bd32874e9614ac7b63c11a9e4169aa92a48f",
+  "wandb_ext.py": "e32dcc5554226e7c5732f0a05dc0628584b88e6ee04c238a17e67d3c0cd0724c",
+  "wandb_headlines.py": "c0687f875aff370df25b9d58a18803a95b936d13daa466c9dc9beeb93d233983"
+ },
+ "config": {
+  "actorder": false,
+  "bits": "per state",
+  "blocksize": 128,
+  "groupsize": -1,
+  "mse": false,
+  "percdamp": 0.01,
+  "sym": true
+ },
+ "gptq_freeze_sha256": "e053fcaebf7cc8d608260fc5f6dc9b620c65daa7329db27f5ab05b31e62dc701",
+ "method": "gptq",
+ "pool_sha256": "543234593913c4434b42bac71de8231618afbd5a035f248c1e13d284f73dd816"
+}

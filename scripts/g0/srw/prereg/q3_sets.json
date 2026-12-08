@@ -1,0 +1,42 @@
+{
+ "source": "out/srw/e1_amplification/gptq_int4/language_level.csv (holm_dE_tot, dE sign), fixed in spec section 0.1",
+ "D3": [
+  "eng_Latn",
+  "por_Latn",
+  "sun_Latn"
+ ],
+ "D4": [
+  "eng_Latn",
+  "por_Latn",
+  "sun_Latn",
+  "pol_Latn"
+ ],
+ "U18": [
+  "spa_Latn",
+  "rus_Cyrl",
+  "zho_Hans",
+  "jpn_Jpan",
+  "kor_Hang",
+  "hin_Deva",
+  "ben_Beng",
+  "tam_Taml",
+  "tur_Latn",
+  "vie_Latn",
+  "ind_Latn",
+  "tha_Thai",
+  "ukr_Cyrl",
+  "tel_Telu",
+  "yor_Latn",
+  "amh_Ethi",
+  "khm_Khmr",
+  "lao_Laoo"
+ ],
+ "flat": [
+  "deu_Latn",
+  "fra_Latn",
+  "pol_Latn",
+  "kan_Knda",
+  "ibo_Latn",
+  "hau_Latn"
+ ]
+}

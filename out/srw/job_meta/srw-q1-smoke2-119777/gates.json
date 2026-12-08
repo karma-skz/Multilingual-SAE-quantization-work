@@ -1,0 +1,242 @@
+{
+ "G-DISJ": {
+  "ok": true,
+  "abort": true,
+  "detail": {
+   "ok": true,
+   "overlaps": {}
+  }
+ },
+ "G-ART:INT4": {
+  "ok": true,
+  "abort": true,
+  "detail": {
+   "ok": true,
+   "sha256": "e595f8af1cb47de7f01b42c1b646bdc5f3b076f52d34ec1ed64430e9045b3ae5"
+  }
+ },
+ "G-ART:INT6": {
+  "ok": true,
+  "abort": false,
+  "detail": {
+   "sha256": "2f6bb0b908d69e9eafaa44d7f4126416e985ee3fdedf77f54f71f5af92be6b58",
+   "frozen": "2f6bb0b908d69e9eafaa44d7f4126416e985ee3fdedf77f54f71f5af92be6b58",
+   "note": "INT6 is not in the extension freeze: compared with the hash of the old rescue job (G-ART6)"
+  }
+ },
+ "G-MANIFEST": {
+  "ok": true,
+  "abort": true,
+  "detail": {
+   "ok": true
+  }
+ },
+ "G-STATE:restore": {
+  "ok": true,
+  "abort": true,
+  "detail": {
+   "ok": true,
+   "n_parameters_differing": 0,
+   "expect": "equal"
+  }
+ },
+ "G-SPLIT": {
+  "ok": true,
+  "abort": true,
+  "detail": {
+   "split_equals_full": true,
+   "scale_one_identity": true,
+   "donor_self_identity": true,
+   "sham_identity": true
+  }
+ },
+ "G-SPLIT:6": {
+  "ok": true,
+  "abort": true,
+  "detail": {
+   "ok": true,
+   "layer": 6
+  }
+ },
+ "G-SPLIT:18": {
+  "ok": true,
+  "abort": true,
+  "detail": {
+   "ok": true,
+   "layer": 18
+  }
+ },
+ "G-HOOK:12": {
+  "ok": true,
+  "abort": true,
+  "detail": {
+   "ok": true,
+   "layer": 12
+  }
+ },
+ "G-HOOK:6": {
+  "ok": true,
+  "abort": true,
+  "detail": {
+   "ok": true,
+   "layer": 6
+  }
+ },
+ "G-HOOK:18": {
+  "ok": true,
+  "abort": true,
+  "detail": {
+   "ok": true,
+   "layer": 18
+  }
+ },
+ "G-THR": {
+  "ok": true,
+  "abort": true,
+  "detail": {
+   "ok": true,
+   "n_features": 16384,
+   "n_active_checked": 35881
+  }
+ },
+ "G-FVU": {
+  "ok": true,
+  "abort": true,
+  "detail": {
+   "ok": true,
+   "max_relative_difference": 0.0,
+   "n_languages": 3
+  }
+ },
+ "G-STATE:INT6": {
+  "ok": true,
+  "abort": true,
+  "detail": {
+   "ok": true,
+   "n_parameters_differing": 182,
+   "expect": "differs"
+  }
+ },
+ "G-ID:INT6": {
+  "ok": true,
+  "abort": true,
+  "detail": {
+   "ok": true,
+   "max_relative_to_x": 2.3991046100862143e-07,
+   "n_rows": 2048
+  }
+ },
+ "G-STATE:INT4": {
+  "ok": true,
+  "abort": true,
+  "detail": {
+   "ok": true,
+   "n_parameters_differing": 182,
+   "expect": "differs"
+  }
+ },
+ "G-ID": {
+  "ok": true,
+  "abort": true,
+  "detail": {
+   "ok": true,
+   "max_relative_to_x": 2.48141110760858e-07,
+   "n_rows": 2048
+  }
+ },
+ "G-FULL": {
+  "ok": true,
+  "abort": true,
+  "detail": {
+   "ok": true,
+   "total_gain_nats": 1305.8248499394358
+  }
+ },
+ "G-BRIDGE": {
+  "ok": true,
+  "abort": false,
+  "detail": {
+   "ok": true,
+   "bitwise": true,
+   "macro_ok": null,
+   "macro": "skipped (subset run or macro check off)",
+   "batching_identical_to_old_jobs": true,
+   "max_abs_diff": {
+    "FP|eng_Latn": 0.0,
+    "FP|por_Latn": 0.0,
+    "FP|hin_Deva": 0.0,
+    "INT4|eng_Latn": 0.0,
+    "INT4|por_Latn": 0.0,
+    "INT4|hin_Deva": 0.0
+   }
+  }
+ },
+ "G-NONE:INT4_codes": {
+  "ok": true,
+  "abort": false,
+  "detail": {
+   "reference": "restore_INT4_bounds.pt",
+   "languages_differing": []
+  }
+ },
+ "G-NONE:INT4_floor": {
+  "ok": true,
+  "abort": false,
+  "detail": {
+   "reference": "restore_INT4_bounds.pt",
+   "languages_differing": []
+  }
+ },
+ "G-NONE:INT4_bos": {
+  "ok": true,
+  "abort": false,
+  "detail": {
+   "reference": "restore_INT4_bounds.pt",
+   "languages_differing": []
+  }
+ },
+ "G-NONE:INT4_layers": {
+  "ok": true,
+  "abort": false,
+  "detail": {
+   "reference": "restore_INT4_bounds.pt",
+   "languages_differing": []
+  }
+ },
+ "G-NONE:INT4_controls": {
+  "ok": true,
+  "abort": false,
+  "detail": {
+   "reference": "restore_INT4_bounds.pt",
+   "languages_differing": []
+  }
+ },
+ "G-NONE:INT4_span": {
+  "ok": true,
+  "abort": false,
+  "detail": {
+   "reference": "restore_INT4_bounds.pt",
+   "languages_differing": []
+  }
+ },
+ "G-NONE:INT4_random": {
+  "ok": true,
+  "abort": false,
+  "detail": {
+   "reference": "restore_INT4_bounds.pt",
+   "languages_differing": []
+  }
+ },
+ "G-DONOR": {
+  "ok": true,
+  "abort": true,
+  "detail": {
+   "ok": true,
+   "layers": [
+    6,
+    12,
+    18
+   ]
+  }
+ }
+}
