@@ -2,6 +2,8 @@
 
 Repo: `/home/karma/Documents/ANLP/project/always-late` (git, branch `main`). Everything related to the project lives in the parent folder `/home/karma/Documents/ANLP/project/` (raw run outputs in `transfer_runs/`, `gemma9b_*`, `duan-sae-feature-survival/`). You are picking up an ongoing effort: turn the ANLP course project "Always Late" (language-selective SAE features under GPTQ weight quantization, Gemma-2-2B/9B, Gemma Scope, 27 FLORES-200 languages) into a paper for the NAACL 2027 SRW (deadline 11 Jan 2027, MAIN target) and, only if realistically acceptable, the EACL 2027 SRW (deadline 15 Dec 2026, submit by 14 Dec). One SRW only: an EACL acceptance (reviews about 5 Jan) cancels the NAACL submission.
 
+If a local, gitignored `SESSIONINSTRUCTIONS.md` exists, read it too; it overrides this file for the current session (e.g. model routing).
+
 See also `HANDOVER.md` (directory map and how to hand over via git + Ada).
 
 ## 0. Hard rules (never break these)
