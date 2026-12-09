@@ -1,0 +1,93 @@
+{
+ "task": "lm",
+ "split": "eval",
+ "preset": "floor",
+ "precisions": [
+  "4"
+ ],
+ "languages": [
+  "eng_Latn",
+  "deu_Latn",
+  "spa_Latn",
+  "fra_Latn",
+  "por_Latn",
+  "rus_Cyrl",
+  "zho_Hans",
+  "jpn_Jpan",
+  "kor_Hang",
+  "hin_Deva",
+  "ben_Beng",
+  "tam_Taml",
+  "tur_Latn",
+  "vie_Latn",
+  "ind_Latn",
+  "tha_Thai",
+  "pol_Latn",
+  "ukr_Cyrl",
+  "kan_Knda",
+  "tel_Telu",
+  "yor_Latn",
+  "sun_Latn",
+  "amh_Ethi",
+  "ibo_Latn",
+  "hau_Latn",
+  "khm_Khmr",
+  "lao_Laoo"
+ ],
+ "n_sentences": 300,
+ "lm_seed": 0,
+ "commit": "54e387d+plain-copy-uncommitted-repo_srw_20261209l",
+ "model": "gemma-2-2b",
+ "hook": "blocks.12.hook_resid_post",
+ "gates": {
+  "split_equals_full": true,
+  "scale_one_identity": true,
+  "donor_self_identity": true,
+  "sham_identity": true
+ },
+ "manifest_source_sha256": "2f0422c2c4c4fdeae9024b8afa9c0b68a2baca926f0df5a16aac838e5a0db3f6",
+ "argv": [
+  "--out",
+  "/home2/karma/duan-verify/out/phase1/srw-d-s3-full-20261209",
+  "--flores-root",
+  "/home2/karma/duan-verify/phase1/data",
+  "--selectivity",
+  "/home2/karma/duan-verify/out/phase1/p1-mask/eq/selectivity.pt",
+  "--manifest",
+  "/home2/karma/duan-verify/phase1/repo_srw_20261209l/reports/functional_validation/groups_manifest.json",
+  "--split",
+  "eval",
+  "--n-eval",
+  "300",
+  "--preset",
+  "floor",
+  "--panel",
+  "eng_Latn",
+  "hin_Deva",
+  "--off-target-label",
+  "K64",
+  "--commit",
+  "54e387d+plain-copy-uncommitted-repo_srw_20261209l",
+  "--precisions",
+  "4"
+ ],
+ "versions": {
+  "torch": "2.14.1+cu126",
+  "transformer-lens": "3.9.0",
+  "sae-lens": "6.54.5",
+  "transformers": "5.19.0",
+  "datasets": "5.1.0"
+ },
+ "summary": {
+  "INT4": {
+   "seconds": 2107.0640320777893,
+   "token_passes": 3258436,
+   "tokens_per_second": 1546.4342565739853,
+   "configs": 135
+  }
+ },
+ "skipped_for_time": [],
+ "complete": true,
+ "seconds": 3355.7678096294403,
+ "peak_gpu_gb": 9.395885568
+}

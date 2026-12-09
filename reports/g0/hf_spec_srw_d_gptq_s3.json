@@ -1,0 +1,5 @@
+{"sources": [{"local": "out/phase1/srw-d-s3-full-20261209", "repo": "srw/d_gptq_s3_121980",
+  "include": ["*.pt", "*.json", "*.log", "*.txt", "SHA256SUMS"],
+  "exclude": ["wandb/*"]},
+ {"local": "gptq/calibration_s3", "repo": "srw/d_gptq_s3_121980/calibration_s3",
+  "include": ["*.jsonl"], "exclude": []}]}
