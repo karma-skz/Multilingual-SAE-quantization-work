@@ -595,3 +595,35 @@ The same rule is applied to K64r1041 (secondary) and to C_E1 and C_all (sensitiv
 **Not covered.** One GPTQ artifact and one calibration draw; layer 12 only; English only for the group variants; no generation or LID check, so the Q3 switch measure is not recomputed for K64m1041; the sentence bootstrap does not cover the choice of control draws beyond the two clean ones. Even "carried by 1041" would not show WHY ablating a dense feature hurts less at INT4.
 
 **Ada job J5 `srw-eng1041`.** `sbatch -A nlp --exclude=gnode066,gnode068,gnode069,gnode076 -t 02:30:00 --export=ALL,REPO=$SNAP,FROZEN=1,RECORD=1,WANDB_MODE=offline,G0_WANDB=1 $SNAP/scripts/g0/run_gptq.sbatch srw-eng1041-<date> wrap --entry srw.eng1041_run:main --weights gptq -- --out {OUT} --flores-root {BASE}/phase1/data --selectivity {BASE}/out/phase1/p1-mask/eq/selectivity.pt --manifest {REPO}/reports/functional_validation/groups_manifest.json --split eval --n-eval 300 --commit {COMMIT} --precisions FP 4`. A smoke run with `--max-sentences 8` comes first.
+
+### 9.4 Experiment D: two extra GPTQ calibration draws and a matched-L2 Gaussian weight-noise control (pre-registered 2026-12-09, before any D job ran; Opus)
+
+Written before any D output existed. Implementation plan: `docs/superpowers/plans/2026-12-09-experiment-d-seeds-and-noise.md`. Gate source: `out/srw/e1_amplification/report.md` ("Gate") and the 12-07 plan, experiment D. Exploratory with respect to the FLORES devtest reuse (as E1); the decision rules below are fixed now.
+
+**Why.** H2 (the modest, roughly additive 4-bit rise in excess harm, median dE +0.022 [0.006, 0.069]) rests on ONE GPTQ artifact built from ONE calibration draw, with no control for generic weight perturbation. A rise of 1.1-1.2x is the size that failed to replicate elsewhere (Bhandari & Wade 2609.06473).
+
+**States** (Gemma-2-2B, GPTQ INT4 config unchanged; all evaluated with the frozen `phase1_func_run`, preset `floor` = zero K64 + control draws 0-2 + sham, split `eval`, `--n-eval 300`, panel eng_Latn hin_Deva, all 27 languages, so items are a subset of the E1 files):
+- `GPTQ-v1`: the existing artifact (sha256 e595f8af...), E1 item file `gptq-func-eval-int4/func_lm_eval_INT4.pt` from the HF dataset repo (not re-run).
+- `GPTQ-s2`, `GPTQ-s3`: GPTQ INT4 built from two new calibration pools. They are identical to the frozen pool in every rule (same shards, exclusions, budget 8,192 tokens per language, 128-token passages) except the article-order salt: `gptq-calibration-v1-seed2` and `gptq-calibration-v1-seed3` (frozen pool: `gptq-calibration-v1`). Per-language article overlap with the v1 pool is reported (small Wikipedias may overlap heavily; that is part of the result, not a defect).
+- `NOISE4-n0`, `NOISE4-n1`: full-precision weights plus i.i.d. Gaussian noise on exactly the GPTQ target matrices (q, k, v, o, MLP in, gate and out of all 26 blocks). Each matrix's noise is scaled to the Frobenius norm of that matrix's GPTQ-v1 change, ||N||_F = ||W_GPTQ-v1 - W||_F (computed in float32 from the bf16 tensors, then added and cast to bf16). Noise seeds 0 and 1, with a per-matrix generator seeded by (seed, matrix name). Gate G-NORM: the realised bf16 ratio ||W_noise - W||_F / ||W_GPTQ-v1 - W||_F lies in [0.98, 1.02] for every matrix.
+- `FP`: rerun once (in the GPTQ-s2 job). Gate G-FP: every language's E_FP equals the E1 value (`out/srw/e1_amplification/gptq_int4/language_level.csv` E_fp) within 1e-6 nats/token (J5 reproduced English exactly).
+
+**Per state** (each new state against the rerun FP): `srw/run_e1_amplification.run`, unchanged. It gives per-language E, dE, Holm flags and the language-cluster CI of median dE (B = 10,000, seed 0).
+
+**Rule S (seeds; decides the direction wording of H2).** A seed passes if its median dE > 0 and the language-cluster 95% CI of median dE excludes 0 (lower bound > 0).
+- Both GPTQ-s2 and GPTQ-s3 pass: **direction replicates**. Keep "rises modestly at 4 bits".
+- Otherwise: **no stable direction**. Demote to "preserved at 6 and 4 bits" with no direction (remove the median dE and the 18-up/3-down sentence from the abstract and contributions; keep them as single-artifact detail in the appendix).
+
+**Rule N (noise; decides the word "GPTQ" in the rise claim).** dE_GPTQ,l = mean of dE over the GPTQ states that exist (v1, s2, s3) for language l. Delta_l = dE_GPTQ,l - dE_NOISE4-n0,l. Language-cluster bootstrap (B = 10,000, seed 0) of median_l Delta_l and of median_l dE_NOISE4-n0,l. Checked in this order:
+1. CI(median Delta) lies above 0: **GPTQ-specific**. GPTQ raises excess harm more than norm-matched noise does. Keep "GPTQ".
+2. CI(median dE_NOISE) lies above 0 (and rule 1 did not fire): **generic perturbation**. Write "4-bit weight perturbation" (or "GPTQ, as does norm-matched Gaussian weight noise"), not a GPTQ-specific rise.
+3. Otherwise: **inconclusive**. Keep "GPTQ" and state that a norm-matched noise control did not separate the two.
+NOISE4-n1 is a replication: its own classification is reported, and a disagreement with n0 is stated next to the primary result.
+
+**Descriptive (no rule).** Per-language Spearman of dE between each pair of GPTQ states. The number of languages with the same dE sign in all three GPTQ states. Whether eng, por and sun are Holm-negative in each GPTQ state. The loss gap of each state (L_q - L_FP, median over languages), noise vs GPTQ. If NOISE4's gap is far larger or smaller than GPTQ's, the comparison is norm-matched but not damage-matched, and the report must say so.
+
+**Prior (Opus, before data).** Rule S: direction replicates 0.6, no stable direction 0.4. Rule N: generic perturbation 0.45, GPTQ-specific 0.20, inconclusive 0.35. Reasons: the rise is roughly additive and tracks perturbation size across quantizers (matched RTN +0.076, legacy RTN +0.139), which points to a generic effect. But isotropic noise of equal norm is usually more damaging per unit norm than GPTQ error, so noise could well show a larger rise (that also counts as generic).
+
+**Not covered.** One model, one layer's SAE, 4 bits only (INT6 seeds not run). Two noise draws. Noise matched on weight norm, not on loss damage (no loss-matched noise level). No new sentences: FLORES devtest reuse as in E1.
+
+**Jobs (at most two at once; about 3.5 GPU-hours in total; GPTQ build about 20 min per job, about 20-25 min per evaluated state):** pool builds for s2 and s3 (Ada login node, CPU, shards downloaded one language at a time to the login node's /tmp and deleted after use); smokes (8 sentences) for GPTQ-s2 and NOISE4-n0; full jobs J6a GPTQ-s2 (FP and 4), J6b GPTQ-s3 (4), J6c NOISE4-n0 (4), J6d NOISE4-n1 (4).
