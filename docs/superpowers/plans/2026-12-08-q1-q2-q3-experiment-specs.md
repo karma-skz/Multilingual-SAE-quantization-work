@@ -563,3 +563,35 @@ Dated 2026-12-08. Source: `out/srw/q2_lowrank/opus_analysis.md` section 3 (Opus 
 - **Exploratory Spearman (CPU).** Spearman correlation of E1 dE against per-language whole-residual restoration share and against per-language loss gap (Q2 `restoration_by_language.csv`), as the exploratory test of the alternative that damage lives downstream of layer 12. Labelled exploratory; not in any Holm family.
 - **Optional GPU (small).** Teacher-forced English NLL with K64 ablated with and without feature 1041, at full precision and INT4.
 
+
+### 9.3 English K64 ablation with and without feature 1041 (pre-registered 2026-12-08 ~18:30 UTC, before the job ran; Opus)
+
+Written before any output of this job existed. It makes the "Optional GPU (small)" item of 9.2 concrete. The analysis is exploratory and stays outside every Holm family. Code: `scripts/g0/srw/eng1041_run.py` (entry `srw.eng1041_run:main`; it wraps the frozen `phase1_func_run:main`, the same code as the E4/E1 `gptq-func-eval` jobs, and only replaces the configuration list), `scripts/g0/srw/eng1041_analysis.py`, tests in `scripts/g0/tests/test_srw_eng1041.py`. Output: `out/srw/eng1041/`.
+
+**Why.** English's 4-bit harm drop (E1 dE -0.0187; -0.0162 with clean control draw 0 only) survives control decontamination (9.2), but English's K64 group itself contains feature 1041 at rank 1. Feature 1041 is dense: it fires on 29-34% of tokens in seven other languages (`out/srw/q2_english/report.md`). The open question is whether the drop belongs to English's language features or to ablating this one dense feature.
+
+**Run.** GPTQ weights through `run_gptq.sbatch ... wrap`, states FP and INT4, split `eval`, `--n-eval 300`, batch size 32, max tokens 1024, all 27 roster languages, so the batches are identical to the E1 jobs. Configurations (manifest `reports/functional_validation/groups_manifest.json`; English ranked list `groups.eng_Latn.all`, 1041 is at rank 1 and rank 65 is 6490):
+- `zero_K64@eng_Latn` (the original 64 features) and `ctrl{0..4}_K64@eng_Latn` (all 5 manifest control draws), on English text. These anchor the run to E1.
+- `zero_K64m1041@eng_Latn`: the 63 features without 1041, on English text. This is the PRIMARY variant.
+- `zero_K64r1041@eng_Latn`: 1041 replaced by the rank-65 feature, so the group keeps 64 features, on English text. Secondary.
+- `zero_f1041`: feature 1041 alone, on the text of every one of the 27 languages. Descriptive.
+
+**Quantities.** English, token-weighted ratio of sums as in E1, state s in {FP, INT4}. E_X^s(C) = (sum NLL(zero X) - sum mean_{r in C} NLL(ctrl r)) / sum tokens. dE_X(C) = E_X^INT4(C) - E_X^FP(C). Control sets: C_clean = {0, 3} (the two draws with none of the flagged features 6810, 1041, 4667, 1178), C_E1 = {0, 1, 2}, C_all = {0..4}. Delta_1041 = dE_K64 - dE_K64m1041 = [sum NLL(zero K64) - sum NLL(zero K64m1041)]^INT4 - [same]^FP, divided by sum tokens. The controls cancel, so this is control-free. Delta_1041r is the same with K64r1041. Single-feature harm per language: S^s = (sum NLL(zero f1041) - sum NLL(none)) / sum tokens, and dS = S^INT4 - S^FP. CIs: paired sentence bootstrap over the 300 English sentences, B = 10,000, seed 0, percentile 95%.
+
+**Gate G-REPRO (no verdict if it fails).** The new run must reproduce English E1 (`out/srw/e1_amplification/gptq_int4/language_level.csv`: E_fp 0.17281, E_q 0.15413, dE -0.01868, L_fp 3.45072, L_q 3.51675) with C_E1. Each of E^FP, E^INT4, dE, L^FP and L^INT4 must lie within 0.003 nats/token of these values. The job's own `phase1_func_run` gates and the GPTQ INT4 artifact hash check (FROZEN=1) must also pass.
+
+**Decision rule (primary: K64m1041 with C_clean).** Classify the CI of dE_K64m1041 and the CI of Delta_1041 each as below 0, covering 0, or above 0:
+- dE_m below 0 and Delta covering 0: **not carried by 1041** (the drop belongs to English's other selective features).
+- dE_m below 0 and Delta below 0: **shared** (1041 adds to a drop that exists without it).
+- dE_m below 0 and Delta above 0: **not carried; 1041 opposes the drop**.
+- dE_m covering 0 or above 0, and Delta below 0: **carried by 1041**.
+- any other combination: **inconclusive**.
+The same rule is applied to K64r1041 (secondary) and to C_E1 and C_all (sensitivity). These are reported next to the primary result and do not replace it.
+
+**Descriptive (no rule).** S^FP, S^INT4 and dS for all 27 languages; English's rank in S^FP; the number of languages with S^FP at least half of English's S^FP. Any reading that 1041 is functionally non-selective must rest on these numbers, not on the density statistic alone.
+
+**Prior (Opus, before data; recorded because earlier priors were badly calibrated).** Carried 0.45, shared 0.25, not carried 0.20, inconclusive 0.10. The reasoning: 1041 is the top-ranked and densest member of the group, and E1 changes are roughly additive, so a large share of English's small dE could come from a single high-harm feature.
+
+**Not covered.** One GPTQ artifact and one calibration draw; layer 12 only; English only for the group variants; no generation or LID check, so the Q3 switch measure is not recomputed for K64m1041; the sentence bootstrap does not cover the choice of control draws beyond the two clean ones. Even "carried by 1041" would not show WHY ablating a dense feature hurts less at INT4.
+
+**Ada job J5 `srw-eng1041`.** `sbatch -A nlp --exclude=gnode066,gnode068,gnode069,gnode076 -t 02:30:00 --export=ALL,REPO=$SNAP,FROZEN=1,RECORD=1,WANDB_MODE=offline,G0_WANDB=1 $SNAP/scripts/g0/run_gptq.sbatch srw-eng1041-<date> wrap --entry srw.eng1041_run:main --weights gptq -- --out {OUT} --flores-root {BASE}/phase1/data --selectivity {BASE}/out/phase1/p1-mask/eq/selectivity.pt --manifest {REPO}/reports/functional_validation/groups_manifest.json --split eval --n-eval 300 --commit {COMMIT} --precisions FP 4`. A smoke run with `--max-sentences 8` comes first.

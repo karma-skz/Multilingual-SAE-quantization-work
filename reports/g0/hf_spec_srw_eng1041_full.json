@@ -1,0 +1,3 @@
+{"sources": [{"local": "out/phase1/srw-eng1041-full-20261208", "repo": "srw/eng1041_full_121427",
+  "include": ["*.pt", "*.json", "*.log", "*.txt", "SHA256SUMS"],
+  "exclude": ["wandb/*"]}]}

@@ -35,12 +35,18 @@
 \newcommand{\ratioGptqSix}{0.995}% arms_summary.csv gptq_int6 median_ratio 0.99525 (language-cluster CI [0.978, 1.006])
 \newcommand{\ratioGptqSixLo}{0.978}% gptq_int6 median_ratio lo 0.97827
 \newcommand{\ratioGptqSixHi}{1.006}% hi 1.00559
-% --- Dense-feature density screen (English anomaly follow-up; out/srw/q2_english; geometry from the public decoder, loss consequence untested)
+% --- Dense-feature density screen (English anomaly follow-up; out/srw/q2_english; geometry from the public decoder; loss consequence of 1041 tested in J5 below)
 \newcommand{\denseOneRateEngPct}{45}% q2_english/top_dominant_coord_features.csv feature 1041 rate_eng 0.4506 (firing rate on English tokens; percent)
 \newcommand{\denseOneRateOtherPct}{34}% same row rate_max_other 0.3416 (highest firing rate in any other language)
 \newcommand{\denseCtrlOvOrig}{0.62}% q2_english/e_redrawn_controls.csv eng_Latn ov_V1_ctrl_orig_mean 0.62438 (rank-1 overlap of English control spans with the dominant damage direction)
 \newcommand{\denseCtrlOvRedrawn}{0.03}% same row ov_V1_ctrl_redrawn_mean 0.02946 (controls redrawn without features 1041, 6810, 4667, 1178; random level \qTwoOvRandom)
 \newcommand{\denseEngNmDraws}{3}% q2_english/q1_controls_flagged_features.csv eng_Latn nm64 draws 0-2 each contain a flagged feature (3 of 3)
+% --- J5 (out/srw/eng1041/report.md, Ada job 121427, spec 9.3, pre-registered; English K64 with/without feature 1041, GPTQ INT4 vs FP; E1 control draws 0-2, paired sentence bootstrap B=10000)
+\newcommand{\engOneGroupdE}{$-$0.019}% out/srw/eng1041/variants.csv controls=e1 variant=group dE -0.018680 (reproduces E1 eng dE exactly)
+\newcommand{\engOneMinusdE}{$-$0.018}% variants.csv controls=e1 variant=minus dE -0.018140 [-0.02631, -0.01047] (63 features, 1041 removed)
+\newcommand{\engOneDelta}{$-$0.0005}% variants.csv variant=minus delta -0.000541 (dE_K64 - dE_without; control-free)
+\newcommand{\engOneDeltaLo}{$-$0.0021}% variants.csv variant=minus delta_lo -0.00207
+\newcommand{\engOneDeltaHi}{0.0010}% variants.csv variant=minus delta_hi +0.00102
 % Gemma-2-9B INT4 amplification r (out/analysis/g9-compare/report.md, Tier 1 Q1). VERIFY: r is the amendment's statistic, not the median ratio (9B legacy median ratio is 1.586); state which one the text uses. Checked 2026-12-08 against g9-compare report.md: the 2B counterpart of this r is 1.239 while the E1 median ratio is 1.223, so r is a different statistic and is NOT used in either paper (the 4-bit claim is scoped to Gemma-2-2B; a 9B GPTQ arm exists but is not re-analysed with E1).
 \newcommand{\nineRatioLegacy}{1.689}
 \newcommand{\nineRatioMatched}{1.490}
