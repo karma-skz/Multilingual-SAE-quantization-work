@@ -1,0 +1,8 @@
+{
+ "_note": "Experiment D (spec 9.4): artifact freeze of GPTQ-s2; calibration = calibration_freeze_s2.json (salt gptq-calibration-v1-seed2); artifact_sha256 is filled in from the full job's weights_manifest.json (Task 6)",
+ "calibration": {
+  "freeze_file_sha256": "008e309e54778ad739440409480823cf1e6e99910a70abaffe4bfaeeb948826f",
+  "pool_sha256": "23b626c7487e495d02ad674554c7e0694f601da779b15dbe26774860de579efd"
+ },
+ "artifact_sha256": {}
+}
