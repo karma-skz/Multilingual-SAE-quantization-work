@@ -1,0 +1,4 @@
+agent: Claude Opus 5.5 (Shardul PC session)
+acquired_utc: 2026-12-09T04:18Z
+expires_utc: 2026-12-09T07:18Z
+task: plan and pre-register experiment D (GPTQ calibration seeds + matched-L2 weight noise)
