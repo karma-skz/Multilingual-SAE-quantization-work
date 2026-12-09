@@ -1,0 +1,53 @@
+{
+ "state": "NOISE4-n0",
+ "spec": "9.4",
+ "commit": "54e387d+plain-copy-uncommitted-repo_srw_20261209l",
+ "job": "122108",
+ "argv": [
+  "--d-state",
+  "NOISE4-n0",
+  "--out",
+  "/home2/karma/duan-verify/out/phase1/srw-d-n0-full-20261209",
+  "--flores-root",
+  "/home2/karma/duan-verify/phase1/data",
+  "--selectivity",
+  "/home2/karma/duan-verify/out/phase1/p1-mask/eq/selectivity.pt",
+  "--manifest",
+  "/home2/karma/duan-verify/phase1/repo_srw_20261209l/reports/functional_validation/groups_manifest.json",
+  "--split",
+  "eval",
+  "--n-eval",
+  "300",
+  "--preset",
+  "floor",
+  "--panel",
+  "eng_Latn",
+  "hin_Deva",
+  "--off-target-label",
+  "K64",
+  "--commit",
+  "54e387d+plain-copy-uncommitted-repo_srw_20261209l",
+  "--precisions",
+  "4"
+ ],
+ "seconds": 3375.48366522789,
+ "item_files_sha256": {
+  "func_lm_eval_INT4.pt": "05e052ceb79cd0f64965ca9d87aa61daa0cde14db2936bc5a51c65f98b10ad1d"
+ },
+ "weights": {
+  "method": "gptq",
+  "pool_sha256": "543234593913c4434b42bac71de8231618afbd5a035f248c1e13d284f73dd816",
+  "calibration_freeze_sha256": "ef36fe86dcee81c7f6eae4b6db9aba944207c8929d47e66aa8866dd50fd93ca5",
+  "gptq_freeze_sha256": "e053fcaebf7cc8d608260fc5f6dc9b620c65daa7329db27f5ab05b31e62dc701",
+  "artifact_sha256": {
+   "4": "e595f8af1cb47de7f01b42c1b646bdc5f3b076f52d34ec1ed64430e9045b3ae5"
+  }
+ },
+ "noise": {
+  "seed": 0,
+  "ratio_min": 1.0000339663084015,
+  "ratio_max": 1.0013996142093258,
+  "noise_artifact_sha256": "fff9a44c5921bf5d5fba7d8cf52a2c80d80027030337e2057ae20474ac972fc0",
+  "gptq_v1_sha256": "e595f8af1cb47de7f01b42c1b646bdc5f3b076f52d34ec1ed64430e9045b3ae5"
+ }
+}

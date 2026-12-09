@@ -1,0 +1,3 @@
+{"sources": [{"local": "out/phase1/srw-d-n0-full-20261209", "repo": "srw/d_noise_n0_122108",
+  "include": ["*.pt", "*.json", "*.log", "*.txt", "SHA256SUMS"],
+  "exclude": ["wandb/*"]}]}

@@ -1,0 +1,49 @@
+{
+ "state": "GPTQ-s2",
+ "spec": "9.4",
+ "commit": "54e387d+plain-copy-uncommitted-repo_srw_20261209l",
+ "job": "121979",
+ "argv": [
+  "--d-state",
+  "GPTQ-s2",
+  "--out",
+  "/home2/karma/duan-verify/out/phase1/srw-d-s2-full-20261209",
+  "--flores-root",
+  "/home2/karma/duan-verify/phase1/data",
+  "--selectivity",
+  "/home2/karma/duan-verify/out/phase1/p1-mask/eq/selectivity.pt",
+  "--manifest",
+  "/home2/karma/duan-verify/phase1/repo_srw_20261209l/reports/functional_validation/groups_manifest.json",
+  "--split",
+  "eval",
+  "--n-eval",
+  "300",
+  "--preset",
+  "floor",
+  "--panel",
+  "eng_Latn",
+  "hin_Deva",
+  "--off-target-label",
+  "K64",
+  "--commit",
+  "54e387d+plain-copy-uncommitted-repo_srw_20261209l",
+  "--precisions",
+  "FP",
+  "4"
+ ],
+ "seconds": 5172.243911266327,
+ "item_files_sha256": {
+  "func_lm_eval_FP.pt": "c0ca15da9aeabdd012df8b4bf21167cc1e1afc96fd591595bb3b160aaba995e1",
+  "func_lm_eval_INT4.pt": "59f4c1c6d49b8be7d0231d36f607b46c1916a17941c9c8f41fbd5a079ad38875"
+ },
+ "weights": {
+  "method": "gptq",
+  "pool_sha256": "23b626c7487e495d02ad674554c7e0694f601da779b15dbe26774860de579efd",
+  "calibration_freeze_sha256": "008e309e54778ad739440409480823cf1e6e99910a70abaffe4bfaeeb948826f",
+  "gptq_freeze_sha256": "851a4aee10516e47d9abe33a47c13811765b5661b0b84d229d526770fac40767",
+  "artifact_sha256": {
+   "4": "cc43b27b3c0708e75233b66e268c91ff7438f23e88002268dbf5e7ac7e1ae292"
+  }
+ },
+ "noise": null
+}
