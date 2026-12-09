@@ -1,0 +1,924 @@
+{
+ "seed": 1,
+ "gate": [
+  0.98,
+  1.02
+ ],
+ "per_matrix": {
+  "blocks.0.attn.W_O": {
+   "target_norm": 4.601314067840576,
+   "realised_norm": 4.602579593658447,
+   "ratio": 1.0002750357396197
+  },
+  "blocks.0.attn.W_Q": {
+   "target_norm": 4.968111991882324,
+   "realised_norm": 4.969508171081543,
+   "ratio": 1.0002810281252716
+  },
+  "blocks.0.attn._W_K": {
+   "target_norm": 3.265376329421997,
+   "realised_norm": 3.2655189037323,
+   "ratio": 1.000043662443749
+  },
+  "blocks.0.attn._W_V": {
+   "target_norm": 2.954281806945801,
+   "realised_norm": 2.9545013904571533,
+   "ratio": 1.0000743272056296
+  },
+  "blocks.0.mlp.W_gate": {
+   "target_norm": 6.913281440734863,
+   "realised_norm": 6.921088695526123,
+   "ratio": 1.0011293124485368
+  },
+  "blocks.0.mlp.W_in": {
+   "target_norm": 6.529394626617432,
+   "realised_norm": 6.536900997161865,
+   "ratio": 1.0011496273351028
+  },
+  "blocks.0.mlp.W_out": {
+   "target_norm": 8.412700653076172,
+   "realised_norm": 8.420114517211914,
+   "ratio": 1.0008812704078602
+  },
+  "blocks.1.attn.W_O": {
+   "target_norm": 4.340341091156006,
+   "realised_norm": 4.341350555419922,
+   "ratio": 1.0002325771737095
+  },
+  "blocks.1.attn.W_Q": {
+   "target_norm": 4.650057315826416,
+   "realised_norm": 4.651126861572266,
+   "ratio": 1.0002300070027546
+  },
+  "blocks.1.attn._W_K": {
+   "target_norm": 3.2921876907348633,
+   "realised_norm": 3.292327404022217,
+   "ratio": 1.0000424378256887
+  },
+  "blocks.1.attn._W_V": {
+   "target_norm": 2.919626235961914,
+   "realised_norm": 2.919851303100586,
+   "ratio": 1.0000770876545428
+  },
+  "blocks.1.mlp.W_gate": {
+   "target_norm": 6.507818698883057,
+   "realised_norm": 6.5154547691345215,
+   "ratio": 1.0011733686208522
+  },
+  "blocks.1.mlp.W_in": {
+   "target_norm": 6.262746810913086,
+   "realised_norm": 6.270241737365723,
+   "ratio": 1.0011967474782113
+  },
+  "blocks.1.mlp.W_out": {
+   "target_norm": 7.1280059814453125,
+   "realised_norm": 7.135579586029053,
+   "ratio": 1.001062513780636
+  },
+  "blocks.10.attn.W_O": {
+   "target_norm": 4.67129373550415,
+   "realised_norm": 4.672555446624756,
+   "ratio": 1.0002700988616957
+  },
+  "blocks.10.attn.W_Q": {
+   "target_norm": 4.953505992889404,
+   "realised_norm": 4.954845428466797,
+   "ratio": 1.000270401525569
+  },
+  "blocks.10.attn._W_K": {
+   "target_norm": 3.5956623554229736,
+   "realised_norm": 3.5957884788513184,
+   "ratio": 1.0000350765494304
+  },
+  "blocks.10.attn._W_V": {
+   "target_norm": 3.1317598819732666,
+   "realised_norm": 3.131962537765503,
+   "ratio": 1.0000647098755568
+  },
+  "blocks.10.mlp.W_gate": {
+   "target_norm": 6.230787754058838,
+   "realised_norm": 6.238072395324707,
+   "ratio": 1.0011691364805555
+  },
+  "blocks.10.mlp.W_in": {
+   "target_norm": 6.0751142501831055,
+   "realised_norm": 6.082594871520996,
+   "ratio": 1.0012313548403908
+  },
+  "blocks.10.mlp.W_out": {
+   "target_norm": 7.5031843185424805,
+   "realised_norm": 7.510827541351318,
+   "ratio": 1.0010186638744765
+  },
+  "blocks.11.attn.W_O": {
+   "target_norm": 4.817056655883789,
+   "realised_norm": 4.818384170532227,
+   "ratio": 1.000275586264242
+  },
+  "blocks.11.attn.W_Q": {
+   "target_norm": 4.779239177703857,
+   "realised_norm": 4.780533790588379,
+   "ratio": 1.0002708826313949
+  },
+  "blocks.11.attn._W_K": {
+   "target_norm": 3.5622048377990723,
+   "realised_norm": 3.562316656112671,
+   "ratio": 1.0000313901975575
+  },
+  "blocks.11.attn._W_V": {
+   "target_norm": 3.138162612915039,
+   "realised_norm": 3.1383841037750244,
+   "ratio": 1.0000705797905671
+  },
+  "blocks.11.mlp.W_gate": {
+   "target_norm": 6.26962947845459,
+   "realised_norm": 6.276757717132568,
+   "ratio": 1.0011369473590863
+  },
+  "blocks.11.mlp.W_in": {
+   "target_norm": 6.05452823638916,
+   "realised_norm": 6.06198787689209,
+   "ratio": 1.0012320762595663
+  },
+  "blocks.11.mlp.W_out": {
+   "target_norm": 7.383700847625732,
+   "realised_norm": 7.391201972961426,
+   "ratio": 1.0010159032022683
+  },
+  "blocks.12.attn.W_O": {
+   "target_norm": 4.635613918304443,
+   "realised_norm": 4.636882781982422,
+   "ratio": 1.000273720741274
+  },
+  "blocks.12.attn.W_Q": {
+   "target_norm": 4.452951431274414,
+   "realised_norm": 4.453934669494629,
+   "ratio": 1.0002208059610327
+  },
+  "blocks.12.attn._W_K": {
+   "target_norm": 3.2732322216033936,
+   "realised_norm": 3.273498773574829,
+   "ratio": 1.0000814338712898
+  },
+  "blocks.12.attn._W_V": {
+   "target_norm": 3.0798375606536865,
+   "realised_norm": 3.080037832260132,
+   "ratio": 1.000065026678356
+  },
+  "blocks.12.mlp.W_gate": {
+   "target_norm": 6.310426712036133,
+   "realised_norm": 6.3172760009765625,
+   "ratio": 1.001085392359817
+  },
+  "blocks.12.mlp.W_in": {
+   "target_norm": 6.135389804840088,
+   "realised_norm": 6.142452239990234,
+   "ratio": 1.0011510980352993
+  },
+  "blocks.12.mlp.W_out": {
+   "target_norm": 7.602627754211426,
+   "realised_norm": 7.610320091247559,
+   "ratio": 1.0010117997730288
+  },
+  "blocks.13.attn.W_O": {
+   "target_norm": 5.828452110290527,
+   "realised_norm": 5.83021354675293,
+   "ratio": 1.0003022134228903
+  },
+  "blocks.13.attn.W_Q": {
+   "target_norm": 4.885876655578613,
+   "realised_norm": 4.887128829956055,
+   "ratio": 1.0002562844839753
+  },
+  "blocks.13.attn._W_K": {
+   "target_norm": 3.2760367393493652,
+   "realised_norm": 3.276265859603882,
+   "ratio": 1.000069938243294
+  },
+  "blocks.13.attn._W_V": {
+   "target_norm": 3.0940775871276855,
+   "realised_norm": 3.0942349433898926,
+   "ratio": 1.0000508572451001
+  },
+  "blocks.13.mlp.W_gate": {
+   "target_norm": 6.445764541625977,
+   "realised_norm": 6.4526777267456055,
+   "ratio": 1.0010725159249898
+  },
+  "blocks.13.mlp.W_in": {
+   "target_norm": 6.2806172370910645,
+   "realised_norm": 6.287759780883789,
+   "ratio": 1.001137235963138
+  },
+  "blocks.13.mlp.W_out": {
+   "target_norm": 8.476926803588867,
+   "realised_norm": 8.483692169189453,
+   "ratio": 1.0007980917798798
+  },
+  "blocks.14.attn.W_O": {
+   "target_norm": 4.660625457763672,
+   "realised_norm": 4.661919116973877,
+   "ratio": 1.000277572017303
+  },
+  "blocks.14.attn.W_Q": {
+   "target_norm": 4.748275279998779,
+   "realised_norm": 4.7495503425598145,
+   "ratio": 1.0002685317269633
+  },
+  "blocks.14.attn._W_K": {
+   "target_norm": 3.22505259513855,
+   "realised_norm": 3.225304365158081,
+   "ratio": 1.00007806694995
+  },
+  "blocks.14.attn._W_V": {
+   "target_norm": 3.296403408050537,
+   "realised_norm": 3.296557903289795,
+   "ratio": 1.0000468678192969
+  },
+  "blocks.14.mlp.W_gate": {
+   "target_norm": 6.418808937072754,
+   "realised_norm": 6.425678730010986,
+   "ratio": 1.0010702597640124
+  },
+  "blocks.14.mlp.W_in": {
+   "target_norm": 6.258996963500977,
+   "realised_norm": 6.2660980224609375,
+   "ratio": 1.001134536252593
+  },
+  "blocks.14.mlp.W_out": {
+   "target_norm": 8.652128219604492,
+   "realised_norm": 8.65860652923584,
+   "ratio": 1.0007487533086563
+  },
+  "blocks.15.attn.W_O": {
+   "target_norm": 4.69673490524292,
+   "realised_norm": 4.6980509757995605,
+   "ratio": 1.0002802096739953
+  },
+  "blocks.15.attn.W_Q": {
+   "target_norm": 4.95239782333374,
+   "realised_norm": 4.953689098358154,
+   "ratio": 1.0002607373378467
+  },
+  "blocks.15.attn._W_K": {
+   "target_norm": 3.3975343704223633,
+   "realised_norm": 3.397763967514038,
+   "ratio": 1.000067577562621
+  },
+  "blocks.15.attn._W_V": {
+   "target_norm": 3.508697509765625,
+   "realised_norm": 3.5088999271392822,
+   "ratio": 1.0000576901750846
+  },
+  "blocks.15.mlp.W_gate": {
+   "target_norm": 6.679002285003662,
+   "realised_norm": 6.6859235763549805,
+   "ratio": 1.001036276236476
+  },
+  "blocks.15.mlp.W_in": {
+   "target_norm": 6.422025203704834,
+   "realised_norm": 6.429139137268066,
+   "ratio": 1.0011077399009782
+  },
+  "blocks.15.mlp.W_out": {
+   "target_norm": 8.34679126739502,
+   "realised_norm": 8.353950500488281,
+   "ratio": 1.0008577227899813
+  },
+  "blocks.16.attn.W_O": {
+   "target_norm": 4.891116142272949,
+   "realised_norm": 4.892480850219727,
+   "ratio": 1.0002790176939333
+  },
+  "blocks.16.attn.W_Q": {
+   "target_norm": 4.9945454597473145,
+   "realised_norm": 4.99591064453125,
+   "ratio": 1.0002733351402922
+  },
+  "blocks.16.attn._W_K": {
+   "target_norm": 3.5305473804473877,
+   "realised_norm": 3.530730724334717,
+   "ratio": 1.0000519307256275
+  },
+  "blocks.16.attn._W_V": {
+   "target_norm": 3.6140568256378174,
+   "realised_norm": 3.6142592430114746,
+   "ratio": 1.0000560083538867
+  },
+  "blocks.16.mlp.W_gate": {
+   "target_norm": 6.617082118988037,
+   "realised_norm": 6.624074459075928,
+   "ratio": 1.0010567104899342
+  },
+  "blocks.16.mlp.W_in": {
+   "target_norm": 6.422136306762695,
+   "realised_norm": 6.429404258728027,
+   "ratio": 1.001131703162027
+  },
+  "blocks.16.mlp.W_out": {
+   "target_norm": 7.965157985687256,
+   "realised_norm": 7.973525047302246,
+   "ratio": 1.0010504577096933
+  },
+  "blocks.17.attn.W_O": {
+   "target_norm": 4.233036518096924,
+   "realised_norm": 4.2338995933532715,
+   "ratio": 1.0002038903403403
+  },
+  "blocks.17.attn.W_Q": {
+   "target_norm": 4.915090084075928,
+   "realised_norm": 4.916458606719971,
+   "ratio": 1.0002784328711445
+  },
+  "blocks.17.attn._W_K": {
+   "target_norm": 3.420962333679199,
+   "realised_norm": 3.4212491512298584,
+   "ratio": 1.0000838411893156
+  },
+  "blocks.17.attn._W_V": {
+   "target_norm": 3.550664186477661,
+   "realised_norm": 3.5508224964141846,
+   "ratio": 1.0000445860065073
+  },
+  "blocks.17.mlp.W_gate": {
+   "target_norm": 6.574251174926758,
+   "realised_norm": 6.581331253051758,
+   "ratio": 1.0010769406182718
+  },
+  "blocks.17.mlp.W_in": {
+   "target_norm": 6.348575592041016,
+   "realised_norm": 6.355803489685059,
+   "ratio": 1.0011385069830632
+  },
+  "blocks.17.mlp.W_out": {
+   "target_norm": 7.755232810974121,
+   "realised_norm": 7.7633514404296875,
+   "ratio": 1.0010468582508674
+  },
+  "blocks.18.attn.W_O": {
+   "target_norm": 4.907421112060547,
+   "realised_norm": 4.908843994140625,
+   "ratio": 1.000289944972642
+  },
+  "blocks.18.attn.W_Q": {
+   "target_norm": 5.419680595397949,
+   "realised_norm": 5.421207427978516,
+   "ratio": 1.0002817200301182
+  },
+  "blocks.18.attn._W_K": {
+   "target_norm": 3.9433722496032715,
+   "realised_norm": 3.943584442138672,
+   "ratio": 1.0000538099174943
+  },
+  "blocks.18.attn._W_V": {
+   "target_norm": 4.073702812194824,
+   "realised_norm": 4.073993682861328,
+   "ratio": 1.0000714020339514
+  },
+  "blocks.18.mlp.W_gate": {
+   "target_norm": 6.522824764251709,
+   "realised_norm": 6.5299973487854,
+   "ratio": 1.0010996132493089
+  },
+  "blocks.18.mlp.W_in": {
+   "target_norm": 6.28216028213501,
+   "realised_norm": 6.289459228515625,
+   "ratio": 1.0011618529379729
+  },
+  "blocks.18.mlp.W_out": {
+   "target_norm": 7.684067249298096,
+   "realised_norm": 7.692126750946045,
+   "ratio": 1.0010488588121982
+  },
+  "blocks.19.attn.W_O": {
+   "target_norm": 4.477823734283447,
+   "realised_norm": 4.478917121887207,
+   "ratio": 1.0002441783483769
+  },
+  "blocks.19.attn.W_Q": {
+   "target_norm": 5.181334018707275,
+   "realised_norm": 5.1828508377075195,
+   "ratio": 1.0002927468089815
+  },
+  "blocks.19.attn._W_K": {
+   "target_norm": 3.703096628189087,
+   "realised_norm": 3.7032530307769775,
+   "ratio": 1.0000422356215877
+  },
+  "blocks.19.attn._W_V": {
+   "target_norm": 3.6997363567352295,
+   "realised_norm": 3.6999573707580566,
+   "ratio": 1.0000597377762945
+  },
+  "blocks.19.mlp.W_gate": {
+   "target_norm": 6.469664096832275,
+   "realised_norm": 6.476858615875244,
+   "ratio": 1.0011120390387025
+  },
+  "blocks.19.mlp.W_in": {
+   "target_norm": 6.203853607177734,
+   "realised_norm": 6.211259841918945,
+   "ratio": 1.0011938119772268
+  },
+  "blocks.19.mlp.W_out": {
+   "target_norm": 7.791066646575928,
+   "realised_norm": 7.799465656280518,
+   "ratio": 1.0010780307864882
+  },
+  "blocks.2.attn.W_O": {
+   "target_norm": 4.409363269805908,
+   "realised_norm": 4.410367488861084,
+   "ratio": 1.000227746954317
+  },
+  "blocks.2.attn.W_Q": {
+   "target_norm": 4.4719014167785645,
+   "realised_norm": 4.4728102684021,
+   "ratio": 1.0002032360597497
+  },
+  "blocks.2.attn._W_K": {
+   "target_norm": 3.177583932876587,
+   "realised_norm": 3.1778199672698975,
+   "ratio": 1.0000742810884926
+  },
+  "blocks.2.attn._W_V": {
+   "target_norm": 2.840097188949585,
+   "realised_norm": 2.840311050415039,
+   "ratio": 1.0000753007560044
+  },
+  "blocks.2.mlp.W_gate": {
+   "target_norm": 6.194701194763184,
+   "realised_norm": 6.2024245262146,
+   "ratio": 1.0012467641632086
+  },
+  "blocks.2.mlp.W_in": {
+   "target_norm": 5.895668983459473,
+   "realised_norm": 5.903618335723877,
+   "ratio": 1.0013483376164276
+  },
+  "blocks.2.mlp.W_out": {
+   "target_norm": 6.977006435394287,
+   "realised_norm": 6.98434591293335,
+   "ratio": 1.0010519522386894
+  },
+  "blocks.20.attn.W_O": {
+   "target_norm": 4.968510627746582,
+   "realised_norm": 4.969998359680176,
+   "ratio": 1.0002994321729506
+  },
+  "blocks.20.attn.W_Q": {
+   "target_norm": 5.111863136291504,
+   "realised_norm": 5.113247394561768,
+   "ratio": 1.0002707932965647
+  },
+  "blocks.20.attn._W_K": {
+   "target_norm": 3.7303881645202637,
+   "realised_norm": 3.7305493354797363,
+   "ratio": 1.0000432048763734
+  },
+  "blocks.20.attn._W_V": {
+   "target_norm": 3.7258617877960205,
+   "realised_norm": 3.7260754108428955,
+   "ratio": 1.000057335204321
+  },
+  "blocks.20.mlp.W_gate": {
+   "target_norm": 6.404237747192383,
+   "realised_norm": 6.41152286529541,
+   "ratio": 1.0011375464794732
+  },
+  "blocks.20.mlp.W_in": {
+   "target_norm": 6.102359771728516,
+   "realised_norm": 6.1099348068237305,
+   "ratio": 1.0012413288266466
+  },
+  "blocks.20.mlp.W_out": {
+   "target_norm": 7.465086936950684,
+   "realised_norm": 7.473026275634766,
+   "ratio": 1.0010635292999448
+  },
+  "blocks.21.attn.W_O": {
+   "target_norm": 4.469083309173584,
+   "realised_norm": 4.47020149230957,
+   "ratio": 1.0002502041377683
+  },
+  "blocks.21.attn.W_Q": {
+   "target_norm": 4.815364360809326,
+   "realised_norm": 4.816516399383545,
+   "ratio": 1.0002392422437636
+  },
+  "blocks.21.attn._W_K": {
+   "target_norm": 3.529674768447876,
+   "realised_norm": 3.5299131870269775,
+   "ratio": 1.0000675468973041
+  },
+  "blocks.21.attn._W_V": {
+   "target_norm": 3.13156795501709,
+   "realised_norm": 3.1317837238311768,
+   "ratio": 1.0000689012076973
+  },
+  "blocks.21.mlp.W_gate": {
+   "target_norm": 6.28535795211792,
+   "realised_norm": 6.2927422523498535,
+   "ratio": 1.0011748416380082
+  },
+  "blocks.21.mlp.W_in": {
+   "target_norm": 6.0922064781188965,
+   "realised_norm": 6.099780559539795,
+   "ratio": 1.0012432410897598
+  },
+  "blocks.21.mlp.W_out": {
+   "target_norm": 7.232800006866455,
+   "realised_norm": 7.240499019622803,
+   "ratio": 1.001064458128116
+  },
+  "blocks.22.attn.W_O": {
+   "target_norm": 4.917396545410156,
+   "realised_norm": 4.918819904327393,
+   "ratio": 1.0002894537595437
+  },
+  "blocks.22.attn.W_Q": {
+   "target_norm": 5.020764350891113,
+   "realised_norm": 5.022072792053223,
+   "ratio": 1.0002606059696622
+  },
+  "blocks.22.attn._W_K": {
+   "target_norm": 3.6021804809570312,
+   "realised_norm": 3.6024842262268066,
+   "ratio": 1.0000843226127567
+  },
+  "blocks.22.attn._W_V": {
+   "target_norm": 3.8324482440948486,
+   "realised_norm": 3.8326432704925537,
+   "ratio": 1.0000508882012968
+  },
+  "blocks.22.mlp.W_gate": {
+   "target_norm": 6.224061489105225,
+   "realised_norm": 6.231505870819092,
+   "ratio": 1.0011960649371634
+  },
+  "blocks.22.mlp.W_in": {
+   "target_norm": 5.975132465362549,
+   "realised_norm": 5.982955455780029,
+   "ratio": 1.0013092580729934
+  },
+  "blocks.22.mlp.W_out": {
+   "target_norm": 7.106841087341309,
+   "realised_norm": 7.114478588104248,
+   "ratio": 1.0010746688534438
+  },
+  "blocks.23.attn.W_O": {
+   "target_norm": 4.638679027557373,
+   "realised_norm": 4.63993501663208,
+   "ratio": 1.000270764385129
+  },
+  "blocks.23.attn.W_Q": {
+   "target_norm": 4.611392498016357,
+   "realised_norm": 4.612437725067139,
+   "ratio": 1.0002266619142115
+  },
+  "blocks.23.attn._W_K": {
+   "target_norm": 3.4478583335876465,
+   "realised_norm": 3.4481072425842285,
+   "ratio": 1.000072192350294
+  },
+  "blocks.23.attn._W_V": {
+   "target_norm": 3.5320112705230713,
+   "realised_norm": 3.532191276550293,
+   "ratio": 1.0000509641712425
+  },
+  "blocks.23.mlp.W_gate": {
+   "target_norm": 6.156120300292969,
+   "realised_norm": 6.1635661125183105,
+   "ratio": 1.0012094975182644
+  },
+  "blocks.23.mlp.W_in": {
+   "target_norm": 5.9380927085876465,
+   "realised_norm": 5.946045398712158,
+   "ratio": 1.0013392667502496
+  },
+  "blocks.23.mlp.W_out": {
+   "target_norm": 7.3983612060546875,
+   "realised_norm": 7.406373977661133,
+   "ratio": 1.001083046823922
+  },
+  "blocks.24.attn.W_O": {
+   "target_norm": 5.219472885131836,
+   "realised_norm": 5.22105598449707,
+   "ratio": 1.000303306368301
+  },
+  "blocks.24.attn.W_Q": {
+   "target_norm": 4.742552280426025,
+   "realised_norm": 4.743673801422119,
+   "ratio": 1.0002364804708053
+  },
+  "blocks.24.attn._W_K": {
+   "target_norm": 3.549067497253418,
+   "realised_norm": 3.5492727756500244,
+   "ratio": 1.000057840093705
+  },
+  "blocks.24.attn._W_V": {
+   "target_norm": 3.27292537689209,
+   "realised_norm": 3.2730815410614014,
+   "ratio": 1.0000477139412998
+  },
+  "blocks.24.mlp.W_gate": {
+   "target_norm": 6.061014175415039,
+   "realised_norm": 6.068544387817383,
+   "ratio": 1.0012424013843901
+  },
+  "blocks.24.mlp.W_in": {
+   "target_norm": 5.949291229248047,
+   "realised_norm": 5.957072734832764,
+   "ratio": 1.001307971871752
+  },
+  "blocks.24.mlp.W_out": {
+   "target_norm": 8.423133850097656,
+   "realised_norm": 8.4303617477417,
+   "ratio": 1.0008581007701736
+  },
+  "blocks.25.attn.W_O": {
+   "target_norm": 4.378834247589111,
+   "realised_norm": 4.379743576049805,
+   "ratio": 1.0002076645082407
+  },
+  "blocks.25.attn.W_Q": {
+   "target_norm": 4.719050407409668,
+   "realised_norm": 4.720274448394775,
+   "ratio": 1.0002593829010993
+  },
+  "blocks.25.attn._W_K": {
+   "target_norm": 3.4024620056152344,
+   "realised_norm": 3.4026548862457275,
+   "ratio": 1.0000566885479323
+  },
+  "blocks.25.attn._W_V": {
+   "target_norm": 2.9001142978668213,
+   "realised_norm": 2.9002909660339355,
+   "ratio": 1.0000609176566746
+  },
+  "blocks.25.mlp.W_gate": {
+   "target_norm": 6.034534454345703,
+   "realised_norm": 6.041761875152588,
+   "ratio": 1.001197676616409
+  },
+  "blocks.25.mlp.W_in": {
+   "target_norm": 6.17432975769043,
+   "realised_norm": 6.181675434112549,
+   "ratio": 1.0011897123591382
+  },
+  "blocks.25.mlp.W_out": {
+   "target_norm": 8.101740837097168,
+   "realised_norm": 8.109367370605469,
+   "ratio": 1.000941345034561
+  },
+  "blocks.3.attn.W_O": {
+   "target_norm": 4.329162120819092,
+   "realised_norm": 4.330111503601074,
+   "ratio": 1.0002192994291936
+  },
+  "blocks.3.attn.W_Q": {
+   "target_norm": 4.475979804992676,
+   "realised_norm": 4.47698450088501,
+   "ratio": 1.0002244639020073
+  },
+  "blocks.3.attn._W_K": {
+   "target_norm": 3.2007856369018555,
+   "realised_norm": 3.200885534286499,
+   "ratio": 1.0000312102702198
+  },
+  "blocks.3.attn._W_V": {
+   "target_norm": 2.834322214126587,
+   "realised_norm": 2.834523916244507,
+   "ratio": 1.0000711641453166
+  },
+  "blocks.3.mlp.W_gate": {
+   "target_norm": 6.066946506500244,
+   "realised_norm": 6.074841499328613,
+   "ratio": 1.0013013124180195
+  },
+  "blocks.3.mlp.W_in": {
+   "target_norm": 5.795849800109863,
+   "realised_norm": 5.804058074951172,
+   "ratio": 1.0014162331882985
+  },
+  "blocks.3.mlp.W_out": {
+   "target_norm": 6.892668724060059,
+   "realised_norm": 6.899914264678955,
+   "ratio": 1.0010511952494692
+  },
+  "blocks.4.attn.W_O": {
+   "target_norm": 4.329090118408203,
+   "realised_norm": 4.330099105834961,
+   "ratio": 1.0002330714767216
+  },
+  "blocks.4.attn.W_Q": {
+   "target_norm": 4.514752388000488,
+   "realised_norm": 4.515795707702637,
+   "ratio": 1.0002310912343546
+  },
+  "blocks.4.attn._W_K": {
+   "target_norm": 3.0302295684814453,
+   "realised_norm": 3.030402898788452,
+   "ratio": 1.000057200387987
+  },
+  "blocks.4.attn._W_V": {
+   "target_norm": 2.8172879219055176,
+   "realised_norm": 2.8174290657043457,
+   "ratio": 1.0000500991743622
+  },
+  "blocks.4.mlp.W_gate": {
+   "target_norm": 6.076449394226074,
+   "realised_norm": 6.084239959716797,
+   "ratio": 1.0012820917258236
+  },
+  "blocks.4.mlp.W_in": {
+   "target_norm": 5.88209867477417,
+   "realised_norm": 5.889981746673584,
+   "ratio": 1.001340180152574
+  },
+  "blocks.4.mlp.W_out": {
+   "target_norm": 7.5223798751831055,
+   "realised_norm": 7.530248641967773,
+   "ratio": 1.0010460475162426
+  },
+  "blocks.5.attn.W_O": {
+   "target_norm": 5.216531753540039,
+   "realised_norm": 5.218159198760986,
+   "ratio": 1.000311978398261
+  },
+  "blocks.5.attn.W_Q": {
+   "target_norm": 4.963316440582275,
+   "realised_norm": 4.964555740356445,
+   "ratio": 1.0002496918721597
+  },
+  "blocks.5.attn._W_K": {
+   "target_norm": 3.5724360942840576,
+   "realised_norm": 3.5725960731506348,
+   "ratio": 1.0000447814495081
+  },
+  "blocks.5.attn._W_V": {
+   "target_norm": 3.1818883419036865,
+   "realised_norm": 3.182050943374634,
+   "ratio": 1.0000511021926213
+  },
+  "blocks.5.mlp.W_gate": {
+   "target_norm": 6.249027252197266,
+   "realised_norm": 6.2563157081604,
+   "ratio": 1.0011663344819903
+  },
+  "blocks.5.mlp.W_in": {
+   "target_norm": 6.103477954864502,
+   "realised_norm": 6.110901355743408,
+   "ratio": 1.0012162575065893
+  },
+  "blocks.5.mlp.W_out": {
+   "target_norm": 7.934738636016846,
+   "realised_norm": 7.942957878112793,
+   "ratio": 1.0010358554292689
+  },
+  "blocks.6.attn.W_O": {
+   "target_norm": 4.7512946128845215,
+   "realised_norm": 4.752691745758057,
+   "ratio": 1.0002940530923397
+  },
+  "blocks.6.attn.W_Q": {
+   "target_norm": 4.579103946685791,
+   "realised_norm": 4.580240726470947,
+   "ratio": 1.0002482537628303
+  },
+  "blocks.6.attn._W_K": {
+   "target_norm": 3.006678581237793,
+   "realised_norm": 3.006927967071533,
+   "ratio": 1.0000829439619174
+  },
+  "blocks.6.attn._W_V": {
+   "target_norm": 3.0408079624176025,
+   "realised_norm": 3.040989637374878,
+   "ratio": 1.0000597456200855
+  },
+  "blocks.6.mlp.W_gate": {
+   "target_norm": 6.042880535125732,
+   "realised_norm": 6.050330638885498,
+   "ratio": 1.0012328729182152
+  },
+  "blocks.6.mlp.W_in": {
+   "target_norm": 5.976879596710205,
+   "realised_norm": 5.984364032745361,
+   "ratio": 1.0012522313548486
+  },
+  "blocks.6.mlp.W_out": {
+   "target_norm": 8.089225769042969,
+   "realised_norm": 8.097280502319336,
+   "ratio": 1.0009957359957973
+  },
+  "blocks.7.attn.W_O": {
+   "target_norm": 5.39870548248291,
+   "realised_norm": 5.400376319885254,
+   "ratio": 1.0003094885260486
+  },
+  "blocks.7.attn.W_Q": {
+   "target_norm": 5.432522773742676,
+   "realised_norm": 5.4340434074401855,
+   "ratio": 1.0002799129908593
+  },
+  "blocks.7.attn._W_K": {
+   "target_norm": 3.540553331375122,
+   "realised_norm": 3.540790319442749,
+   "ratio": 1.0000669353192697
+  },
+  "blocks.7.attn._W_V": {
+   "target_norm": 3.1091396808624268,
+   "realised_norm": 3.1093125343322754,
+   "ratio": 1.0000555952731596
+  },
+  "blocks.7.mlp.W_gate": {
+   "target_norm": 6.275305271148682,
+   "realised_norm": 6.282607078552246,
+   "ratio": 1.0011635780393242
+  },
+  "blocks.7.mlp.W_in": {
+   "target_norm": 6.266726970672607,
+   "realised_norm": 6.2740654945373535,
+   "ratio": 1.001171029773451
+  },
+  "blocks.7.mlp.W_out": {
+   "target_norm": 8.282241821289062,
+   "realised_norm": 8.289739608764648,
+   "ratio": 1.000905284781267
+  },
+  "blocks.8.attn.W_O": {
+   "target_norm": 4.894938945770264,
+   "realised_norm": 4.896358966827393,
+   "ratio": 1.000290099850654
+  },
+  "blocks.8.attn.W_Q": {
+   "target_norm": 4.79612398147583,
+   "realised_norm": 4.797364234924316,
+   "ratio": 1.0002585949515226
+  },
+  "blocks.8.attn._W_K": {
+   "target_norm": 3.6694869995117188,
+   "realised_norm": 3.669698476791382,
+   "ratio": 1.0000576312927913
+  },
+  "blocks.8.attn._W_V": {
+   "target_norm": 3.214155435562134,
+   "realised_norm": 3.2143394947052,
+   "ratio": 1.000057265165533
+  },
+  "blocks.8.mlp.W_gate": {
+   "target_norm": 6.295912742614746,
+   "realised_norm": 6.3033857345581055,
+   "ratio": 1.001186959262122
+  },
+  "blocks.8.mlp.W_in": {
+   "target_norm": 6.160338401794434,
+   "realised_norm": 6.167786598205566,
+   "ratio": 1.0012090563740725
+  },
+  "blocks.8.mlp.W_out": {
+   "target_norm": 7.855936050415039,
+   "realised_norm": 7.864298343658447,
+   "ratio": 1.0010644553608563
+  },
+  "blocks.9.attn.W_O": {
+   "target_norm": 5.111248016357422,
+   "realised_norm": 5.112819671630859,
+   "ratio": 1.000307489534534
+  },
+  "blocks.9.attn.W_Q": {
+   "target_norm": 4.681387424468994,
+   "realised_norm": 4.682588577270508,
+   "ratio": 1.000256580516117
+  },
+  "blocks.9.attn._W_K": {
+   "target_norm": 3.531750202178955,
+   "realised_norm": 3.5318922996520996,
+   "ratio": 1.0000402342932002
+  },
+  "blocks.9.attn._W_V": {
+   "target_norm": 3.0735085010528564,
+   "realised_norm": 3.073637008666992,
+   "ratio": 1.0000418113742298
+  },
+  "blocks.9.mlp.W_gate": {
+   "target_norm": 6.282046318054199,
+   "realised_norm": 6.289398193359375,
+   "ratio": 1.0011702994427225
+  },
+  "blocks.9.mlp.W_in": {
+   "target_norm": 6.13079309463501,
+   "realised_norm": 6.13828706741333,
+   "ratio": 1.0012223496475323
+  },
+  "blocks.9.mlp.W_out": {
+   "target_norm": 7.77031135559082,
+   "realised_norm": 7.778466701507568,
+   "ratio": 1.0010495520119513
+  }
+ },
+ "ratio_min": 1.0000312102702198,
+ "ratio_max": 1.0014162331882985,
+ "noise_artifact_sha256": "b47d1c97e107899138380bfdb3cc6c914e0e7791692b49d1a3c603e911e4b87a",
+ "gptq_v1_sha256": "e595f8af1cb47de7f01b42c1b646bdc5f3b076f52d34ec1ed64430e9045b3ae5",
+ "bits": 4
+}

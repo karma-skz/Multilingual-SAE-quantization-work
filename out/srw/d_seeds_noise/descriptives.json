@@ -1,0 +1,68 @@
+{
+ "spearman": {
+  "GPTQ-s2|GPTQ-s3": 0.7155067155067154,
+  "GPTQ-s2|GPTQ-v1": 0.8449328449328449,
+  "GPTQ-s3|GPTQ-v1": 0.6196581196581197
+ },
+ "same_sign_all_gptq": 23,
+ "n_languages": 27,
+ "holm_negative": {
+  "GPTQ-v1": [
+   "eng_Latn",
+   "por_Latn",
+   "sun_Latn"
+  ],
+  "GPTQ-s2": [
+   "eng_Latn",
+   "sun_Latn"
+  ],
+  "GPTQ-s3": [
+   "lao_Laoo",
+   "sun_Latn"
+  ],
+  "NOISE4-n0": [
+   "por_Latn",
+   "spa_Latn",
+   "sun_Latn"
+  ],
+  "NOISE4-n1": [
+   "deu_Latn",
+   "spa_Latn",
+   "zho_Hans"
+  ]
+ },
+ "holm_negative_watch": {
+  "GPTQ-v1": {
+   "eng_Latn": true,
+   "por_Latn": true,
+   "sun_Latn": true
+  },
+  "GPTQ-s2": {
+   "eng_Latn": true,
+   "por_Latn": false,
+   "sun_Latn": true
+  },
+  "GPTQ-s3": {
+   "eng_Latn": false,
+   "por_Latn": false,
+   "sun_Latn": true
+  },
+  "NOISE4-n0": {
+   "eng_Latn": false,
+   "por_Latn": true,
+   "sun_Latn": true
+  },
+  "NOISE4-n1": {
+   "eng_Latn": false,
+   "por_Latn": false,
+   "sun_Latn": false
+  }
+ },
+ "median_gap": {
+  "GPTQ-v1": 0.1258360226469612,
+  "GPTQ-s2": 0.1320306761574396,
+  "GPTQ-s3": 0.1340225853074952,
+  "NOISE4-n0": 0.6011273700783755,
+  "NOISE4-n1": 0.6073869927588271
+ }
+}

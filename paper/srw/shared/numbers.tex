@@ -14,7 +14,7 @@
 \newcommand{\ratioLegacy}{1.54}
 \newcommand{\ratioMatched}{1.36}
 \newcommand{\ratioGptq}{1.22}% median ratio E_INT4/E_FP, language-cluster CI below; NEVER state it without \ratioGptqClearFp and \dEGptq (headline_findings.md section 3)
-% --- E1 additive-like rise of the group effect under GPTQ (2026-12-08; out/srw/e1_amplification/arms_summary.csv, gptq_int4/language_level.csv, gptq_int6; report out/srw/e1_amplification/report.md). CPU re-analysis of ONE GPTQ artifact / one calibration draw; extra seeds and matched weight-noise control NOT run.
+% --- E1 additive-like rise of the group effect under GPTQ (2026-12-08; out/srw/e1_amplification/arms_summary.csv, gptq_int4/language_level.csv, gptq_int6; report out/srw/e1_amplification/report.md). CPU re-analysis of GPTQ-v1 (one calibration draw); two more calibration draws and a norm-matched weight-noise control were run in experiment D (block below).
 \newcommand{\ratioGptqLo}{1.06}% arms_summary.csv gptq_int4 median_ratio language-cluster lo 1.0645
 \newcommand{\ratioGptqHi}{1.33}% same, hi 1.3335
 \newcommand{\dEGptq}{0.022}% arms_summary.csv gptq_int4 median_dE 0.02236 (nats/token; language-cluster CI)
@@ -289,3 +289,19 @@
 \newcommand{\qThreeSunSibZero}{0.12}% sibling_shares.csv FP sun_Latn Sib_zero 0.12
 \newcommand{\qThreeSunEngN}{21}% lid_labels.jsonl FP zero_K64 sun_Latn top-1 label eng_Latn (2 unedited)
 \newcommand{\qThreeRhoBar}{$-0.4$}% decision.json rules.rho_max -0.4 (pre-registered bar for P3.3)
+
+% --- Experiment D (spec 9.4, pre-registered 2026-12-09; report out/srw/d_seeds_noise/report.md; per-state tables out/srw/d_seeds_noise/<state>/aggregates.csv, rules rule_s.json / rule_n.json). Rule S: direction replicates. Rule N: generic perturbation (n0 primary, n1 agrees).
+\newcommand{\dSeedTwoMedianDE}{0.033}% gptq_s2/aggregates.csv median_dE point 0.03281
+\newcommand{\dSeedTwoMedianDELo}{0.015}% same, lang_lo 0.01460
+\newcommand{\dSeedTwoMedianDEHi}{0.078}% same, lang_hi 0.07844
+\newcommand{\dSeedThreeMedianDE}{0.018}% gptq_s3/aggregates.csv median_dE point 0.01759
+\newcommand{\dSeedThreeMedianDELo}{0.011}% same, lang_lo 0.01133
+\newcommand{\dSeedThreeMedianDEHi}{0.075}% same, lang_hi 0.07491
+\newcommand{\dNoiseMedianDE}{0.16}% noise_n0/aggregates.csv median_dE point 0.1635 (= rule_n.json NOISE4-n0 median_dE_noise)
+\newcommand{\dNoiseMedianDELo}{0.05}% rule_n.json NOISE4-n0 noise_ci lo 0.0508
+\newcommand{\dNoiseMedianDEHi}{0.32}% same, hi 0.3199
+\newcommand{\dDeltaMedian}{$-$0.13}% rule_n.json NOISE4-n0 median_delta -0.1259 (mean over GPTQ v1/s2/s3 minus noise)
+\newcommand{\dDeltaMedianLo}{$-$0.25}% same, delta_ci lo -0.2477
+\newcommand{\dDeltaMedianHi}{$-$0.05}% same, delta_ci hi -0.0458
+\newcommand{\dNoiseGap}{0.60}% descriptives.json median_gap NOISE4-n0 0.6011 (L_q - L_FP, nats/token)
+\newcommand{\dGptqGap}{0.13}% descriptives.json median_gap GPTQ-v1/s2/s3 0.126/0.132/0.134

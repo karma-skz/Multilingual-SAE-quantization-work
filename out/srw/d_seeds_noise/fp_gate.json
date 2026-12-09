@@ -1,0 +1,30 @@
+{
+ "passed": true,
+ "per_state": {
+  "GPTQ-v1": {
+   "passed": true,
+   "max_abs_diff": 0.0,
+   "missing": []
+  },
+  "GPTQ-s2": {
+   "passed": true,
+   "max_abs_diff": 0.0,
+   "missing": []
+  },
+  "GPTQ-s3": {
+   "passed": true,
+   "max_abs_diff": 0.0,
+   "missing": []
+  },
+  "NOISE4-n0": {
+   "passed": true,
+   "max_abs_diff": 0.0,
+   "missing": []
+  },
+  "NOISE4-n1": {
+   "passed": true,
+   "max_abs_diff": 0.0,
+   "missing": []
+  }
+ }
+}

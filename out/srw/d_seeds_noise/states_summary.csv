@@ -1,0 +1,6 @@
+state,median_dE,lang_lo,lang_hi,n_up,n_down,holm_up,holm_down,median_ratio,median_gap,median_dE_over_gap,median_ratio_agg
+GPTQ-v1,0.0224,0.0063,0.0693,23,4,18,3,1.223,0.1258,0.191,"(np.float64(1.223), np.float64(1.064), np.float64(1.334))"
+GPTQ-s2,0.0328,0.0146,0.0784,24,3,22,2,1.171,0.132,0.236,"(np.float64(1.171), np.float64(1.108), np.float64(1.287))"
+GPTQ-s3,0.0176,0.0113,0.0749,22,5,17,2,1.142,0.134,0.151,"(np.float64(1.142), np.float64(1.075), np.float64(1.361))"
+NOISE4-n0,0.1635,0.0508,0.3199,22,5,22,3,2.247,0.6011,0.299,"(np.float64(2.247), np.float64(1.522), np.float64(3.236))"
+NOISE4-n1,0.1373,0.0366,0.2826,23,4,22,3,1.708,0.6074,0.259,"(np.float64(1.708), np.float64(1.395), np.float64(2.372))"
