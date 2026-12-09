@@ -123,6 +123,13 @@ def main(argv=None):
     ap.add_argument("--n-boot", type=int, default=10000); ap.add_argument("--seed", type=int, default=0)
     a = ap.parse_args(argv)
     dirs = dict(s.split("=", 1) for s in a.state)
+    for n, d in dirs.items():                                       # Review Focus 1 on the analysis path: the item file each state was analysed from must be of its labelled kind
+        summ = Path(d) / "summary.json"
+        if not summ.exists():
+            raise SystemExit(f"{n}: no summary.json in {d} (run_e1_amplification output expected)")
+        q = Path(json.loads(summ.read_text(encoding="utf-8"))["q"])
+        if (q.parent / "noise_manifest.json").exists() != n.startswith("NOISE4-"):
+            raise SystemExit(f"{n}: its item file {q} is not of the labelled kind (noise_manifest.json {'missing' if n.startswith('NOISE4-') else 'present'})")
     tabs = {n: pd.read_csv(Path(d) / "language_level.csv") for n, d in dirs.items()}
     aggs = {n: pd.read_csv(Path(d) / "aggregates.csv") for n, d in dirs.items()}
     out = Path(a.out); out.mkdir(parents=True, exist_ok=True)

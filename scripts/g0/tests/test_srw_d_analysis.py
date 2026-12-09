@@ -32,6 +32,15 @@ def jitter(center, sd, seed):
     return center + sd * np.random.default_rng(seed).standard_normal(27)
 
 
+def write_state(sd, table, aggregates, noise):
+    """A state directory as run_e1_amplification leaves it, with summary.json pointing to an item file whose directory holds noise_manifest.json iff `noise`."""
+    sd.mkdir(); table.to_csv(sd / "language_level.csv", index=False); aggregates.to_csv(sd / "aggregates.csv", index=False)
+    items = sd / "items"; items.mkdir(); (items / "func_lm_eval_INT4.pt").write_bytes(b"x")
+    if noise:
+        (items / "noise_manifest.json").write_text("{}")
+    (sd / "summary.json").write_text(json.dumps({"q": str(items / "func_lm_eval_INT4.pt")}))
+
+
 class TestRuleS(unittest.TestCase):
     def test_seed_pass(self):
         self.assertTrue(d_analysis.seed_pass(agg(0.02, 0.005, 0.05)))
@@ -156,8 +165,7 @@ class TestMain(unittest.TestCase):
                     "NOISE4-n0": (0.0, (-0.01, 0.01)), "NOISE4-n1": (0.0, (-0.01, 0.01))}
             args = []
             for i, (name, (c, ci)) in enumerate(spec.items()):
-                sd = d / name; sd.mkdir(); tab(jitter(c, 0.004, i)).to_csv(sd / "language_level.csv", index=False)
-                agg(c, *ci).to_csv(sd / "aggregates.csv", index=False); args += ["--state", f"{name}={sd}"]
+                sd = d / name; write_state(sd, tab(jitter(c, 0.004, i)), agg(c, *ci), name.startswith("NOISE4")); args += ["--state", f"{name}={sd}"]
             d_analysis.main(args + ["--e1-language-level", str(d / "e1.csv"), "--out", str(d / "out"), "--n-boot", "500"])
             rs = json.loads((d / "out" / "rule_s.json").read_text()); rn = json.loads((d / "out" / "rule_n.json").read_text())
             self.assertEqual(rs["verdict"], "direction replicates")
@@ -170,12 +178,21 @@ class TestMain(unittest.TestCase):
             bad = tab(np.zeros(27)); bad.loc[0, "E_fp"] += 0.01
             args = []
             for name in ("GPTQ-v1", "GPTQ-s2", "GPTQ-s3", "NOISE4-n0"):
-                sd = d / name; sd.mkdir(); (bad if name == "GPTQ-s2" else e1).to_csv(sd / "language_level.csv", index=False)
-                agg(0.02, 0.005, 0.05).to_csv(sd / "aggregates.csv", index=False); args += ["--state", f"{name}={sd}"]
+                sd = d / name; write_state(sd, bad if name == "GPTQ-s2" else e1, agg(0.02, 0.005, 0.05), name.startswith("NOISE4")); args += ["--state", f"{name}={sd}"]
             with self.assertRaises(SystemExit):
                 d_analysis.main(args + ["--e1-language-level", str(d / "e1.csv"), "--out", str(d / "out"), "--n-boot", "50"])
             self.assertFalse((d / "out" / "rule_s.json").exists())
             self.assertFalse(json.loads((d / "out" / "fp_gate.json").read_text())["passed"])
+
+    def test_main_refuses_a_mislabelled_state(self):
+        for mislabel in ("NOISE4-n0", "GPTQ-s3"):
+            with tempfile.TemporaryDirectory() as d:
+                d = Path(d); e1 = tab(np.zeros(27)); e1.to_csv(d / "e1.csv", index=False); args = []
+                for name in ("GPTQ-v1", "GPTQ-s2", "GPTQ-s3", "NOISE4-n0"):
+                    noise = name.startswith("NOISE4") != (name == mislabel)            # flip the kind of one state's item directory
+                    sd = d / name; write_state(sd, e1, agg(0.02, 0.005, 0.05), noise); args += ["--state", f"{name}={sd}"]
+                with self.assertRaises(SystemExit):
+                    d_analysis.main(args + ["--e1-language-level", str(d / "e1.csv"), "--out", str(d / "out"), "--n-boot", "50"])
 
 
 if __name__ == "__main__":

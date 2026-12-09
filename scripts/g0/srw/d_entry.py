@@ -16,6 +16,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 WANDB_PROJECT = "anlp-project"
 STATE_RE = re.compile(r"^(GPTQ-(v1|s2|s3)|NOISE4-n\d+)$")
+V1_POOL_SHA256 = "543234593913c4434b42bac71de8231618afbd5a035f248c1e13d284f73dd816"   # reports/gptq_extension/calibration_freeze.json pool_sha256 (the frozen v1 pool)
 NOISE_KEYS = ("seed", "ratio_min", "ratio_max", "noise_artifact_sha256", "gptq_v1_sha256")
 
 
@@ -58,6 +59,13 @@ def main(argv=None, run=None, wandb_start=None):
     if not is_noise and noise is not None:
         raise SystemExit(f"{own.d_state}: {out} holds noise_manifest.json: the weights applied were the noise state")
     w = _json(out / "weights_manifest.json") or {}
+    pool = w.get("pool_sha256")
+    if own.d_state.startswith("GPTQ-s") and pool == V1_POOL_SHA256:
+        raise SystemExit(f"{own.d_state}: the artifact was built from the v1 calibration pool (check CAL_FREEZE / CAL_TEXT / GPTQ_FREEZE)")
+    if (own.d_state == "GPTQ-v1" or is_noise) and pool != V1_POOL_SHA256:
+        raise SystemExit(f"{own.d_state}: expected the v1 calibration pool, got {pool}")
+    if is_noise and noise.get("seed") != int(own.d_state.split("-n")[1]):
+        raise SystemExit(f"{own.d_state}: the noise manifest has seed {noise.get('seed')}")
     meta = {"state": own.d_state, "spec": "9.4", "commit": ent.commit, "job": os.environ.get("SLURM_JOB_ID"), "argv": argv, "seconds": time.time() - t0,
             "item_files_sha256": {f.name: _sha(f) for f in sorted(out.glob("func_lm_*.pt"))},
             "weights": {k: w.get(k) for k in ("method", "pool_sha256", "calibration_freeze_sha256", "gptq_freeze_sha256", "artifact_sha256")},
