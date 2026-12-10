@@ -312,3 +312,30 @@
 \newcommand{\qOneFvuTokSp}{0.974}% q1_fvu/predictor_corr_INT4.csv fvu vs tok_per_sent Spearman 0.97375 (n=27, across languages)
 \newcommand{\qOneFvuRmsSp}{$-0.987$}% q1_fvu/predictor_corr_INT4.csv fvu vs rms_norm Spearman -0.98718
 \newcommand{\qOneVifMax}{57.4}% q1_fvu/vif_INT4.csv largest VIF (rms_norm) 57.377; fvu 40.2, tok_per_sent 28.2; pre-stated limit 10 (q1_fvu/report.md)
+
+% --- EACL long paper additions (2026-12-10; recomputed with python3 -I from the files named) ---
+\newcommand{\qOneGroupClLoPct}{1.0}% out/srw/q1_restoration/restoration_macro.csv INT4 group cl_lo 0.010151 (language-cluster 95% CI of the K64 group restoration share; percent of the INT4 gap)
+\newcommand{\qOneGroupClHiPct}{3.3}% same row cl_hi 0.032772
+\newcommand{\qOneFullClLoPct}{38.4}% out/srw/q1_restoration/restoration_macro.csv INT4 full cl_lo 0.383635 (whole layer-12 residual, language-cluster)
+\newcommand{\qOneFullClHiPct}{44.3}% same row cl_hi 0.443014
+\newcommand{\dNoiseOneMedianDE}{0.14}% out/srw/d_seeds_noise/rule_n.json NOISE4-n1 median_dE_noise 0.13727 (replication noise draw)
+\newcommand{\dNoiseOneMedianDELo}{0.04}% same, noise_ci lo 0.03655
+\newcommand{\dNoiseOneMedianDEHi}{0.28}% same, noise_ci hi 0.28263
+\newcommand{\dSameSignN}{23}% out/srw/d_seeds_noise/descriptives.json same_sign_all_gptq 23 (languages, of 27, with the same dE sign in GPTQ v1, s2, s3)
+\newcommand{\dSpearmanMin}{0.62}% descriptives.json spearman GPTQ-s3|GPTQ-v1 0.61966 (smallest pairwise per-language Spearman of dE between GPTQ draws)
+\newcommand{\dSpearmanMax}{0.84}% descriptives.json spearman GPTQ-s2|GPTQ-v1 0.84493 (largest)
+\newcommand{\engOneMinusdEClean}{$-$0.015}% out/srw/eng1041/variants.csv controls=clean variant=minus dE -0.015111 (pre-registered primary: 63 features, clean control draws 0 and 3)
+\newcommand{\engOneMinusdECleanLo}{$-$0.023}% same row dE_lo -0.023307
+\newcommand{\engOneMinusdECleanHi}{$-$0.007}% same row dE_hi -0.007451
+\newcommand{\engOneAloneFp}{0.0016}% out/srw/eng1041/single_feature.csv eng_Latn S_fp 0.0016158 (loss rise from ablating feature 1041 alone on English, nats/token)
+\newcommand{\dPriorS}{0.6}% docs/superpowers/plans/2026-12-08-q1-q2-q3-experiment-specs.md section 9.4 'Prior': rule S direction replicates 0.6 (recorded before data)
+\newcommand{\dPriorN}{0.45}% same section: rule N generic perturbation 0.45
+\newcommand{\jFivePrior}{0.20}% same file section 9.3 'Prior': 'not carried' 0.20 (recorded before data)
+\newcommand{\qOnePredHolds}{16}% out/srw/q1_decision/decision.json predictions: 16 of 17 entries true (only P_E_group_minus_nm64_le_0.01 false)
+\newcommand{\qOnePredTotal}{17}% same, number of entries in predictions
+\newcommand{\dPerGapNoiseZero}{0.30}% out/srw/d_seeds_noise/states_summary.csv NOISE4-n0 median_dE_over_gap 0.299 (median over languages of dE / loss gap; descriptive, not pre-registered, no interval)
+\newcommand{\dPerGapNoiseOne}{0.26}% same file NOISE4-n1 median_dE_over_gap 0.259
+\newcommand{\dPerGapGptqMin}{0.15}% same file GPTQ-s3 median_dE_over_gap 0.151 (smallest of the three GPTQ draws)
+\newcommand{\dPerGapGptqMax}{0.24}% same file GPTQ-s2 median_dE_over_gap 0.236 (largest; GPTQ-v1 0.191)
+\newcommand{\dPersistAllDraws}{27/27}% out/srw/d_seeds_noise/gptq_{v1,s2,s3}/language_level.csv: languages with E_q_lo > 0 = 27 of 27 in each of the three GPTQ draws (computed 2026-12-10)
+\newcommand{\jFivePriorCarried}{0.45}% docs/superpowers/plans/2026-12-08-q1-q2-q3-experiment-specs.md spec 9.3 prior line: carried 0.45, shared 0.25, not carried 0.20, inconclusive 0.10
