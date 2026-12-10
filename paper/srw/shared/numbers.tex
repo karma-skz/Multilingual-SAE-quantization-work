@@ -348,3 +348,72 @@
 \newcommand{\qOneFullLooMinPct}{40.7}% restoration_by_language.csv INT4 config full: leave-one-language-out min 0.40750 (dropping tam_Taml)
 \newcommand{\qOneFullLooMaxPct}{42.0}% same, max 0.41983 (dropping por_Latn)
 \newcommand{\qOneFullRestPct}{58.6}% 100 - \qOneFullPct (41.4): share of the INT4 gap left after restoring the full-precision layer-12 residual
+
+% --- EACL long, round 5 (2026-12-10): reviewer fixes; computed by a script (python -I) from the files named; GPTQ v1 unless stated; exploratory
+% A. Size of the removal edit (reports/gptq_extension/results/stage3/analysis_gptq_eval/effects_by_language.csv; norm_ratio = mean ||x'-x||/||x||; means over 27 languages)
+\newcommand{\rmNormGrpFp}{0.134}% effects_by_language.csv precision FP mean norm_ratio_group 0.13387
+\newcommand{\rmNormCtrlFp}{0.121}% same, FP mean norm_ratio_control 0.12079 (ratio group/control 1.108)
+\newcommand{\rmNormGrpGtFp}{23}% same, FP: languages (of 27) with norm_ratio_group > norm_ratio_control
+\newcommand{\rmHarmCtrlFp}{0.026}% same, FP mean harm_control 0.02583 (mean harm_group 0.72951; difference 0.70368)
+\newcommand{\rmHarmRatioFp}{28}% same, FP mean harm_group / mean harm_control 28.247
+\newcommand{\rmNormGrpFour}{0.131}% effects_by_language.csv precision INT4 mean norm_ratio_group 0.13143
+\newcommand{\rmNormCtrlFour}{0.120}% same, INT4 mean norm_ratio_control 0.11985 (ratio group/control 1.097)
+\newcommand{\rmNormGrpGtFour}{20}% same, INT4: languages (of 27) with norm_ratio_group > norm_ratio_control
+\newcommand{\rmHarmCtrlFour}{0.030}% same, INT4 mean harm_control 0.03032 (mean harm_group 0.80963; difference 0.77931)
+% B. Off-target removal harm (reports/gptq_extension/results/stage3/analysis_gptq_eval/analysis.json off_target[precision][group][text]: raw harm point and lo, not minus control; the 26 other-language groups)
+\newcommand{\offTgtEngFp}{0.018}% analysis.json off_target FP, text eng_Latn: mean point over 26 groups 0.01836
+\newcommand{\offTgtEngFour}{0.019}% analysis.json off_target INT4, text eng_Latn: mean point over 26 groups 0.01938
+\newcommand{\offTgtEngPos}{23}% same, text eng_Latn: groups with lo > 0, 23 of 26 at INT4 (23 at FP)
+\newcommand{\offTgtHinFp}{0.023}% analysis.json off_target FP, text hin_Deva: mean point over 26 groups 0.02333
+\newcommand{\offTgtHinFour}{0.027}% analysis.json off_target INT4, text hin_Deva: mean point over 26 groups 0.02720
+\newcommand{\offTgtHinPos}{25}% same, text hin_Deva: groups with lo > 0, 25 of 26 at INT4 (25 at FP)
+% C. Removal K-sweep (reports/gptq_extension/results/stage3/analysis_gptq_eval/families.csv families E_K16/E_K64/E_all, mean harm over 27 languages)
+\newcommand{\kSixteenFp}{0.615}% families.csv FP E_K16 0.61535
+\newcommand{\kAllFp}{0.772}% families.csv FP E_all 0.77244
+\newcommand{\kSixteenFour}{0.681}% families.csv INT4 E_K16 0.68055
+\newcommand{\kSixtyFourFour}{0.779}% families.csv INT4 E_K64 0.77931
+\newcommand{\kAllFour}{0.847}% families.csv INT4 E_all 0.84705
+\newcommand{\kAllMin}{73}% reports/functional_validation/groups_manifest.json groups[l][all] size, minimum (por_Latn)
+\newcommand{\kAllMax}{1,719}% same, maximum (eng_Latn)
+% E. Per-language INT4 loss gap vs resource tier (out/srw/q1_followup/per_language_inputs.csv gap_int4; tiers reports/g0/phase1_languages.json)
+\newcommand{\tierGapHigh}{0.128}% median gap_int4 over the 9 high-tier languages 0.12788 (nats/token)
+\newcommand{\tierGapMid}{0.133}% median gap_int4 over the 9 mid-tier languages 0.13324 (nats/token)
+\newcommand{\tierGapLow}{0.117}% median gap_int4 over the 9 low-tier languages 0.11740 (nats/token)
+\newcommand{\tierGapRho}{$-$0.076}% Spearman of gap_int4 vs tier (high 0, mid 1, low 2) -0.07571
+\newcommand{\tierGapP}{0.72}% two-sided permutation p, 10,000 permutations of the tier labels, numpy default_rng(0): 0.7196
+\newcommand{\gapMin}{0.066}% gap_int4 minimum 0.06602 (eng_Latn)
+\newcommand{\gapMax}{0.192}% gap_int4 maximum 0.19162 (hau_Latn)
+% F. Restoration share of the K64 group (out/srw/q1_restoration/restoration_by_language.csv, INT4, config group; mean = \qOneGroupPct)
+\newcommand{\qOneGroupMedianPct}{1.2}% median of per-language share 0.01233
+\newcommand{\qOneGroupPooledPct}{2.1}% sum(rec)/sum(gap) 0.02071 (ratio of sums; the reported mean of ratios is 0.01973)
+% G. Patch sizes vs captured energy (out/srw/q1_followup/share_per_r2_macro.csv; energy = |patch|^2/|dx|^2, r2 = 1 - |dx - patch|^2/|dx|^2)
+\newcommand{\qOneCodeNormSq}{0.66}% config all, energy 0.66325 (r2 0.00218 = \qOneAllRsq)
+\newcommand{\qOneErrNormSq}{0.998}% config error, energy 0.99782
+\newcommand{\qOneGroupPerRsq}{6.0}% config group share_per_r2 5.9787
+\newcommand{\qOneNmPerRsq}{1.2}% config nm64 share_per_r2 1.2121
+% H. Belebele accuracy (reports/gptq_extension/results/stage3/analysis_gptq_mc/accuracy.csv, acc_none; INT4 mean = \belGptq)
+\newcommand{\belNLang}{18}% languages in accuracy.csv (385 items each)
+\newcommand{\belFpAcc}{42.6}% FP mean acc_none 0.42569 (percent; chance 25)
+\newcommand{\belFpAccMin}{33.8}% FP minimum 0.33766 (kan_Knda); 18 of 18 above 25%
+\newcommand{\belFpAccMax}{54.8}% FP maximum 0.54805 (eng_Latn)
+\newcommand{\belFourAccMin}{24.4}% INT4 minimum 0.24416 (kan_Knda); 17 of 18 above 25%
+% I. Design constants (code defaults and frozen configs; file:line given)
+\newcommand{\nSupported}{10,946}% reports/phase1_results.md ('of 10,946 supported, 8,086 selective, 2,860 controls'); = \nSelective + \nCtrlPool
+\newcommand{\selCutoff}{1.83}% reports/phase1_results.md ('null cutoff of S 1.83'); 95th percentile of S over supported features after shuffling sentence-language labels
+\newcommand{\nShuffles}{50}% scripts/g0/phase1_run.py:166 selectivity_report default n_perm=50 (q=0.95)
+\newcommand{\nStabDraws}{100}% same line, n_boot=100 resamples of 90% of sentences (frac=0.9)
+\newcommand{\nStabNeed}{80}% same line, min_stable_frac=0.8 of n_boot
+\newcommand{\minPosTok}{50}% same line, min_pos=50 active tokens at the peak language
+\newcommand{\gptqDamp}{0.01}% reports/gptq_extension/freeze.json gptq_config percdamp (also: blocksize 128, actorder false, sym true, groupsize -1, mse false)
+\newcommand{\gptqBlock}{128}% same, blocksize
+\newcommand{\calTokLang}{8,192}% reports/gptq_extension/calibration_freeze.json parameters budget_tokens_per_language
+\newcommand{\calTokTotal}{221,184}% same, total_tokens (= sum of n_used over passages)
+\newcommand{\calPassages}{1,810}% same, passages over 27 languages (64-73 per language)
+\newcommand{\calSeqLen}{128}% same, parameters max_len (content tokens per passage, BOS prepended)
+\newcommand{\drawJaccardMax}{0.022}% out/srw/d_seeds_noise/pool_overlap.csv maximum article Jaccard between draws v1/s2/s3 0.0224
+\newcommand{\ridgeC}{0.01}% out/srw/job_meta/srw-q2-full-120403/fit_diagnostics.json chosen_c global (per language: 1.0 in 17, 0.1 in 10); lambda = c tr(Czz)/d, 5-fold CV on dev
+% D. Activation survival (corr > 0.9) at GPTQ INT4 for the K64 groups vs activity-matched controls (HF karma-skz/always-late-artifacts runs/gptq-extension/stage1/gptq-p1-mask/eq/survival.pt, sha256 81b2a740...444d as in runs/gptq-extension/MANIFEST-part1.sha256; groups/controls reports/functional_validation/groups_manifest.json; active = FP firing rate >= 0.001)
+% check: reproduces \survGptq (30.5): mean over 27 languages of the share of active features with corr > 0.9, 0.30509
+\newcommand{\survKGroup}{63.5}% K64 group (first 64 of groups[l][all]): mean over 27 languages 0.63484
+\newcommand{\survKCtrl}{49.4}% activity-matched K64 controls, mean of 5 draws per language, then over languages 0.49398
+\newcommand{\survKGroupGt}{23}% languages (of 27) where the group share exceeds the control share (median difference 14.4 points)
