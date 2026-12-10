@@ -305,3 +305,10 @@
 \newcommand{\dDeltaMedianHi}{$-$0.05}% same, delta_ci hi -0.0458
 \newcommand{\dNoiseGap}{0.60}% descriptives.json median_gap NOISE4-n0 0.6011 (L_q - L_FP, nats/token)
 \newcommand{\dGptqGap}{0.13}% descriptives.json median_gap GPTQ-v1/s2/s3 0.126/0.132/0.134
+
+% --- Appendix: per-language fidelity of the Gemma Scope layer-12 SAE (added 2026-12-10); FP-state values, descriptive ---
+\newcommand{\qOneFvuMin}{0.0829}% q1_fvu/cross_language.csv INT4 row eng_Latn fvu 0.082915 (minimum over 27 languages; FP value from fidelity.csv)
+\newcommand{\qOneFvuMax}{0.239}% q1_fvu/cross_language.csv INT4 row lao_Laoo fvu 0.239287 (maximum over 27 languages)
+\newcommand{\qOneFvuTokSp}{0.974}% q1_fvu/predictor_corr_INT4.csv fvu vs tok_per_sent Spearman 0.97375 (n=27, across languages)
+\newcommand{\qOneFvuRmsSp}{$-0.987$}% q1_fvu/predictor_corr_INT4.csv fvu vs rms_norm Spearman -0.98718
+\newcommand{\qOneVifMax}{57.4}% q1_fvu/vif_INT4.csv largest VIF (rms_norm) 57.377; fvu 40.2, tok_per_sent 28.2; pre-stated limit 10 (q1_fvu/report.md)
