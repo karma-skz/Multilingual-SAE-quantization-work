@@ -1,0 +1,4 @@
+agent: Claude Opus 5.5 (coordinator) with Sonnet subagents
+acquired_utc: 2026-12-10T06:45:41Z
+expires_utc: 2026-12-10T09:45:41Z
+task: EACL long paper reviewer round 5 (items 1-14) and plan for new runs
