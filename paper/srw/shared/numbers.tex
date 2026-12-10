@@ -339,3 +339,12 @@
 \newcommand{\dPerGapGptqMax}{0.24}% same file GPTQ-s2 median_dE_over_gap 0.236 (largest; GPTQ-v1 0.191)
 \newcommand{\dPersistAllDraws}{27/27}% out/srw/d_seeds_noise/gptq_{v1,s2,s3}/language_level.csv: languages with E_q_lo > 0 = 27 of 27 in each of the three GPTQ draws (computed 2026-12-10)
 \newcommand{\jFivePriorCarried}{0.45}% docs/superpowers/plans/2026-12-08-q1-q2-q3-experiment-specs.md spec 9.3 prior line: carried 0.45, shared 0.25, not carried 0.20, inconclusive 0.10
+% --- EACL long, round 4 (2026-12-10): size-matched subspace and leave-one-language-out (exploratory), recomputed with python3 -I
+\newcommand{\qTwoOracleLangKSixtyFourPct}{18.8}% out/srw/q2_lowrank restoration_macro.csv oracle_lang_k64 0.18809 (percent of the INT4 gap; same quantity as \qTwoOracleLangKSixtyFour)
+\newcommand{\qOneGroupLooMinPct}{1.6}% out/srw/q1_restoration/restoration_by_language.csv INT4 config group: mean share leaving one language out, min 0.01581 (dropping yor_Latn)
+\newcommand{\qOneGroupLooMaxPct}{2.1}% same, max 0.02073 (dropping kan_Knda)
+\newcommand{\qOneELooMinPts}{0.73}% group minus nm64 per language (same file), leave-one-language-out min 0.007343 (dropping yor_Latn); equals out/srw/q1_followup/cluster_contrasts.csv group-nm64mean loo_min
+\newcommand{\qOneELooMaxPts}{1.26}% same, max 0.012554 (dropping tam_Taml); equals cluster_contrasts.csv loo_max
+\newcommand{\qOneFullLooMinPct}{40.7}% restoration_by_language.csv INT4 config full: leave-one-language-out min 0.40750 (dropping tam_Taml)
+\newcommand{\qOneFullLooMaxPct}{42.0}% same, max 0.41983 (dropping por_Latn)
+\newcommand{\qOneFullRestPct}{58.6}% 100 - \qOneFullPct (41.4): share of the INT4 gap left after restoring the full-precision layer-12 residual
