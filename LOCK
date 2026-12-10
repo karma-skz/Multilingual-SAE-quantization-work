@@ -1,0 +1,4 @@
+agent: Claude Opus 5.5 (th4kur machine)
+acquired_utc: 2026-12-10T11:54:27Z
+expires_utc: 2026-12-10T14:54:27Z
+task: EACL long: AC fixes 2,3,5,6 (wording), naacl-long same sentences, re-review (arena + ARS)
