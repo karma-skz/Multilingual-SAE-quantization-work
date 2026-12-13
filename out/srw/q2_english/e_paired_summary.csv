@@ -1,0 +1,13 @@
+subspace,contrast,languages,n_languages,mean_diff,ci_lo,ci_hi,n_languages_k64_larger
+V1,k64_minus_ctrl_original,all_27,27,-0.0154647,-0.0466404,0.0171056,2
+V1,k64_minus_ctrl_original,excluding_eng_jpn,25,-0.0159675,-0.0203587,-0.0119501,1
+V1,k64trimmed_minus_ctrl_redrawn,all_27,27,-0.0112014,-0.0187501,-8.70196e-05,2
+V1,k64trimmed_minus_ctrl_redrawn,excluding_eng_jpn,25,-0.0159675,-0.0203587,-0.0119501,1
+V8,k64_minus_ctrl_original,all_27,27,-0.0375947,-0.0572671,-0.0148465,5
+V8,k64_minus_ctrl_original,excluding_eng_jpn,25,-0.0375654,-0.0570592,-0.0167256,4
+V8,k64trimmed_minus_ctrl_redrawn,all_27,27,-0.0372923,-0.0558455,-0.0156803,5
+V8,k64trimmed_minus_ctrl_redrawn,excluding_eng_jpn,25,-0.0375654,-0.0570592,-0.0167256,4
+V64,k64_minus_ctrl_original,all_27,27,-0.032999,-0.0416584,-0.0240462,2
+V64,k64_minus_ctrl_original,excluding_eng_jpn,25,-0.0344206,-0.0427344,-0.0270806,1
+V64,k64trimmed_minus_ctrl_redrawn,all_27,27,-0.0330471,-0.041616,-0.024136,2
+V64,k64trimmed_minus_ctrl_redrawn,excluding_eng_jpn,25,-0.0344206,-0.0427344,-0.0270806,1

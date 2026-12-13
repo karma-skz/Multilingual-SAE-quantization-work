@@ -1,0 +1,27 @@
+{
+ "chosen_c": {
+  "global": 0.1,
+  "eng_Latn": 1.0,
+  "por_Latn": 1.0,
+  "hin_Deva": 1.0
+ },
+ "cv_heldout_r2_ridge": {
+  "global": 0.1044179069231781,
+  "eng_Latn": 0.09860935793820946,
+  "por_Latn": 0.09222688557711245,
+  "hin_Deva": 0.10601963706449713
+ },
+ "cv_mean_only_r2": {
+  "global": 0.016119974478371102,
+  "eng_Latn": 0.019381030791133624,
+  "por_Latn": 0.01805185413064825,
+  "hin_Deva": 0.017298277402187034
+ },
+ "rows_per_language": {
+  "eng_Latn": 7698,
+  "por_Latn": 9446,
+  "hin_Deva": 14375
+ },
+ "max_rss_gb": 18.52878,
+ "seconds": 213.76387906074524
+}

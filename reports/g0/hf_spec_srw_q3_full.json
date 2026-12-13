@@ -1,0 +1,3 @@
+{"sources": [{"local": "out/phase1/srw-q3-full-20261208", "repo": "srw/q3_full_120404",
+  "include": ["*.json", "*.jsonl", "*.csv", "*.log", "analysis/*"],
+  "exclude": ["wandb/*", "gen_parts/*"]}]}

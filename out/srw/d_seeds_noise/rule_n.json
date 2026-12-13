@@ -1,0 +1,46 @@
+{
+ "NOISE4-n0": {
+  "gptq_states": [
+   "GPTQ-s2",
+   "GPTQ-s3",
+   "GPTQ-v1"
+  ],
+  "n_languages": 27,
+  "n_boot": 10000,
+  "seed": 0,
+  "median_delta": -0.12587987908985004,
+  "delta_ci": [
+   -0.247664887576436,
+   -0.0458051036172967
+  ],
+  "median_dE_noise": 0.1634663477476636,
+  "noise_ci": [
+   0.0507549201416578,
+   0.3198833460364074
+  ],
+  "median_dE_gptq_mean": 0.023740920943095902,
+  "verdict": "generic perturbation"
+ },
+ "NOISE4-n1": {
+  "gptq_states": [
+   "GPTQ-s2",
+   "GPTQ-s3",
+   "GPTQ-v1"
+  ],
+  "n_languages": 27,
+  "n_boot": 10000,
+  "seed": 0,
+  "median_delta": -0.0962379549388592,
+  "delta_ci": [
+   -0.18615358732464032,
+   -0.0311135896656576
+  ],
+  "median_dE_noise": 0.1372700544497921,
+  "noise_ci": [
+   0.0365530726119341,
+   0.282632964770281
+  ],
+  "median_dE_gptq_mean": 0.023740920943095902,
+  "verdict": "generic perturbation"
+ }
+}

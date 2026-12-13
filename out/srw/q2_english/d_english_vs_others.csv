@@ -1,0 +1,4 @@
+statistic,eng_point,eng_feature_bootstrap_lo,eng_feature_bootstrap_hi,other26_min,other26_median,other26_max,eng_rank_ascending_of_27
+ratio_own_over_other,2.96444,2.70432,3.32232,3.04507,4.24714,5.97402,1
+share_mass_other_langs,0.841358,0.800252,0.876686,0.746576,0.854579,0.896387,13
+n_other_langs_at_half_own_rate,7.5625,6.28125,8.90625,2.48438,5.09375,9.1875,22

@@ -1,0 +1,3 @@
+{"sources": [{"local": "out/phase1/srw-q2-full-20261208", "repo": "srw/q2_full_120403",
+  "include": ["gates.json", "meta_q2.json", "stages.json", "weights_manifest.json", "fit_diagnostics.json", "fvu_FP.json", "q2_fits.pt", "restore_*.pt", "gpu_mem.log"],
+  "exclude": ["q2_ridge_full.pt"]}]}

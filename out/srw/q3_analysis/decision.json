@@ -1,0 +1,132 @@
+{
+ "outcome": "not_supported",
+ "holds": {
+  "P3.1": true,
+  "P3.2": false,
+  "P3.3": false
+ },
+ "rules_sha256": "962c8a66c11eb67afa01fbc6679a53f7e9ba22d5a4ec053414b3c975fb8ff350",
+ "contrasts": {
+  "P3.1": {
+   "point": 0.2127777777777778,
+   "lo": 0.16351851851851854,
+   "hi": 0.26315277777777785,
+   "p": 0.0009995002498750624,
+   "p_holm": 0.0029985007496251873
+  },
+  "P3.2": {
+   "point": -0.01111111111111111,
+   "lo": -0.04555555555555556,
+   "hi": 0.02222222222222222,
+   "p": 0.5427286356821589,
+   "p_holm": 1.0
+  },
+  "P3.3": {
+   "point": -0.12793537135767033,
+   "lo": -0.4869248568030682,
+   "hi": 0.29060157477504445,
+   "p": 0.9245377311344328,
+   "p_holm": 1.0
+  }
+ },
+ "validity": {
+  "n_languages": 27,
+  "n_positive_holm": 13,
+  "behavioural_effect": false,
+  "flagged_x_gt_0_2": [
+   "eng_Latn",
+   "por_Latn",
+   "spa_Latn",
+   "zho_Hans",
+   "kor_Hang",
+   "amh_Ethi",
+   "lao_Laoo",
+   "deu_Latn",
+   "fra_Latn",
+   "ibo_Latn"
+  ],
+  "spearman_x_fp_vs_E_fp": 0.8693130176242893
+ },
+ "shows": {
+  "eng_Latn": true,
+  "por_Latn": true,
+  "sun_Latn": true,
+  "spa_Latn": true,
+  "rus_Cyrl": true,
+  "zho_Hans": true,
+  "jpn_Jpan": true,
+  "kor_Hang": true,
+  "hin_Deva": true,
+  "ben_Beng": true,
+  "tam_Taml": false,
+  "tur_Latn": false,
+  "vie_Latn": true,
+  "ind_Latn": false,
+  "tha_Thai": false,
+  "ukr_Cyrl": false,
+  "tel_Telu": false,
+  "yor_Latn": true,
+  "amh_Ethi": true,
+  "khm_Khmr": false,
+  "lao_Laoo": true,
+  "deu_Latn": true,
+  "fra_Latn": true,
+  "pol_Latn": true,
+  "kan_Knda": false,
+  "ibo_Latn": true,
+  "hau_Latn": true
+ },
+ "sensitivity_outcomes": {
+  "primary": "not_supported",
+  "confident": "not_supported",
+  "no_degenerate": "not_supported",
+  "gold_filtered": "not_supported"
+ },
+ "rules": {
+  "alpha": 0.05,
+  "n_boot": 2000,
+  "seed": 3,
+  "rho_max": -0.4,
+  "flag_x": 0.2,
+  "min_positive_languages": 20,
+  "gold_min_accuracy": 0.9,
+  "group_cond": "zero_K64",
+  "control_conds": [
+   "ctrl0",
+   "ctrl1",
+   "ctrl2"
+  ],
+  "baseline_state": "FP",
+  "quant_state": "INT4"
+ },
+ "n_prompts": 100,
+ "languages": [
+  "eng_Latn",
+  "por_Latn",
+  "sun_Latn",
+  "spa_Latn",
+  "rus_Cyrl",
+  "zho_Hans",
+  "jpn_Jpan",
+  "kor_Hang",
+  "hin_Deva",
+  "ben_Beng",
+  "tam_Taml",
+  "tur_Latn",
+  "vie_Latn",
+  "ind_Latn",
+  "tha_Thai",
+  "ukr_Cyrl",
+  "tel_Telu",
+  "yor_Latn",
+  "amh_Ethi",
+  "khm_Khmr",
+  "lao_Laoo",
+  "deu_Latn",
+  "fra_Latn",
+  "pol_Latn",
+  "kan_Knda",
+  "ibo_Latn",
+  "hau_Latn"
+ ]
+}

@@ -1,0 +1,37 @@
+{
+ "rule": "spec 9.3",
+ "primary": {
+  "variant": "minus",
+  "controls": "clean",
+  "verdict": "not carried by 1041"
+ },
+ "L": {
+  "fp": {
+   "point": 3.45072418551863,
+   "lo": 3.3617603104228,
+   "hi": 3.5420348680368936
+  },
+  "q": {
+   "point": 3.516747579226225,
+   "lo": 3.4287419215478767,
+   "hi": 3.60673180045864
+  }
+ },
+ "n_sentences": 300,
+ "n_tokens": 8117,
+ "n_boot": 10000,
+ "seed": 0,
+ "single_feature_summary": {
+  "eng_rank_S_fp": 1,
+  "n_languages": 27,
+  "n_ge_half_eng": 4
+ },
+ "secondary": {
+  "clean/minus": "not carried by 1041",
+  "clean/repl": "not carried by 1041",
+  "e1/minus": "not carried by 1041",
+  "e1/repl": "not carried by 1041",
+  "all/minus": "not carried by 1041",
+  "all/repl": "not carried by 1041"
+ }
+}

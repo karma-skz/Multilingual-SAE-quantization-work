@@ -1,0 +1,9 @@
+prediction,observed,range_lo,range_hi,within
+"share(mean_global) in [0.02, 0.05]",0.025300140341260532,0.02,0.05,True
+"share(rrr_global_k8) in [0.1, 0.2]",0.022697571627837993,0.1,0.2,False
+"share(rrr_lang_k8) in [0.15, 0.3]",0.04961692360927489,0.15,0.3,False
+"share(rrr_lang_k2) in [0.1, 0.2]",0.03413688805963188,0.1,0.2,False
+"share(k64span) in [-inf, 0.05]",0.0800455922978463,,0.05,False
+share(mean_lang) >= share(mean_global),0.008757253027708606,0.0,,True
+share(rrr_lang_k2) - share(rrr_global_k2) >= 0.03,0.015157152369269043,0.03,,False
+share(k64span) <= share(ctrlspan_mean),0.015322683114507032,,0.0,False

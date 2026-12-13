@@ -1,0 +1,12 @@
+{
+ "_note": "Experiment D (spec 9.4): artifact freeze of GPTQ-s3; calibration = calibration_freeze_s3.json (salt gptq-calibration-v1-seed3); artifact_sha256 recorded by the full job 121980 (srw-d-s3-full-20261209, gnode087, RECORD=1)",
+ "calibration": {
+  "freeze_file_sha256": "f8c2770e4d572763044b1a6797b7da4485f1c3f4b2fd8c039e23f576127d397c",
+  "pool_sha256": "ea60e3e6d9697a752d1aa3e853a1da00a4c6aa27c8cf327fcfe220dea6b4b7cf"
+ },
+ "artifact_sha256": {
+  "gptq": {
+   "4": "ca4fa1175fa9c10865ac51d1e3ffc56af4c4d63d14a326d3096c00b51fcd7f9b"
+  }
+ }
+}

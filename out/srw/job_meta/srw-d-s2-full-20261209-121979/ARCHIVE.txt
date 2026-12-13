@@ -1,0 +1,5 @@
+hf_prefix srw/d_gptq_s2_121979/
+hf_commit 173f4001cf7316f15ff42c62cf45bf695f648e4e
+hf_manifest_sha256 73cc009041ac09aa8b1800f13de713a52b7953a87a9803f67956b0105b86dd28
+wandb 2fb7ed1b
+snapshot repo_srw_20261209l

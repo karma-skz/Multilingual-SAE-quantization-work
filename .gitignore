@@ -1,0 +1,56 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# Data & model weights (large, not committed)
+data/*
+!data/.gitkeep
+*.safetensors
+*.bin
+*.npz
+*.pt
+*.ckpt
+hf_cache/
+.cache/
+
+# Notebook checkpoints
+.ipynb_checkpoints/
+
+# OS / editor
+.DS_Store
+*.swp
+
+# Results that are large/binary (keep small CSV/JSON/MD logs, ignore raw arrays)
+reports/*.npy
+reports/raw/
+*.tar.gz
+*.zip
+
+wandb/
+reports/_gpu_equiv_check.json
+
+# LaTeX build artifacts
+*.aux
+*.bbl
+*.blg
+*.log
+*.out
+*.nav
+*.snm
+*.toc
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+
+# Handoff (local only)
+HANDOFF.md
+
+# Env files with secrets
+*.env
+.env
+
+# local per-session overrides
+SESSIONINSTRUCTIONS.md

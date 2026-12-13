@@ -1,0 +1,124 @@
+{
+ "G-MANIFEST": {
+  "ok": true,
+  "abort": true,
+  "detail": {
+   "manifest_source_sha256": "2f0422c2c4c4fdeae9024b8afa9c0b68a2baca926f0df5a16aac838e5a0db3f6",
+   "selectivity_sha256": "2f0422c2c4c4fdeae9024b8afa9c0b68a2baca926f0df5a16aac838e5a0db3f6"
+  }
+ },
+ "G-DISJ": {
+  "ok": true,
+  "abort": true,
+  "detail": {
+   "ok": true,
+   "overlaps": {}
+  }
+ },
+ "G-ART": {
+  "ok": true,
+  "abort": true,
+  "detail": {
+   "ok": true,
+   "sha256": "e595f8af1cb47de7f01b42c1b646bdc5f3b076f52d34ec1ed64430e9045b3ae5"
+  }
+ },
+ "G-SPLIT": {
+  "ok": true,
+  "abort": true,
+  "detail": {
+   "split_equals_full": true,
+   "scale_one_identity": true,
+   "donor_self_identity": true,
+   "sham_identity": true
+  }
+ },
+ "G-HOOK": {
+  "ok": true,
+  "abort": true,
+  "detail": {
+   "ok": true,
+   "hook": "blocks.12.hook_resid_post"
+  }
+ },
+ "G-THR": {
+  "ok": true,
+  "abort": true,
+  "detail": {
+   "ok": true,
+   "n_features": 16384,
+   "n_active_checked": 35881
+  }
+ },
+ "G-STATE-fit": {
+  "ok": true,
+  "abort": true,
+  "detail": {
+   "ok": true,
+   "n_parameters_differing": 182,
+   "expect": "differs"
+  }
+ },
+ "G-STATE-fit-restore": {
+  "ok": true,
+  "abort": true,
+  "detail": {
+   "ok": true,
+   "n_parameters_differing": 0,
+   "expect": "equal"
+  }
+ },
+ "G-FVU": {
+  "ok": true,
+  "abort": true,
+  "detail": {
+   "ok": true,
+   "max_relative_difference": 0.0,
+   "n_languages": 27
+  }
+ },
+ "G-STATE-eval": {
+  "ok": true,
+  "abort": true,
+  "detail": {
+   "ok": true,
+   "n_parameters_differing": 182,
+   "expect": "differs"
+  }
+ },
+ "G-BRIDGE": {
+  "ok": true,
+  "abort": false,
+  "detail": {
+   "ok": true,
+   "bitwise": true,
+   "macro_ok": true,
+   "macro_off": [],
+   "tol": 0.002,
+   "macro": {
+    "all": 0.10763296532189777,
+    "error": -0.044104459147290505,
+    "full": 0.4136353295581434
+   }
+  }
+ },
+ "G-STATE-eval-restore": {
+  "ok": true,
+  "abort": true,
+  "detail": {
+   "ok": true,
+   "n_parameters_differing": 0,
+   "expect": "equal"
+  }
+ },
+ "G-DONOR": {
+  "ok": true,
+  "abort": true,
+  "detail": {
+   "ok": true,
+   "layers": [
+    12
+   ]
+  }
+ }
+}

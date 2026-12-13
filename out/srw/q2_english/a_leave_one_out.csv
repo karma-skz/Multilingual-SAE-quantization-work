@@ -1,0 +1,17 @@
+language,span,step,removed_feature,overlap_V1_after,removed_cos2_V1
+eng_Latn,k64span,0,,0.909264,
+eng_Latn,k64span,1,1041,0.135272,0.898789
+eng_Latn,k64span,2,6889,0.0227834,0.103941
+eng_Latn,k64span,3,12342,0.0171767,0.00684103
+eng_Latn,ctrlspan1,0,,0.919093,
+eng_Latn,ctrlspan1,1,6810,0.69394,0.899397
+eng_Latn,ctrlspan1,2,1178,0.0208293,0.66113
+eng_Latn,ctrlspan1,3,2514,0.0181235,0.00236344
+eng_Latn,ctrlspan2,0,,0.919161,
+eng_Latn,ctrlspan2,1,6810,0.691092,0.899397
+eng_Latn,ctrlspan2,2,1178,0.0222244,0.66113
+eng_Latn,ctrlspan2,3,2514,0.0192726,0.00236344
+jpn_Jpan,ctrlspan2,0,,0.902992,
+jpn_Jpan,ctrlspan2,1,6810,0.0154085,0.891256
+jpn_Jpan,ctrlspan2,2,7517,0.0124431,0.00285705
+jpn_Jpan,ctrlspan2,3,4853,0.010702,0.00188535

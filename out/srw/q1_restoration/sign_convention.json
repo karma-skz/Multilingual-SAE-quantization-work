@@ -1,0 +1,21 @@
+{
+ "full_recovers": {
+  "detail": {
+   "macro_rec_full": 0.053674844266542975
+  },
+  "ok": true
+ },
+ "gap_positive": {
+  "detail": {
+   "mean_gap_nats_per_token": 0.12955236295461303
+  },
+  "ok": true
+ },
+ "share_is_rec_over_gap": {
+  "detail": {
+   "max_abs_error": 0.0,
+   "n_languages_checked": 567
+  },
+  "ok": true
+ }
+}

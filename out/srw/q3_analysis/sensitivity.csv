@@ -1,0 +1,5 @@
+variant,outcome,P3.1,P3.2,P3.3,excluded
+primary,not_supported,True,False,False,
+confident,not_supported,True,False,False,
+no_degenerate,not_supported,True,False,False,
+gold_filtered,not_supported,True,False,False,amh_Ethi lao_Laoo sun_Latn

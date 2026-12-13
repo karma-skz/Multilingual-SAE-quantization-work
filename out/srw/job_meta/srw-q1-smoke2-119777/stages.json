@@ -1,0 +1,170 @@
+{
+ "fingerprint": "0293398757a6980e324a910e9c6ed503e3a256c1e50210bac17c57281b548193",
+ "stages_done": {
+  "FP": {
+   "files": [
+    "restore_FP_none.pt"
+   ],
+   "sha256": {
+    "restore_FP_none.pt": "8756de2f992b79e623ddc8da49f2c83964e5cc35e8ce6f91e7590568fa4a0daa"
+   },
+   "seconds": 36.81105971336365,
+   "peak_gpu_gb": 8.505488896,
+   "host": "gnode046",
+   "gpu": "NVIDIA GeForce RTX 2080 Ti",
+   "slurm_job": "119777"
+  },
+  "B": {
+   "files": [
+    "fidelity_sent_FP.pt",
+    "geometry_FLOOR.pt",
+    "geometry_INT6.pt",
+    "fidelity_sent_INT6.pt",
+    "span_rank_INT6.pt",
+    "geometry_ISO6.pt",
+    "geometry_INT4.pt",
+    "fidelity_sent_INT4.pt",
+    "span_rank_INT4.pt",
+    "geometry_ISO4.pt"
+   ],
+   "sha256": {
+    "fidelity_sent_FP.pt": "83edd0ddf00481393d0b1843692bb66f47e63f0ab3378e09b81d737969295468",
+    "geometry_FLOOR.pt": "9f3a952a84e89ccd8dc7af683e9d2dcf22c3de61b7d4f36b321c11c64b894b39",
+    "geometry_INT6.pt": "3e90c6a28a749f51a09c6a2abeb7837efdf79db4946ed45fb48e93464fb6dc67",
+    "fidelity_sent_INT6.pt": "0eb5524ea20806b2909fe8722ab8a73445ac57b4f22cfa4cbe4f5efdf47a1bc7",
+    "span_rank_INT6.pt": "35123dff81060c1b97672607c3f83f4336794f396c53b3ef13cf5eef7308027f",
+    "geometry_ISO6.pt": "aa4e31894c5835860c6413f93c59f7ebffdea6bea8627de2c03fed18cd7cf695",
+    "geometry_INT4.pt": "a3fe54c834e3662a9fc4429e37ff05a483fb66b24d0497bf2105501cc7674b42",
+    "fidelity_sent_INT4.pt": "6dc32257f122209d44c6675de67fd906cdb42e458c96c53c9a174cd0e6a42c9d",
+    "span_rank_INT4.pt": "8d9f65dfd13a5440ce215ef96c0cac3469fbf864cac8e7a556ea16f9cd9eb2de",
+    "geometry_ISO4.pt": "e29f19f4f9c5e6c3afe5856bf429b6e0b0178e16dd2dc937cc5ec3682d373565"
+   },
+   "seconds": 150.52501368522644,
+   "peak_gpu_gb": 8.21089536,
+   "host": "gnode046",
+   "gpu": "NVIDIA GeForce RTX 2080 Ti",
+   "slurm_job": "119777"
+  },
+  "Esel": {
+   "files": [
+    "dev_statistic_q1.pt",
+    "controls_q1_policy.json",
+    "controls_q1.json"
+   ],
+   "sha256": {
+    "dev_statistic_q1.pt": "b045b8f10c740f39d9ba0fde52ed56928b3d60458f44d8785ba5423f67b91b23",
+    "controls_q1_policy.json": "d0abb3ddd18c18a7ef01dba8ea3d4a6e4ed0543af553bc0a258d0d86c4336f96",
+    "controls_q1.json": "6a9e9687e30454f68a5173b0173192d161f34b8f6e07ae6b033c83e8c8582134"
+   },
+   "seconds": 41.79998183250427,
+   "peak_gpu_gb": 7.379075584,
+   "host": "gnode046",
+   "gpu": "NVIDIA GeForce RTX 2080 Ti",
+   "slurm_job": "119777"
+  },
+  "C_bounds": {
+   "files": [
+    "restore_INT4_bounds.pt"
+   ],
+   "sha256": {
+    "restore_INT4_bounds.pt": "40462f8e16737826851a4aa53fedd436f979dc53fd1c92b7841fe7bf41007ae2"
+   },
+   "seconds": 145.33554100990295,
+   "peak_gpu_gb": 8.661641216,
+   "host": "gnode046",
+   "gpu": "NVIDIA GeForce RTX 2080 Ti",
+   "slurm_job": "119777"
+  },
+  "C_codes": {
+   "files": [
+    "restore_INT4_codes.pt"
+   ],
+   "sha256": {
+    "restore_INT4_codes.pt": "a6923a39ceaee62ca54d940dba24331d9a425576269723aac3614c6517fa1142"
+   },
+   "seconds": 123.04053521156311,
+   "peak_gpu_gb": 8.666294784,
+   "host": "gnode046",
+   "gpu": "NVIDIA GeForce RTX 2080 Ti",
+   "slurm_job": "119777"
+  },
+  "C_floor": {
+   "files": [
+    "restore_INT4_floor.pt"
+   ],
+   "sha256": {
+    "restore_INT4_floor.pt": "5700261684cdb241a4b8b1a28b903b7f3c19c41da0b8f9c6e151c8054a48c738"
+   },
+   "seconds": 62.8793306350708,
+   "peak_gpu_gb": 8.540201472,
+   "host": "gnode046",
+   "gpu": "NVIDIA GeForce RTX 2080 Ti",
+   "slurm_job": "119777"
+  },
+  "C_bos": {
+   "files": [
+    "restore_INT4_bos.pt"
+   ],
+   "sha256": {
+    "restore_INT4_bos.pt": "762b9fc56c3db677d259a02b61fbd79233bd79efc128c53c3b60865e788ed833"
+   },
+   "seconds": 81.94679403305054,
+   "peak_gpu_gb": 8.549067264,
+   "host": "gnode046",
+   "gpu": "NVIDIA GeForce RTX 2080 Ti",
+   "slurm_job": "119777"
+  },
+  "C_layers": {
+   "files": [
+    "restore_INT4_layers.pt"
+   ],
+   "sha256": {
+    "restore_INT4_layers.pt": "fd2c218e7d6e785a2c11f897f14ea65839ba6b51060556d40cb2f6b18a47c745"
+   },
+   "seconds": 106.26961755752563,
+   "peak_gpu_gb": 8.556678656,
+   "host": "gnode046",
+   "gpu": "NVIDIA GeForce RTX 2080 Ti",
+   "slurm_job": "119777"
+  },
+  "E": {
+   "files": [
+    "restore_INT4_controls.pt"
+   ],
+   "sha256": {
+    "restore_INT4_controls.pt": "428941b1e9631b8f0960ad176aa4d28684265de6112563871b7ad127ae81f78d"
+   },
+   "seconds": 241.74794960021973,
+   "peak_gpu_gb": 8.639131136,
+   "host": "gnode046",
+   "gpu": "NVIDIA GeForce RTX 2080 Ti",
+   "slurm_job": "119777"
+  },
+  "C_span": {
+   "files": [
+    "restore_INT4_span.pt"
+   ],
+   "sha256": {
+    "restore_INT4_span.pt": "f010ac809342d8986d9823f887dbe299187724a7bc8b2ebc35a64c5ec37cce7e"
+   },
+   "seconds": 475.7152817249298,
+   "peak_gpu_gb": 8.684302848,
+   "host": "gnode046",
+   "gpu": "NVIDIA GeForce RTX 2080 Ti",
+   "slurm_job": "119777"
+  },
+  "C_random": {
+   "files": [
+    "restore_INT4_random.pt"
+   ],
+   "sha256": {
+    "restore_INT4_random.pt": "b1751fc12bdcd638b32111390684ecafe209db62d74368e74b6f8ebd39390fa1"
+   },
+   "seconds": 1335.7848596572876,
+   "peak_gpu_gb": 8.684302848,
+   "host": "gnode046",
+   "gpu": "NVIDIA GeForce RTX 2080 Ti",
+   "slurm_job": "119777"
+  }
+ }
+}

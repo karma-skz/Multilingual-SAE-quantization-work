@@ -1,0 +1,15 @@
+{
+ "min_group": 64,
+ "policy": "Languages with fewer than 64 selective features (their manifest group 'all' is shorter than 64) are SKIPPED in experiment E: no K64 group configuration, no activity-matched control draws, no rand64 and no nm64 configuration exists for them, and controls_q1.json contains no entry for them. They still take part in every global configuration of experiment B and C.",
+ "included": [
+  "eng_Latn",
+  "hin_Deva",
+  "por_Latn"
+ ],
+ "skipped": {},
+ "n_selective": {
+  "eng_Latn": 1719,
+  "por_Latn": 73,
+  "hin_Deva": 148
+ }
+}

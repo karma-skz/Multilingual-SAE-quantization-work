@@ -1,0 +1,120 @@
+{
+ "note": "FLORES code -> GlotLID v3 label (fastText output without the __label__ prefix). NOT verified offline: no GlotLID model available. Identity mapping is an assumption; resolve against model.get_labels() (q3_lid.resolve_label_map) which raises on any missing or null label. zho_Hans is null on purpose.",
+ "verified": false,
+ "label_prefix": "__label__",
+ "map": {
+  "eng_Latn": {
+   "label": "eng_Latn",
+   "status": "UNVERIFIED_identity_assumption"
+  },
+  "deu_Latn": {
+   "label": "deu_Latn",
+   "status": "UNVERIFIED_identity_assumption"
+  },
+  "spa_Latn": {
+   "label": "spa_Latn",
+   "status": "UNVERIFIED_identity_assumption"
+  },
+  "fra_Latn": {
+   "label": "fra_Latn",
+   "status": "UNVERIFIED_identity_assumption"
+  },
+  "por_Latn": {
+   "label": "por_Latn",
+   "status": "UNVERIFIED_identity_assumption"
+  },
+  "rus_Cyrl": {
+   "label": "rus_Cyrl",
+   "status": "UNVERIFIED_identity_assumption"
+  },
+  "zho_Hans": {
+   "label": null,
+   "status": "UNVERIFIED_unresolved",
+   "candidates_from_memory_unverified": [
+    "cmn_Hani",
+    "cmn_Hans",
+    "zho_Hans"
+   ]
+  },
+  "jpn_Jpan": {
+   "label": "jpn_Jpan",
+   "status": "UNVERIFIED_identity_assumption"
+  },
+  "kor_Hang": {
+   "label": "kor_Hang",
+   "status": "UNVERIFIED_identity_assumption"
+  },
+  "hin_Deva": {
+   "label": "hin_Deva",
+   "status": "UNVERIFIED_identity_assumption"
+  },
+  "ben_Beng": {
+   "label": "ben_Beng",
+   "status": "UNVERIFIED_identity_assumption"
+  },
+  "tam_Taml": {
+   "label": "tam_Taml",
+   "status": "UNVERIFIED_identity_assumption"
+  },
+  "tur_Latn": {
+   "label": "tur_Latn",
+   "status": "UNVERIFIED_identity_assumption"
+  },
+  "vie_Latn": {
+   "label": "vie_Latn",
+   "status": "UNVERIFIED_identity_assumption"
+  },
+  "ind_Latn": {
+   "label": "ind_Latn",
+   "status": "UNVERIFIED_identity_assumption"
+  },
+  "tha_Thai": {
+   "label": "tha_Thai",
+   "status": "UNVERIFIED_identity_assumption"
+  },
+  "pol_Latn": {
+   "label": "pol_Latn",
+   "status": "UNVERIFIED_identity_assumption"
+  },
+  "ukr_Cyrl": {
+   "label": "ukr_Cyrl",
+   "status": "UNVERIFIED_identity_assumption"
+  },
+  "kan_Knda": {
+   "label": "kan_Knda",
+   "status": "UNVERIFIED_identity_assumption"
+  },
+  "tel_Telu": {
+   "label": "tel_Telu",
+   "status": "UNVERIFIED_identity_assumption"
+  },
+  "yor_Latn": {
+   "label": "yor_Latn",
+   "status": "UNVERIFIED_identity_assumption"
+  },
+  "sun_Latn": {
+   "label": "sun_Latn",
+   "status": "UNVERIFIED_identity_assumption"
+  },
+  "amh_Ethi": {
+   "label": "amh_Ethi",
+   "status": "UNVERIFIED_identity_assumption"
+  },
+  "ibo_Latn": {
+   "label": "ibo_Latn",
+   "status": "UNVERIFIED_identity_assumption"
+  },
+  "hau_Latn": {
+   "label": "hau_Latn",
+   "status": "UNVERIFIED_identity_assumption"
+  },
+  "khm_Khmr": {
+   "label": "khm_Khmr",
+   "status": "UNVERIFIED_identity_assumption"
+  },
+  "lao_Laoo": {
+   "label": "lao_Laoo",
+   "status": "UNVERIFIED_identity_assumption"
+  }
+ }
+}

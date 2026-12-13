@@ -1,0 +1,12 @@
+{
+ "_note": "Experiment D (spec 9.4): artifact freeze of GPTQ-s2; calibration = calibration_freeze_s2.json (salt gptq-calibration-v1-seed2); artifact_sha256 recorded by the smoke job 121922 (srw-d-s2-smoke-20261209, gnode085); the full job checks it",
+ "calibration": {
+  "freeze_file_sha256": "008e309e54778ad739440409480823cf1e6e99910a70abaffe4bfaeeb948826f",
+  "pool_sha256": "23b626c7487e495d02ad674554c7e0694f601da779b15dbe26774860de579efd"
+ },
+ "artifact_sha256": {
+  "gptq": {
+   "4": "cc43b27b3c0708e75233b66e268c91ff7438f23e88002268dbf5e7ac7e1ae292"
+  }
+ }
+}

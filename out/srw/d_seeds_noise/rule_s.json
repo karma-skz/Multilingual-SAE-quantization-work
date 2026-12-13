@@ -1,0 +1,19 @@
+{
+ "per_seed": {
+  "GPTQ-s2": true,
+  "GPTQ-s3": true
+ },
+ "verdict": "direction replicates",
+ "median_dE": {
+  "GPTQ-s2": {
+   "point": 0.0328109678573276,
+   "lang_lo": 0.0145950142208548,
+   "lang_hi": 0.0784426299676946
+  },
+  "GPTQ-s3": {
+   "point": 0.0175864163360217,
+   "lang_lo": 0.0113293585986663,
+   "lang_hi": 0.0749097641687647
+  }
+ }
+}

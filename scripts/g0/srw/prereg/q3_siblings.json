@@ -1,0 +1,60 @@
+{
+ "source": "docs/superpowers/plans/2026-12-08-q1-q2-q3-experiment-specs.md section 5.4 (pre-registered before any Q3 generation)",
+ "label_status": "UNVERIFIED: strings are GlotLID-style ISO 639-3 + ISO 15924 as written in the spec; to be checked against model.get_labels() before the job (OPEN-3)",
+ "siblings": {
+  "eng_Latn": [
+   "sco_Latn",
+   "nld_Latn",
+   "deu_Latn",
+   "fry_Latn"
+  ],
+  "por_Latn": [
+   "spa_Latn",
+   "glg_Latn",
+   "cat_Latn",
+   "ast_Latn"
+  ],
+  "sun_Latn": [
+   "ind_Latn",
+   "jav_Latn",
+   "zsm_Latn",
+   "min_Latn",
+   "bjn_Latn"
+  ],
+  "pol_Latn": [
+   "ces_Latn",
+   "slk_Latn",
+   "szl_Latn",
+   "csb_Latn"
+  ]
+ },
+ "comparators": {
+  "spa_Latn": [
+   "por_Latn",
+   "glg_Latn",
+   "cat_Latn",
+   "ast_Latn"
+  ],
+  "ind_Latn": [
+   "zsm_Latn",
+   "jav_Latn",
+   "sun_Latn",
+   "min_Latn"
+  ],
+  "ukr_Cyrl": [
+   "rus_Cyrl",
+   "bel_Cyrl"
+  ],
+  "rus_Cyrl": [
+   "ukr_Cyrl",
+   "bel_Cyrl"
+  ],
+  "zho_Hans": [
+   "jpn_Jpan"
+  ],
+  "kor_Hang": []
+ },
+ "unresolved": {
+  "zho_Hans": "spec also lists the GlotLID label(s) for traditional Chinese and Cantonese; their strings are not fixed by the spec and could not be verified offline. Add them after OPEN-3 and log the change; do not guess."
+ }
+}

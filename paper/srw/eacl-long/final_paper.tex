@@ -1,0 +1,438 @@
+% EACL 2027 Student Research Workshop, long paper. Build: bash paper/srw/build.sh
+% Every number in the text is a macro defined in shared/numbers.tex.
+\documentclass[11pt]{article}
+\usepackage[review]{acl}
+\usepackage{times}
+\usepackage{latexsym}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\input{macros}
+\input{numbers}
+\graphicspath{{../shared/figures/}}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+
+\newcommand{\hfurl}{\url{https://huggingface.co/datasets/karma-skz/always-late-artifacts}}
+\newcommand{\wandburl}{\url{https://wandb.ai/karma-skz-/anlp-project}}
+
+\title{Murder on the Residual Express:\\Language Features Are Causal, Not Culpable, for Quantization Damage}
+\author{Anonymous submission}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+Quantizing a multilingual model to 4 bits harms some languages more than others. Can interpretability show where this damage sits? We test whether language-selective sparse autoencoder (SAE) features carry it, using Gemma-2-2B, a Gemma Scope SAE at layer 12, GPTQ and \nLang{} FLORES-200 languages. Every intervention has matched controls, and for five follow-up experiments we recorded predictions and decision rules before the data, four of them hashed or committed before the jobs ran. In the 4-bit model, restoring the 64 most active of a language's selective features to their full-precision values recovers \restoreGrpGptq\% of its loss gap. An oracle 64-dimensional subspace, the language's top damage directions on held-out data, recovers \qTwoOracleLangKSixtyFourPct\%, and the whole layer-12 residual \qOneFullPct\%. The damage is spread over many directions and arises mostly after layer 12. The features themselves remain causal for next-token prediction: removing them harms their own language in every language tested, at full precision, at 6 bits and at 4 bits in three GPTQ calibration draws. Controls also show that the small 4-bit rise in this effect appears under norm-matched weight noise too, and that dense features contaminate selectivity. Finally, prior feature-survival work on Gemma omitted the beginning-of-sequence token, which distorts its measurements.
+
+\smallskip\noindent Code: \url{https://anonymous.4open.science/r/EACL-SRW-27-work-D314/}. Run logs (wandb) and archived data (Hugging Face) are listed in Appendix~\ref{app:prov}.
+\end{abstract}
+
+\section{Introduction}
+Imagine shipping a multilingual model in 4 bits. It is cheaper to run, but the harm is uneven: lower-resource languages and non-Latin scripts tend to lose more \citep{marchisio-etal-2024-quantization,marie2025uneven}. Which languages break, and can interpretability tell us where the damage sits?
+
+Sparse autoencoders (SAEs) suggest an answer. They rewrite a hidden state as a few active features of a learned dictionary \citep{gao2024,rajamanoharan2024}, and some features fire for a single language and can be edited to suppress or steer it \citep{deng-etal-2025-unveiling,chou2025steering,andrylie2026saelape}. If quantization hurts a language by disturbing its features, those features are the natural place to measure, protect or repair the damage, in the spirit of language-conditional corrections of quantization error \citep{lcd2026}. The closest prior work, a quantization audit of SAE features, asks whether feature \emph{activations} survive \citep{duan2026}, and under pruning such survival need not predict causal importance \citep{borobia2026}. So we ask two causal questions. Do language features keep their role after quantization? And does the damage pass through them?
+
+In short, language features stay causal under 4-bit GPTQ, but they hold little of its damage, which is spread over many directions and arises mostly after the layer we probe.
+
+We get there with interventions on Gemma-2-2B, the Gemma Scope SAE at layer 12, GPTQ and \nLang{} FLORES-200 languages, nine per resource tier. Every intervention has matched controls: non-language features of equal activity or equal edit size, random subspaces, and weight noise of equal norm. For five follow-up experiments we wrote down predictions and decision rules before running them (Section~\ref{sec:setup}). A few numbers carry the story. Removing the 64 most active of a language's selective features harms that language specifically in \fpHarmPos{} languages, at full precision and at 4 bits. Restoring those features in the 4-bit model recovers \restoreGrpGptq\% of its loss gap; an oracle subspace of the 64 top damage directions recovers \qTwoOracleLangKSixtyFourPct\%, and the whole layer-12 residual \qOneFullPct\%. And a protocol detail matters: omitting Gemma's beginning-of-sequence (BOS) token, as earlier feature-survival work did, raises full-precision perplexity from \bosPplWith{} to \bosPplWithout. \textbf{Takeaway for practitioners:} language features found at full precision can be reused for removal in the 4-bit model, but repairing its damage calls for corrections that span many directions and reach past layer 12, not for protecting a few interpretable features. Our contributions:
+\begin{enumerate}
+\setlength\itemsep{0pt}
+\item \textbf{Language features stay causal under GPTQ.} To our knowledge these are the first SAE feature interventions on a GPTQ-quantized model. The language-specific effect of removal is unchanged at 6 bits and positive at 4 bits in every language and in each of three calibration draws (Section~\ref{sec:causal}).
+\item \textbf{We locate where the damage is not, and show why.} Language features recover \restoreGrpGptq\% of the 4-bit loss gap, matched non-language features \qOneNmPct\% (Section~\ref{sec:restore}). The damage is high-dimensional: the SAE's active span recovers no more per unit of damage energy than a random dictionary, and static language-conditional corrections add little (Section~\ref{sec:where}).
+\item \textbf{A protocol correction and three method lessons.} Gemma-2 feature audits need BOS (Section~\ref{sec:bos}). A norm-matched noise control shows that the small 4-bit rise in the features' effect is not specific to GPTQ; dense features contaminate selectivity and controls; damage energy does not predict loss recovery.
+\item \textbf{An analysis of every pre-specified test} (Section~\ref{sec:analysis}, Table~\ref{tab:scorecard}): what we expected, what we found, what it shows and what follows.
+\end{enumerate}
+
+\section{Related Work}
+\paragraph{Quantization and languages.} Lower-resource languages lose more as quantization gets more aggressive, from 8 to 4 bits \citep{marchisio-etal-2024-quantization} and especially at 2 bits \citep{marie2025uneven}, and the calibration language matters for GPTQ and AWQ \citep{chimoto2026calibrating}. \citet{chang-etal-2025-inputs} use activation patching to show that low-bit damage accumulates across layers and that patching full-precision MLP outputs in the upper layers closes most of the 3-bit perplexity gap on high-error inputs. \citet{lcd2026} proposes language-conditional corrections that recover much of the perplexity gap at 3 bits on other models. These studies work with outputs or aggregate activations, not interpretable units.
+
+\paragraph{Language features.} Language-specific neurons concentrate in early and late layers \citep{tang-etal-2024-language,kojima-etal-2024-multilingual}, while middle layers are more shared \citep{wendler-etal-2024-llamas}. \citet{deng-etal-2025-unveiling} find language-specific SAE features in Gemma-2 whose ablation mainly harms their language, \citet{chou2025steering} steer output language with single Gemma Scope features, and \citet{andrylie2026saelape} and \citet{gurgurov2025arithmetics} identify language features and neurons across many languages. \citet{anon2604matched} ablate language-associated MLP neuron sets (not SAE features) against matched random controls. \citet{alghussin2026steering} caution that SAEs trained mostly on English give less reliable language control.
+
+\paragraph{Interpretable units under compression.} \citet{duan2026}, the work we extend, measures whether Gemma Scope feature activations survive round-to-nearest quantization of Gemma-2-2B with the same SAE and layer, and names causal validation as the next step. Under pruning, geometric survival does not predict causal importance \citep{borobia2026}, an SAE trained on the full model still describes the compressed one \citep{gupte2025transfer}, and across pruning methods SAE damage is governed by a covariance-weighted perturbation energy \citep{gupte2026pruning}; circuit structure can persist while its features rotate and attenuate \citep{elluru2026vlm}, and structural checks can look intact while the computation is damaged \citep{faumi2026pruning}. Steering vectors are largely preserved under INT8/NF4, and an earlier 1.1--1.2$\times$ coefficient inflation did not replicate \citep{bhandari2026steering}. SAE features are not canonical units \citep{leask2025canonical,paulo2025seeds}, proxy scores need not predict usefulness \citep{karvonen2025saebench}, features that fire on a concept need not be the ones that steer it \citep{arad2025saes}, and steering need not reflect mechanism \citep{cheli2026}; following \citet{makelov2025principled}, we judge features by controlled edits.
+
+\section{Setup}
+\label{sec:setup}
+\paragraph{Model, SAE, data, quantization.} We use Gemma-2-2B \citep{gemma2024} with the Gemma Scope JumpReLU SAE \citep{lieberum-etal-2024-gemma,rajamanoharan2024} of 16,384 features on the layer-12 residual stream (of 26 layers), the layer studied by \citet{duan2026}. We prepend BOS and exclude it and padding from every statistic and edit. The data are aligned FLORES-200 sentences \citep{nllb2022} in \nLang{} languages, nine per resource tier of \citet{joshi-etal-2020-state} (Appendix~\ref{app:langs}). We select features and fit repair maps on the dev split; all tests use the same 300 aligned devtest sentences per language. Devtest had been examined in earlier exploratory work, so even our pre-specified tests are not confirmatory in the strict sense. Weight-only GPTQ \citep{frantar2022} at 6 and 4 bits covers all attention and MLP matrices, calibrated on 8,192 Wikipedia tokens per language; embeddings and norms stay in full precision, and quantized weights are evaluated in floating point. At 4 bits GPTQ raises mean next-token loss by \lossGptq{} nats/token. Earlier round-to-nearest (RTN) experiments point the same way (Appendix~\ref{app:rtn}).
+
+\paragraph{Features, controls and edits.} A feature is language-selective if its peak per-language firing rate is high relative to its mean, it beats a shuffled-language null, it has enough active tokens, and its peak language is stable in 80 of 100 resamples; \nSelective{} features qualify. A language's group (\Kgrp) holds its 64 selective features with the highest mean dev activation. Activity-matched controls are 64 non-selective features from a pool of \nCtrlPool{}, matched on firing rate and log mean activation (three draws; details in App.~\ref{app:extra}). For restoration we add controls matched on the size of the restored change (\emph{norm-matched}) and random features. For a hidden state $x$ with SAE activations $a_f$ and decoder directions $d_f$, an edit of group $G$ is $x' = x + \sum_{f\in G}(a'_f - a_f)\,d_f$, which keeps the SAE error. \emph{Removal} sets $a'_f=0$. \emph{Restoration} in the quantized model sets $a'_f$ to the full-precision activation at the same token. Subspace restoration replaces the quantized residual's projection on a subspace by the full-precision one.
+
+\paragraph{Metrics and statistics.} \emph{Excess harm} $E^b_\ell$ is the rise in next-token loss (nats/token) on language $\ell$ from removing its group, minus the rise from removing a control group, at precision $b$; $\Delta E = E^{\mathrm{INT4}} - E^{\mathrm{FP}}$. The \emph{loss gap} is a language's 4-bit minus full-precision loss. The \emph{recovered share} of a restoration is the loss reduction it brings to the 4-bit model divided by the gap, a mean of per-language ratios; shares of separate patches do not add up. Brackets are 95\% bootstrap intervals that resample the aligned devtest sentences, with the same draw for every language and the \nLang{} languages fixed; claims about languages in general also get a \emph{language-cluster} interval that resamples languages. Holm correction applies within each pre-declared family.
+
+\paragraph{Pre-specification.} In this paper, \emph{pre-specified} refers only to the tests in Table~\ref{tab:scorecard}, whose predictions and decision rules were fixed before their data; every other analysis is exploratory. For five follow-up experiments we wrote predictions, decision rules with thresholds and analysis code into a dated internal specification (not a public registry) before running them. For restoration and geometry, low-rank repair and the output-language check, each job records the specification's sha256 in its metadata (for restoration we checked that it equals the specification before later additions). For the calibration-draw and noise experiment, the specification was committed to version control before any job ran. For the feature-1041 test, our log records the specification before the job, but it was first committed together with the results. Sensitivity analyses declared after earlier results are labelled exploratory.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{fig-harm}
+\caption{Removing a language's 64 selective features harms that language (Gemma-2-2B). (a) Excess harm at full precision, positive in all \nLang{} languages. (b) Excess harm under GPTQ at 6 and 4 bits relative to full precision, per language; bars mark medians. Because the 4-bit rise is roughly additive, the largest ratios belong to languages with a small full-precision effect.}
+\label{fig:harm}
+\end{figure*}
+
+\begin{table*}[t]
+\centering\scriptsize\setlength\tabcolsep{4pt}
+\begin{tabular}{@{}llll@{}}
+\toprule
+& Measure & Value [95\% CI] & Control or reference \\
+\midrule
+C1 & Remove group, FP: median; mean & \fpHarmMedian; \fpHarmMean{} \fpHarmMeanCI; $>0$ in \fpHarmPos & activity-matched, 3 draws \\
+C2 & Same, Gemma-2-9B, FP: median & \nineFpHarmMedian; $>0$ in \nLang/\nLang & layer-20 SAE \\
+C3 & Same, Belebele reading, FP & \belFpEffect{} nats/item & scope: next-token prediction \\
+C4 & GPTQ 6 bits: median $E^{\mathrm{INT6}}/E^{\mathrm{FP}}$ & \ratioGptqSix{} [\ratioGptqSixLo, \ratioGptqSixHi] & 1 = unchanged \\
+C5 & GPTQ 4 bits: median $\Delta E$ & $+$\dEGptq{} [\dEGptqLo, \dEGptqHi]$^c$; $E^{\mathrm{INT4}}>0$ in \nPersistGptq & Holm: \nUpGptq{} up, \nDownGptq{} down (eng, por, sun) \\
+C6 & GPTQ 4 bits: median $E^{\mathrm{INT4}}/E^{\mathrm{FP}}$ & \ratioGptq{} [\ratioGptqLo, \ratioGptqHi] & log-log slope \loglogSlopeGptq{} (additive rise) \\
+& \quad same, \nClearFp{} langs.\ with $E^{\mathrm{FP}}>0.1$ & \ratioGptqClearFp{} [\ratioGptqClearFpLo, \ratioGptqClearFpHi] & \\
+C7 & Calibration draws 2; 3: median $\Delta E$ & $+$\dSeedTwoMedianDE{} [\dSeedTwoMedianDELo, \dSeedTwoMedianDEHi]; $+$\dSeedThreeMedianDE{} [\dSeedThreeMedianDELo, \dSeedThreeMedianDEHi] & rule S; $E^{\mathrm{INT4}}>0$ in \dPersistAllDraws{} each \\
+C8 & Norm-matched noise, draws 1; 2: median $\Delta E$ & $+$\dNoiseMedianDE{} [\dNoiseMedianDELo, \dNoiseMedianDEHi]; $+$\dNoiseOneMedianDE{} [\dNoiseOneMedianDELo, \dNoiseOneMedianDEHi] & GPTQ$-$noise \dDeltaMedian{} [\dDeltaMedianLo, \dDeltaMedianHi] \\
+C9 & Median loss gap; $\Delta E$ per unit of gap & noise \dNoiseGap; \dPerGapNoiseZero, \dPerGapNoiseOne & GPTQ \dGptqGap; \dPerGapGptqMin--\dPerGapGptqMax \\
+C10 & Per-language $\Delta E$ across 3 GPTQ draws & Spearman \dSpearmanMin--\dSpearmanMax; same sign in \dSameSignN/\nLang & falls in all 3 draws: sun \\
+C11 & Removal raises off-target share (GlotLID) & Holm-positive in \qThreeNPos/\nLang & pre-stated bar \qThreeBar/\nLang \\
+C12 & Fallback test P3.2: falling minus rising & \qThreePTwo{} [\qThreePTwoLo, \qThreePTwoHi] & fallback needs $>0$ \\
+C13 & English $\Delta E$ without 1041; 1041's part & \engOneMinusdEClean{} [\engOneMinusdECleanLo, \engOneMinusdECleanHi]; \engOneDelta{} [\engOneDeltaLo, \engOneDeltaHi] & dense-free controls \\
+\bottomrule
+\end{tabular}
+\caption{Causal role of language features under quantization (Section~\ref{sec:causal}; Gemma-2-2B unless stated, \nLang{} FLORES-200 languages, 300 devtest sentences each). Excess harm $E$ in nats/token; $\Delta E=E^{\mathrm{INT4}}-E^{\mathrm{FP}}$. $^c$Language-cluster interval; other intervals resample sentence positions.}
+\label{tab:causal}
+\end{table*}
+
+\begin{table*}[t]
+\centering\scriptsize\setlength\tabcolsep{4pt}
+\begin{tabular}{@{}llll@{}}
+\toprule
+& Measure & Value [95\% CI] & Control or reference \\
+\midrule
+\multicolumn{4}{@{}l}{\emph{Restoration at layer 12 (\S\ref{sec:restore}); \% of the 4-bit loss gap recovered}} \\
+R1 & Restore 64 language features & \restoreGrpGptq{} [\qOneGroupClLoPct, \qOneGroupClHiPct]$^c$; LOLO \qOneGroupLooMinPct--\qOneGroupLooMaxPct & norm-m.\ \qOneNmPct; act.-m.\ \qOneActPct; rand.\ \qOneRandPct \\
+R2 & Best 64-dim.\ subspace per language (oracle) & \qTwoOracleLangKSixtyFourPct & top dev damage directions (= W8) \\
+R3 & Whole residual & \qOneFullPct{} [\qOneFullClLoPct, \qOneFullClHiPct]$^c$; LOLO \qOneFullLooMinPct--\qOneFullLooMaxPct & layer 6: \qOneLayerSixPct; layer 18: \qOneLayerEighteenPct \\
+R4 & Group minus norm-matched (points) & \qOneEPts{} [\qOneEClLoPts, \qOneEClHiPts]$^c$; LOLO \qOneELooMinPts--\qOneELooMaxPts & predicted $\le$\qOneEMarginPts; $>0$ in \qOneENPos/\nLang \\
+R5 & Same, dense-free controls (\qOneENSens{} langs.) & \qOneESensPts{} [\qOneESensClLoPts, \qOneESensClHiPts]$^c$ & exploratory \\
+R6 & All SAE features; SAE error term & \qOneAllPct; \qOneErrPct & \\
+R7 & Damage energy captured by the group ($R^2$) & \qOneGroupRsq & norm-matched \qOneNmRsq \\
+\midrule
+\multicolumn{4}{@{}l}{\emph{Where the damage is, layer 12 (\S\ref{sec:where})}} \\
+W1 & Active span (\qOneSpanRankMean{} dirs.): \% recovered & \qOneSpanPct{} [\qOneSpanLoPct, \qOneSpanHiPct]; $>$ random in \nLang/\nLang & Haar \qOneHaarPct; rand.\ dict.\ \qOneRdictPct; compl.\ \qOneCospanPct \\
+W2 & Span: \% energy held; recovery per unit energy & \qOneSpanEnergyPct; \qOneSpanPerUnit & random dict.: \qOneRdictEnergyPct; \qOneRdictPerUnit \\
+W3 & Median $\cos(\Delta r,\Delta e)$, 4; 6 bits & \qOneCosFour{} [\qOneCosFourLo, \qOneCosFourHi]; \qOneCosSix{} [\qOneCosSixLo, \qOneCosSixHi] & isotropic: \qOneCosIsoFour; \qOneCosIsoSix \\
+W4 & $\cos(\Delta r,\Delta x)$ & \qOneCosDx; paired diff.\ \qOneCosDxDiff{} [\qOneCosDxDiffLo, \qOneCosDxDiffHi] & isotropic \qOneCosDxIso \\
+W5 & Code patch; error patch: energy $R^2$ & \qOneAllRsq; \qOneErrRsq & recovered \qOneAllPct\%; \qOneErrPct\% \\
+W6 & Flips; amplitude changes: \% recovered & \qOneFlipPct; \qOneAmpPct & flips hold \qOnePhiFlipFourPct\% of $\|\Delta r\|^2$ \\
+\multicolumn{4}{@{}l}{\quad\emph{Static low-rank repair, fitted on dev; shares as fractions}} \\
+W7 & Language conditioning, rank 2 ($d_1$) & \qTwoDOne{} [\qTwoDOneLo, \qTwoDOneHi] & pre-stated margin \qTwoMargin \\
+W8 & Per-language oracle subspace, rank 8; 64 & \qTwoOracleLangKEight; \qTwoOracleLangKSixtyFour & whole residual \qTwoFull \\
+W9 & Language's 64-dim.\ decoder span; $d_3$ & \qTwoKSpan; \qTwoDThree{} [\qTwoDThreeLo, \qTwoDThreeHi] & control spans \qTwoCtrlSpan; random \qTwoRandSixtyFour \\
+W10 & Best deployable: per-language ridge & \qTwoRidgeLang{} [\qTwoRidgeLangCILo, \qTwoRidgeLangCIHi]$^c$ & global ridge \qTwoRidgeGlobal; constant shift \qTwoMeanGlobal \\
+\bottomrule
+\end{tabular}
+\caption{Restoration and the location of the damage (GPTQ 4 bits, layer 12). Restorations use full-precision values and so measure where damage is; only W10 is deployable. Controls: 64 features, mean of three draws; subspace controls have the rank of the active span. Shares of different patches do not add up. LOLO: range of the mean when one language is left out (exploratory). Norm-m./act.-m.: norm-/activity-matched features; rand.\ dict.: random dictionary; compl.: complement of the span. $^c$Language-cluster interval.}
+\label{tab:results}
+\end{table*}
+
+\section{Language Features Stay Causal under Quantization}
+\label{sec:causal}
+We first check that the features matter at all. They do. Removing a language's group harms that language more than removing a matched control group, in every one of the \nLang{} languages (Figure~\ref{fig:harm}a; Table~\ref{tab:causal}, C1). The effect is graded: scaling the group down step by step weakens it step by step in every language. It also holds in Gemma-2-9B at full precision (C2). The effect concerns next-token prediction: on Belebele reading comprehension \citep{bandarkar-etal-2024-belebele} it is null (C3).
+
+\paragraph{Quantization barely changes this role.} At 6 bits the effect is unchanged (C4). At 4 bits it stays positive in every language and rises slightly (C5). The rise is roughly additive: languages gain similar absolute amounts, so ratios are largest where the full-precision effect is small (C6, Figure~\ref{fig:harm}b). This contrasts with what activation-survival tests suggest, a point we return to in Section~\ref{sec:analysis}.
+
+\paragraph{Is the rise a GPTQ signature?} We rebuilt GPTQ from two new, nearly disjoint calibration samples. Both reproduce the rise, and the effect stays positive in every language in every draw (C7). We then replaced the GPTQ weight change by Gaussian noise of the same Frobenius norm, matrix by matrix. Noise raises the effect more (C8), but it also damages the model more, and per unit of loss gap the rise is of the same order (C9). So the rise is not specific to GPTQ: it comes with weight perturbation of this size in general.
+
+\paragraph{What about the languages that fall?} For English, Portuguese and Sundanese the effect drops at 4 bits (C5). Loss-based harm could mislead if removal simply switched the output language, so we generated \qThreeNNew{} greedy tokens from \qThreeNPrompts{} prompts per language, with and without removal, and labelled them with GlotLID (Appendix~\ref{app:q3}). Removal raises the off-target share of continuations beyond controls in \qThreeNPos{} languages (C11), in different forms. Portuguese continuations become Spanish (\qThreePorN{} of \qThreeNPrompts), whereas removing the Spanish group moves continuations to English (\qThreeSpaEngN) and none to Portuguese. English continuations collapse into a repeated ``the'' or ``a'' (\qThreeEngRepN{} of \qThreeNPrompts; none without removal). The pre-specified \emph{fallback} explanation, that the 4-bit model already drifts toward a related language, is not supported (C12). Nor does the dense feature 1041 inside English's group explain English's drop (C13). Across draws, per-language changes correlate (C10), yet only Sundanese falls in all three. So the falling languages look like partly draw-dependent variation, and none of the tested mechanisms explains them.
+
+\section{Restoring Language Features Repairs Little}
+\label{sec:restore}
+If quantization harmed a language through its features, putting their full-precision activations back into the 4-bit model should repair much of its loss. This oracle restoration measures localization, not a deployable fix: it is the best case for any repair that undoes the features' change at layer 12. It repairs little, \restoreGrpGptq\% of the gap (Table~\ref{tab:results}, R1), and this barely moves when any single language is left out. A size-matched comparison makes the point sharper: an oracle subspace of each language's 64 top damage directions, fitted on dev and fed the true damage, recovers \qTwoOracleLangKSixtyFourPct\% (R2). Restoring the whole layer-12 residual recovers \qOneFullPct\%, and the share grows with depth from layer 6 to layer 18 (R3). This restoration hands layers 13--26 an exact full-precision layer-12 state at every position, so the \qOneFullRestPct\% of the gap that remains is produced by the quantized later layers alone. Most of the gap therefore arises after layer 12, where more than half of the network's 26 layers sit, as expected if error accumulates across blocks \citep{chang-etal-2025-inputs}.
+
+\paragraph{Do language features carry more than other features?} Slightly. The group beats norm-matched controls by \qOneEPts{} points (R4). We had predicted at most \qOneEMarginPts{} point. The pre-stated rule gives the label ``language features carry more'' when the sentence-bootstrap interval excludes zero and the point estimate reaches the margin; both hold ([\qOneESentLoPts, \qOneESentHiPts]). The excess is concentrated: Yoruba (group share \qOneYorGroupPct\%) contributes \qOneYorPart{} points and Sundanese reaches \qOneSunGroupPct\%, while German, Spanish, French, Indonesian and Kannada sit near zero. With control draws free of dense features (App.~\ref{app:extra}) the excess shrinks to \qOneESensPts{} points, and its language-cluster interval includes zero (R5). Leaving out one language at a time moves the excess between \qOneELooMinPts{} points (without Yoruba) and \qOneELooMaxPts{} (exploratory). Without Yoruba it falls below the pre-stated \qOneEMarginPts{}-point margin, so the label rests on a single language.
+
+\paragraph{Why so little?} Because 64 directions span very little of the damage. The group's restored change captures $R^2=\qOneGroupRsq$ of its squared norm (R7). Across languages, the group's share tracks the size of its restored change (Spearman \qOneRhoSize) but not the language's loss gap (\qOneRhoGap{} [\qOneRhoGapLo, \qOneRhoGapHi]). Language features are not poor repairers; they simply span little of the damage.
+
+\section{Where the Damage Is Instead}
+\label{sec:where}
+To find the damage, we split the layer-12 damage $\Delta x = x_{\mathrm{FP}}-x_{\mathrm{q}}$ on \qOneNTokens{} content tokens into the change of the decoded SAE code, $\Delta r$, and the change of the SAE error, $\Delta e$.
+
+\paragraph{The SAE's active span finds the energy, not a shortcut to the loss.} Projecting $\Delta x$ onto the decoder directions active at each token, about \qOneSpanDimPct\% of the dimensions, and restoring that part recovers \qOneSpanPct\% of the gap. That is far more than random subspaces of the same rank, in every language (W1). Here is the catch: the span also holds \qOneSpanEnergyPct\% of the damage energy, and per unit of energy it recovers about the same as a random dictionary (W2). Its complement recovers about as much as the span itself. The damage is neither concentrated in the span nor hidden outside it.
+
+\paragraph{Code and error changes cancel, also under isotropic noise.} As predicted, $\Delta r$ and $\Delta e$ point in opposite directions in all \nLang{} languages (W3). An isotropic perturbation of the residual with the same norm gives a similar cosine (within the pre-stated 0.1), so the cancellation is a property of the SAE geometry, not a GPTQ signature. The real perturbation is, however, more visible to the dictionary than noise (W4). Energy and loss also come apart. The code patch recovers \qOneAllPct\% with an energy $R^2$ near zero, though it is not small, and the error patch captures a third of it yet worsens the loss (W5). One reading, which we did not test, follows from the cancellation: the error change alone is about as large as the whole damage, so patching it also removes the part that offset the code change, and the state ends up only a little closer to full precision. Restoring both together, as the whole residual, recovers \qOneInterPct{} points more than the sum of the two.
+
+\paragraph{No static language-conditional low-rank repair.} Could a cheap correction still work? We fitted corrections of the 4-bit layer-12 residual on dev and evaluated them on devtest (Appendix~\ref{app:q2}): a constant shift, ridge and reduced-rank regression from the quantized residual (deployable; global or per language), and oracle subspaces of the top damage directions. Conditioning on language adds little (W7). Even the best per-language oracle subspace of rank 8, fitted on dev, recovers far less than half the whole residual's share (W8). The language's own decoder span beats control spans only by a small margin (W9). The best deployable map, a per-language ridge regression, recovers \qTwoRidgeLangPct\% of the gap (W10). At one layer, the restorable damage is high-dimensional, and static, token-independent low-rank maps do not capture most of it.
+
+\section{A Protocol Correction}
+\label{sec:bos}
+The released code of the prior activation study \citep{duan2026} feeds Gemma-2 without BOS, although Gemma Scope was trained on non-BOS tokens \citep{lieberum-etal-2024-gemma}, Gemma-2's massive activations depend on BOS \citep{massive2025refined}, and massive activations confound SAEs \citep{delisle2026massive}. Running the released code, we reproduce the reported 6-bit survival (\bosSurvSixWithout\%). Adding BOS to the same 256-token WikiText windows, and excluding it from statistics, lowers full-precision perplexity from \bosPplWithout{} to \bosPplWith{} and raises 6-bit survival to \bosSurvSixWith\%. The two settings define different active-feature sets, so this is a protocol correction for the Gemma measurements, not evidence that every conclusion of that study is wrong.
+
+\section{Analysis: Expectations, Findings, Consequences}
+\label{sec:analysis}
+\begin{table*}[t]
+\centering\footnotesize\setlength\tabcolsep{4pt}
+\begin{tabular}{@{}p{0.16\textwidth}p{0.45\textwidth}p{0.34\textwidth}@{}}
+\toprule
+Experiment & Prediction or rule fixed before the data & Outcome \\
+\midrule
+Restoration and & Code and error changes anti-aligned (CI below $-0.3$ at 4 bits, $-0.5$ at 6 bits) & Held: \qOneCosFour, \qOneCosSix \\
+geometry (\S\ref{sec:restore}, \S\ref{sec:where}) & Isotropic perturbation gives a cosine within 0.1 & Held, so the cancellation is generic \\
+ & Span recovers $\ge$25\% and $\ge$2$\times$ random subspaces; amplitude $\ge$ all features & Met on point values (\qOneSpanPct\%); lower bound \qOneSpanLoPct\%: between strong and weak rule \\
+ & Group exceeds norm-matched control by $\le$1.0 point & Missed: \qOneEPts{} [\qOneESentLoPts, \qOneESentHiPts]; label ``carry more'' \\
+ & Flip shares; group beats random features; L6 $<$ L12 $<$ L18; BOS and floor checks & Held (\qOnePredHolds{} of \qOnePredTotal{} sub-predictions held in all) \\
+\midrule
+Low-rank repair (\S\ref{sec:where}) & C2.1 language conditioning adds $\ge$0.03 at rank 2; C2.2 rank-8 oracle $\ge$ half of whole residual; C2.3 own span beats control spans by $\ge$0.03 & Not supported (\qTwoDOne); not supported ($d_2$ = \qTwoDTwo); not aligned (\qTwoDThree); \qTwoPredHolds{} of \qTwoPredTotal{} numerical predictions held \\
+\midrule
+Output language (\S\ref{sec:causal}) & Fallback: P3.2 (unedited 4-bit off-target share rises more for eng/por/sun) and P3.1 or P3.3; behavioural effect in $\ge$\qThreeBar{} languages & Not supported: \qThreePTwo{} [\qThreePTwoLo, \qThreePTwoHi]; behavioural bar not met (\qThreeNPos) \\
+\midrule
+Feature 1041$^\dagger$ (\S\ref{sec:causal}) & Rule on whether English's 4-bit drop survives removing 1041 & Not carried by 1041 (prior \jFivePrior) \\
+\midrule
+Draws and noise (\S\ref{sec:causal}) & S: both new draws have median $\Delta E>0$, interval above 0. N: GPTQ minus noise above 0, else noise above 0 & S: direction replicates (prior \dPriorS). N: generic perturbation, \dDeltaMedian{} [\dDeltaMedianLo, \dDeltaMedianHi] (prior \dPriorN) \\
+\bottomrule
+\end{tabular}
+\caption{Every pre-specified prediction and decision rule with its outcome (Gemma-2-2B, GPTQ, layer 12, \nLang{} languages). Priors are the probabilities we recorded for the observed outcome before the data (last two experiments only). $^\dagger$Specification not hashed or committed before the job (Section~\ref{sec:setup}). Intervals are sentence bootstraps, as pre-specified.}
+\label{tab:scorecard}
+\end{table*}
+Table~\ref{tab:scorecard} lists every pre-specified test and its outcome. For each result we now say what we expected, what we found, what it shows and what follows. Positive results come first.
+
+\paragraph{Persistence (positive).} \emph{Expected:} causal language features, as reported for Gemma-2 \citep{deng-etal-2025-unveiling} and other models \citep{andrylie2026saelape}, but possibly a loss of function at 4 bits, where in our GPTQ model only \survGptq\% of active features pass the activation-survival test of \citet{duan2026}. \emph{Found:} a language-specific effect in all \nLang{} languages and in Gemma-2-9B, unchanged at 6 bits and positive at 4 bits in all three GPTQ draws. \emph{Shows:} language features stay functional units after quantization even when activation-survival tests count most features as damaged. The two measures ask different questions. Survival asks whether a feature's activations still correlate with their full-precision values; removal asks whether the later, also quantized, layers still use the feature's direction. The answer to the second is yes: the group stays causal although about a third of its members fail the survival test (App.~\ref{app:extra}), so per-feature survival does not show whether a group keeps its function. The behavioural check is weaker: removal raised the off-target share of generated continuations beyond controls in only \qThreeNPos{} of \nLang{} languages, short of the pre-stated bar of \qThreeBar, and its form differs by language, with Portuguese switching to a sibling language and English stuttering. \emph{Next:} intervention-based audits for other quantizers and models.
+
+\paragraph{BOS correction (positive).} \emph{Expected:} BOS matters for Gemma-2, because Gemma Scope excludes it in training and massive activations depend on it. \emph{Found:} with the prior study's own code and windows, adding BOS cuts perplexity from \bosPplWithout{} to \bosPplWith{} and nearly doubles 6-bit survival. \emph{Shows:} the original survival numbers measured a degraded model; because the active-feature sets differ, its other conclusions need re-measurement rather than being refuted. \emph{Next:} any SAE audit of Gemma should report its BOS handling.
+
+\paragraph{Method lessons (positive).} Three controls changed our conclusions. (i) \emph{Noise control:} without it we would have reported a GPTQ-specific rise; with it, the rise appears under 4-bit-scale weight perturbation in general. (ii) \emph{Density screens:} selection by mean activation crowned feature 1041 as English's top feature, although it fires on \denseOneRateEngPct\% of English tokens and up to \denseOneRateOtherPct\% in another language and, with features 6810, 4667 and 1178, lies almost along residual coordinate 334. Such features entered all \denseEngNmDraws{} of English's norm-matched draws, inflating the restoration excess (\qOneEPts{} points, \qOneESensPts{} on clean draws) and the overlap of English's control spans with the top damage direction (\denseCtrlOvOrig{}, \denseCtrlOvRedrawn{} after redrawing). Yet 1041 alone costs only \engOneAloneFp{} nats/token on English, so density does not imply loss relevance. (iii) \emph{Energy is not loss:} the error patch captures a third of the damage energy and hurts, the code patch captures almost none ($R^2$) and helps, and the top damage direction holds \qTwoEnergyOne{} of the energy but recovers only \qTwoGapOneGlobal--\qTwoGapOneLang{} of the gap. \emph{Next:} control sets need density screens, and energy claims need loss checks.
+
+\paragraph{The 4-bit rise (not GPTQ-specific).} \emph{Expected:} we gave ``generic perturbation'' a prior of \dPriorN. \emph{Found:} the rise replicates across calibration draws, and norm-matched noise raises the effect more, with more damage and a similar rise per unit of gap. \emph{Shows:} the rise scales with perturbation size; it is not a GPTQ signature. \emph{Next:} noise matched on loss damage, to compare the rise at equal harm, and per-language variance across draws before any per-language sign is interpreted.
+
+\paragraph{Restoration (language features hold little).} \emph{Expected:} under the hope, a large share; our own prediction was that the group carries damage only in proportion to its share of the perturbation. \emph{Found:} \restoreGrpGptq\% of the gap, \qOneEPts{} points above norm-matched controls, concentrated in Yoruba and Sundanese. \emph{Shows:} the 64 language directions capture little damage energy. This follows from the shape of the damage: even an oracle subspace of the 64 top damage directions recovers only \qTwoOracleLangKSixtyFourPct\% of the gap (R2), so no static set of 64 directions, language-specific or not, could hold most of it. At this layer, a protection scheme built on language features could recover a few percent at best. \emph{Next:} test the Yoruba and Sundanese excess with dense-free controls and further calibration draws, and repeat restoration at other layers.
+
+\paragraph{The SAE as a coordinate system (null).} \emph{Expected:} codes and errors that cancel, and damage concentrated in the active span. \emph{Found:} the geometry predictions held, but isotropic noise reproduces the cancellation, and the span's advantage over random subspaces matches its energy share (W2). \emph{Shows:} the SAE sees the real perturbation better than noise but gives no loss advantage beyond energy. \emph{Next:} compare SAE-based localization with SAE-free predictors, such as ridge maps or input statistics.
+
+\paragraph{Low-rank language-conditional repair (null).} \emph{Expected:} language-conditional, low-rank damage, by analogy with \citet{lcd2026}. \emph{Found:} small gains from conditioning, modest oracle recovery, and \qTwoRidgeLang{} for the best deployable map (W7--W10); most numerical predictions overestimated low-rank recovery. \emph{Shows:} at one layer the restorable damage is high-dimensional and mostly not linearly predictable from the quantized state (held-out $R^2$ about \qTwoHeldoutRidge). \emph{Next:} whole-residual restoration recovers \qOneLayerSixPct\%, \qOneFullPct\% and \qOneLayerEighteenPct\% at layers 6, 12 and 18, consistent with accumulation across blocks \citep{chang-etal-2025-inputs}, so corrections should be token-dependent and tested at every layer.
+
+\paragraph{Falling languages and feature 1041 (nulls).} \emph{Expected:} a sibling-language fallback, and that the dense feature 1041 carries English's drop (prior \jFivePriorCarried{}; the observed outcome had prior \jFivePrior{}). \emph{Found:} neither; Portuguese alone switches to a sibling, and only Sundanese falls in all three draws. \emph{Shows:} the per-language drops are partly draw-dependent; English's drop belongs to its other 63 features. \emph{Next:} estimate calibration-draw variance per language before explaining any single language.
+
+\paragraph{So what does this buy a practitioner?} Three things. Language features found at full precision keep their language-specific causal role in the 4-bit model, so removal experiments on the 4-bit model can reuse them. Repair should not target a few interpretable directions at one layer: the damage is spread over many directions and arises mostly after layer 12. And SAE audits of Gemma-2 need BOS.
+
+\paragraph{Reproducibility.} Every reported number traces to frozen inputs whose sha256 hashes each job verifies (GPTQ weights, calibration pools, input item files), the code snapshot that ran (a copy of the working tree named with its base commit), a batch-job id, archived outputs with a manifest hash, and an experiment-tracking run id, all listed in Appendix~\ref{app:prov}. Two later jobs re-ran the earlier excess-harm evaluation and reproduced its per-language values exactly. The code, specifications and result tables are in the anonymous repository linked in the abstract, and the logs and archived data are listed in Appendix~\ref{app:prov}. Further details and tables are in Appendices~\ref{app:langs}--\ref{app:prov}.
+
+\section{Conclusion}
+We asked whether the language features of a quantized multilingual model carry its damage. They do not carry much. Language-selective SAE features in Gemma-2-2B stay causal for their language under GPTQ at 6 and 4 bits, across three calibration draws. Yet restoring them repairs about \restoreGrpGptq\% of the 4-bit gap, the SAE's active span recovers no more per unit of energy than a random dictionary, and static language-conditional corrections add little. Along the way, matched controls for weight noise and feature density changed what we could conclude, and Gemma feature audits turned out to need BOS. Our results point repair of quantized multilingual models toward many directions and past layer 12, where most of the gap arises.
+
+\section*{Limitations}
+Each scope choice below has a reason and a direct next step.
+
+\paragraph{One quantized model.} All quantized results use Gemma-2-2B; Gemma-2-9B enters at full precision only. The study ran on a student compute budget in a fixed time window, and we spent that budget on controls and replication within one model rather than on breadth. Gemma-2 with Gemma Scope is also the setting of the work we extend \citep{duan2026}, whose model, SAE and layer we reuse, and of \citet{deng-etal-2025-unveiling}, so our results compare directly with theirs. Quantizing Gemma-2-9B and other model families comes next.
+
+\paragraph{One SAE layer.} Feature analyses use the layer-12 SAE. It is the layer of the prior study, and it lies in the middle of the network, where representations are more shared across languages than in early and late layers \citep{wendler-etal-2024-llamas,tang-etal-2024-language}. Whole-residual restoration at layers 6 and 18 already shows that the restorable share grows with depth; feature-level tests at those layers follow directly.
+
+\paragraph{One GPTQ artifact for most analyses.} We replicated the excess-harm effect with three calibration draws and a noise control, because the other analyses build on it. Restoration, geometry, low-rank repair, the output-language check and the feature-1041 test use the first GPTQ artifact. Within each of them every comparison (features against controls, span against random subspaces) is made on the same artifact, so it is internally matched. Repeating them across draws is a direct extension.
+\paragraph{One GPTQ configuration.} We quantize with one scale per output channel, without grouping or activation reordering, and evaluate the quantized weights in floating point. Many released 4-bit models use a separate scale for each group of input columns, which spreads the error differently, so our advice to practitioners holds for this setting until grouped quantization is tested.
+
+\paragraph{Norm-matched noise.} The noise control matches the GPTQ weight change in norm, matrix by matrix, because the pre-specified question was whether the 4-bit rise is specific to GPTQ; we report the loss damage of both. Noise matched on loss damage would compare the rise at equal harm.
+
+\paragraph{An English-trained SAE.} We use the public Gemma Scope SAE, trained mostly on English text, as the work we extend does. It still yields language-specific features in all \nLang{} languages. SAEs trained mostly on English can give less reliable language control \citep{alghussin2026steering}, so repeating our tests with a multilingual SAE would show whether such a dictionary localizes more of the damage.
+
+\paragraph{FLORES text.} We measure next-token loss on FLORES-200 because its sentences are aligned across all \nLang{} languages, so differences between languages are not differences in content. Because devtest had been examined in earlier exploratory work, we label all analyses exploratory; a confirmatory run on fresh text and on task benchmarks follows. Loss is measured per token, and the number of tokens per sentence differs widely across languages (Table~\ref{tab:fidelity}). Recovered shares are ratios within a language, but comparisons of harm and gap size across languages depend on the tokenizer. Several languages are close to chance on Belebele (full-precision mean \belFpAcc\% against 25\%), so its null removal effect (C3) may reflect a floor.
+
+\section*{Ethical Considerations}
+We use public models and the public FLORES-200 and Belebele datasets; no human subjects or personal data are involved. Compression harms lower-resource languages most, and our results caution against assuming that a few interpretable features can audit or repair that harm.
+
+\paragraph{Use of AI assistants.} The ideas and the experimental plan are entirely our own. Our code was written with the help of AI tools, and we reviewed all of it. We wrote the paper ourselves, using AI tools only for fact-checking and for gathering the reproducibility details reported here, such as git commit hashes and links to our experiment logs.
+
+\bibliography{references}
+
+\appendix
+\section{Languages}
+\label{app:langs}
+% Source: reports/g0/phase1_languages.json (tier from the classes of Joshi et al. 2020; FLORES-200 codes).
+Nine languages per resource tier (FLORES-200 codes; tiers from the classes of \citet{joshi-etal-2020-state}: high = classes 5 and 4, mid = 4 and 3, low = 2 and 1, with class 4 split between high and mid by the panel design). Tiers describe available data, not what the model saw, and serve only for description.
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{lp{0.78\columnwidth}}
+\toprule
+Tier & Languages \\
+\midrule
+High & eng\_Latn, deu\_Latn, spa\_Latn, fra\_Latn, por\_Latn, rus\_Cyrl, zho\_Hans, jpn\_Jpan, kor\_Hang \\
+Mid & hin\_Deva, ben\_Beng, tam\_Taml, tur\_Latn, vie\_Latn, ind\_Latn, tha\_Thai, pol\_Latn, ukr\_Cyrl \\
+Low & kan\_Knda, tel\_Telu, yor\_Latn, sun\_Latn, amh\_Ethi, ibo\_Latn, hau\_Latn, khm\_Khmr, lao\_Laoo \\
+\bottomrule
+\end{tabular}
+\caption{The \nLang{} languages by resource tier.}
+\end{table}
+
+\section{Language-Conditional Low-Rank Repair (Details)}
+\label{app:q2}
+\paragraph{Design.} GPTQ INT4, layer 12 (\texttt{resid\_post}), \nLang{} languages; fit on 300 FLORES dev sentences and evaluate on 300 devtest sentences per language. Each correction is added to the quantized residual; the share is the fraction of the 4-bit loss gap recovered, averaged over languages. Predictive methods (mean shift, ridge, RRR) see only the quantized residual; oracle methods project the true devtest damage onto the top-$k$ directions of the dev damage and are reference points for static rank-$k$ corrections. ``Global'' fits an equal-weight language mixture, so C2.1 means ``beyond one global map''. Contrasts: C2.1 (language-conditional minus global rank-2 RRR), C2.2 (rank-8 per-language oracle minus half the whole-residual share), C2.3 (own-feature span minus same-size activity-matched control spans), Holm over the three. The pre-specified practical-significance margin was \qTwoMargin; C2.1 and C2.3 are reliably nonzero but below it, C2.2 is reliably negative.
+
+\begin{table}[h]
+\centering\small\setlength\tabcolsep{3pt}
+\begin{tabular}{lcc}
+\toprule
+Correction & Global & Per language \\
+\midrule
+Constant mean shift & \qTwoMeanGlobal & \qTwoMeanLang \\
+Ridge from quantized resid. & \qTwoRidgeGlobal & \qTwoRidgeLang \\
+RRR rank 2 & \qTwoRrrGlobalKTwo & \qTwoRrrLangKTwo \\
+RRR rank 8 & \qTwoRrrGlobalKEight & \qTwoRrrLangKEight \\
+RRR rank 64 & \qTwoRrrGlobalKSixtyFour & \qTwoRrrLangKSixtyFour \\
+Oracle rank 8 & \qTwoOracleGlobalKEight & \qTwoOracleLangKEight \\
+Oracle rank 64 & \qTwoOracleGlobalKSixtyFour & \qTwoOracleLangKSixtyFour \\
+\midrule
+Language \Kgrp{} span & \multicolumn{2}{c}{\qTwoKSpan} \\
+Matched control spans (mean of 3) & \multicolumn{2}{c}{\qTwoCtrlSpan} \\
+Random 64-dim subspace & \multicolumn{2}{c}{\qTwoRandSixtyFour} \\
+Whole FP residual (reference) & \multicolumn{2}{c}{\qTwoFull} \\
+\bottomrule
+\end{tabular}
+\caption{Share of the INT4 loss gap recovered at layer 12 (GPTQ, \nLang{} languages, devtest). RRR: reduced-rank regression.}
+\label{tab:q2}
+\end{table}
+
+\paragraph{Reading.} The best deployable repair is the per-language ridge map (\qTwoRidgeLang; global \qTwoRidgeGlobal; driven by Yoruba); a constant shift recovers \qTwoMeanGlobal{} (global) or \qTwoMeanLang{} (per language). The whole residual is a reference, not an upper bound: for Yoruba the ridge map reaches \qTwoYorubaRidge{} against \qTwoYorubaWhole. The top damage direction is nearly one residual coordinate (334) in all \nLang{} languages (mean $|\cos|$ \qTwoCosDom, range \qTwoCosDomLo--\qTwoCosDomHi). Global predictive low-rank maps do no better than a constant global shift until rank 64; rank-64 RRR shows no overfitting plateau, so more capacity might add more. Language conditioning helps at every rank, but only by a few points. The per-language ridge does not fit activations better than the global one (held-out $R^2$ about \qTwoHeldoutRidge{} for both) yet recovers more loss. Post hoc and descriptive: the language's span captures less activation energy than the control spans in \qTwoRsqLowerN{} of \nLang{} languages ($R^2$ \qTwoKSpanRsq{} against \qTwoCtrlRsq) but recovers more loss in \qTwoShareHigherN; we do not promote this. The mean overlap of the rank-8 oracle damage subspace with the language's span is \qTwoOvKSpanEight, against \qTwoOvCtrlEight{} with control spans (random \qTwoOvRandom): above chance, but lower for the language's own features. The Holm $p$-values come from a sentence bootstrap over fixed languages; language-cluster intervals for $d_1$ and $d_3$ were not computed.
+
+\section{Output-Language Check (Details)}
+\label{app:q3}
+\paragraph{Design.} Full precision and GPTQ INT4, all \nLang{} languages. For each language, \qThreeNPrompts{} FLORES devtest sentences of at least 28 tokens; prompt = BOS plus the first \qThreePromptLen{} tokens; \qThreeNNew{} greedy tokens under five conditions: unedited, group removed at layer 12, and three control groups removed. GlotLID labels each continuation as target, sibling (a fixed list of related languages), other, low-confidence, too short or degenerate. The off-target share $N$ counts every label except target; $X_\ell$ is $N$ after group removal minus the mean over the controls; $B$ is $N$ of the unedited model. The fallback explanation counts as supported only if P3.2 holds and at least one of P3.1 and P3.3 holds (Holm over the three): P3.1, mean $X^{\mathrm{FP}}$ of eng, por, sun exceeds that of the \nUpGptq{} rising languages; P3.2, the same contrast for the change of $B$ from full precision to INT4; P3.3, Spearman $\rho$ between $\Delta E$ and that change of $B$ is at most \qThreeRhoBar.
+
+\begin{table}[h]
+\centering\small\setlength\tabcolsep{3pt}
+\begin{tabular}{lr}
+\toprule
+Test & Value [95\% CI] \\
+\midrule
+P3.1 (holds) & \qThreePOne{} [\qThreePOneLo, \qThreePOneHi] \\
+\quad without Portuguese & \qThreeLoo \\
+P3.2 (fails) & \qThreePTwo{} [\qThreePTwoLo, \qThreePTwoHi] \\
+P3.3 (fails) & \qThreeRho{} [\qThreeRhoLo, \qThreeRhoHi] \\
+$X^{\mathrm{FP}}>0$ after Holm & \qThreeNPos{} of \nLang \\
+$X^{\mathrm{FP}}>0.2$ & \qThreeNFlag{} of \nLang \\
+\midrule
+$X^{\mathrm{FP}}$, English & \qThreeXEng \\
+$X^{\mathrm{FP}}$, Portuguese & \qThreeXPor \\
+$X^{\mathrm{FP}}$, Sundanese & \qThreeXSun \\
+\bottomrule
+\end{tabular}
+\caption{Output-language check (Gemma-2-2B, \qThreeNPrompts{} prompts per language). Outcome: fallback not supported, also in all \qThreeNVar{} pre-stated variants (confident labels only, degenerate outputs excluded, poorly identified languages excluded).}
+\label{tab:q3}
+\end{table}
+
+\paragraph{Reading.} After removal of the Portuguese group \qThreePorTargetN{} of \qThreeNPrompts{} continuations stay Portuguese. P3.1 holds, but through Portuguese alone (\qThreeLoo{} without it). GlotLID is correct on gold continuations for at least \qThreeGoldMin{} of sentences in \qThreeNGoldOk{} of \nLang{} languages, but not for Sundanese (\qThreeLidSun), Amharic (\qThreeLidAmh) or Lao (\qThreeLidLao); we do not interpret these three, and excluding them changes nothing. The identifier's ``degenerate'' label catches only \qThreeEngLidDegN{} of the \qThreeEngRepN{} English continuations with an adjacent repeated ``the'' or ``a'' (\qThreeEngRepIntN{} at INT4; none unedited or with control groups); French shows the same stuttering (\qThreeFraRepN{} of \qThreeNPrompts{} continuations repeat a word three times). Removing the Chinese group moves continuations mostly to English (\qThreeZhoEngN{} of \qThreeNPrompts{} top labels) and the Korean group partly to Japanese (\qThreeKorJpnN); these counts are descriptive. Across languages, $X^{\mathrm{FP}}$ correlates with full-precision excess harm (Spearman \qThreeRhoEFp, no interval); we draw no causal reading from it.
+
+\section{Per-Language Fidelity of the Layer-12 SAE}
+\label{app:fidelity}
+% Source: out/srw/q1_fvu/cross_language.csv (INT4 rows; fvu, l0 and tok_per_sent do not depend on the quantization state), predictor_corr_INT4.csv, vif_INT4.csv; script and tier from reports/g0/phase1_languages.json.
+Table~\ref{tab:fidelity} lists, per language, the fraction of variance unexplained (FVU) and mean $L_0$ of the layer-12 SAE on the full-precision residual stream, and the mean tokens per evaluated sentence. FVU ranges from \qOneFvuMin{} (eng\_Latn) to \qOneFvuMax{} (lao\_Laoo). Across languages FVU is strongly collinear with sentence length (Spearman \qOneFvuTokSp{} with tokens per sentence, \qOneFvuRmsSp{} with the residual RMS norm; largest variance inflation factor \qOneVifMax{} against a pre-stated limit of 10), so we cannot separate reconstruction quality from tokenization and norm. Within languages, FVU and sentence length are not separated either (correlation \qOneFvuCorr). The table is descriptive.
+
+\begin{table}[h]
+\centering\small\setlength\tabcolsep{4pt}
+\begin{tabular}{llcccc}
+\toprule
+Language & Script & Tier & FVU & $L_0$ & Tok./sent. \\
+\midrule
+% cross_language.csv line 2 (eng_Latn, INT4 rows; fvu, l0, tok_per_sent are state-independent FP values): 0.0829150058405921 81.58543796969323 27.05666666666667; script, tier: phase1_languages.json
+eng\_Latn & Latn & High & 0.0829 & 81.6 & 27.1 \\
+% cross_language.csv line 3 (deu_Latn): 0.1096319919774693 86.7570056829316 34.02
+deu\_Latn & Latn & High & 0.110 & 86.8 & 34.0 \\
+% cross_language.csv line 4 (spa_Latn): 0.0994877216981597 80.00421734013338 33.986666666666665
+spa\_Latn & Latn & High & 0.0995 & 80.0 & 34.0 \\
+% cross_language.csv line 5 (fra_Latn): 0.1056620942802209 79.45259050902821 36.736666666666665
+fra\_Latn & Latn & High & 0.106 & 79.5 & 36.7 \\
+% cross_language.csv line 6 (por_Latn): 0.1006983329127899 81.7314395084114 33.09
+por\_Latn & Latn & High & 0.101 & 81.7 & 33.1 \\
+% cross_language.csv line 7 (rus_Cyrl): 0.1135632859034147 82.93408287242724 36.763333333333335
+rus\_Cyrl & Cyrl & High & 0.114 & 82.9 & 36.8 \\
+% cross_language.csv line 8 (zho_Hans): 0.1093071429172786 85.17661097852029 29.33
+zho\_Hans & Hans & High & 0.109 & 85.2 & 29.3 \\
+% cross_language.csv line 9 (jpn_Jpan): 0.1136635119429719 87.09211211837032 31.99
+jpn\_Jpan & Jpan & High & 0.114 & 87.1 & 32.0 \\
+% cross_language.csv line 10 (kor_Hang): 0.1367039262413108 84.82799586776859 45.17333333333333
+kor\_Hang & Hang & High & 0.137 & 84.8 & 45.2 \\
+% cross_language.csv line 11 (hin_Deva): 0.1431749236937944 83.72062923138192 50.22
+hin\_Deva & Deva & Mid & 0.143 & 83.7 & 50.2 \\
+% cross_language.csv line 12 (ben_Beng): 0.1730814656816872 77.77170861902351 72.43666666666667
+ben\_Beng & Beng & Mid & 0.173 & 77.8 & 72.4 \\
+% cross_language.csv line 13 (tam_Taml): 0.1736053872993904 81.73877124679518 70.20666666666666
+tam\_Taml & Taml & Mid & 0.174 & 81.7 & 70.2 \\
+% cross_language.csv line 14 (tur_Latn): 0.1241544243984172 90.79575221238936 37.66666666666666
+tur\_Latn & Latn & Mid & 0.124 & 90.8 & 37.7 \\
+% cross_language.csv line 15 (vie_Latn): 0.122709925034124 86.70061480887463 37.41
+vie\_Latn & Latn & Mid & 0.123 & 86.7 & 37.4 \\
+% cross_language.csv line 16 (ind_Latn): 0.1040131259108172 83.55764341770752 30.156666666666663
+ind\_Latn & Latn & Mid & 0.104 & 83.6 & 30.2 \\
+% cross_language.csv line 17 (tha_Thai): 0.1475701249420563 85.87078914015076 49.97
+tha\_Thai & Thai & Mid & 0.148 & 85.9 & 50.0 \\
+% cross_language.csv line 18 (pol_Latn): 0.1214716514562588 86.6150468631259 39.47666666666667
+pol\_Latn & Latn & Mid & 0.121 & 86.6 & 39.5 \\
+% cross_language.csv line 19 (ukr_Cyrl): 0.1293206023821728 81.67653167185877 44.94
+ukr\_Cyrl & Cyrl & Mid & 0.129 & 81.7 & 44.9 \\
+% cross_language.csv line 20 (kan_Knda): 0.1874694513244071 75.29017293846954 89.82
+kan\_Knda & Knda & Low & 0.187 & 75.3 & 89.8 \\
+% cross_language.csv line 21 (tel_Telu): 0.1786123475394637 78.45151736275056 77.65666666666667
+tel\_Telu & Telu & Low & 0.179 & 78.5 & 77.7 \\
+% cross_language.csv line 22 (yor_Latn): 0.1564717855783944 71.90303784860558 66.93333333333334
+yor\_Latn & Latn & Low & 0.156 & 71.9 & 66.9 \\
+% cross_language.csv line 23 (sun_Latn): 0.1286740611252054 75.77040234565891 40.92666666666667
+sun\_Latn & Latn & Low & 0.129 & 75.8 & 40.9 \\
+% cross_language.csv line 24 (amh_Ethi): 0.2033976309958134 61.2325764432726 84.70333333333333
+amh\_Ethi & Ethi & Low & 0.203 & 61.2 & 84.7 \\
+% cross_language.csv line 25 (ibo_Latn): 0.1507366647003227 72.14384882375627 60.50333333333333
+ibo\_Latn & Latn & Low & 0.151 & 72.1 & 60.5 \\
+% cross_language.csv line 26 (hau_Latn): 0.1386979391150971 72.65191276367537 46.61666666666667
+hau\_Latn & Latn & Low & 0.139 & 72.7 & 46.6 \\
+% cross_language.csv line 27 (khm_Khmr): 0.2308389032877488 72.54303897431133 143.51333333333332
+khm\_Khmr & Khmr & Low & 0.231 & 72.5 & 144 \\
+% cross_language.csv line 28 (lao_Laoo): 0.2392868936189541 69.38539036053946 124.07333333333334
+lao\_Laoo & Laoo & Low & 0.239 & 69.4 & 124 \\
+\bottomrule
+\end{tabular}
+\caption{Full-precision fidelity of the layer-12 SAE per language: FVU, mean $L_0$ (active features per token) and mean tokens per sentence, to three significant digits.}
+\label{tab:fidelity}
+\end{table}
+
+\section{Earlier RTN Experiments}
+\label{app:rtn}
+Our first experiments used round-to-nearest (RTN) weights, both with head-shared attention scales as in \citet{duan2026} and with one scale per output channel. RTN damages the model more than GPTQ at 4 bits (mean loss increase \lossLegacy{} and \lossMatched{} against \lossGptq{} nats/token), but the findings point the same way: the group effect rises at 4 bits (median ratio \ratioLegacy{} and \ratioMatched), and restoring the language features repairs \restoreGrpLegacy\% and \restoreGrpMatched\% of the 4-bit loss gap.
+
+\section{Implementation Details and Additional Analyses}
+\label{app:extra}
+All analyses in this appendix use GPTQ draw v1 and are exploratory.
+
+\paragraph{Selection and controls.} A feature is \emph{supported} if its firing rate averaged over languages is at least $10^{-5}$ and it has at least \minPosTok{} active dev tokens in its peak language (\nSupported{} features). Its selectivity $S$ is the peak per-language firing rate divided by the mean over languages. The cutoff \selCutoff{} is the 95th percentile of $S$ after shuffling the sentence-to-language assignment \nShuffles{} times, and the peak language must recur in \nStabNeed{} of \nStabDraws{} resamples of 90\% of the sentences. Activity-matched controls come from the supported non-selective pool: each group member, from the most active down, takes one of its three nearest unused pool features in L1 distance on log mean activation and log firing rate, both measured on the target language's dev data. Norm-matched controls are matched the same way on the dev mean of $(a^{\mathrm{FP}}_f-a^{\mathrm{q}}_f)^2\|d_f\|^2$, among pool features that fire on the language. \emph{Dense-free} analyses drop every control draw that contains feature 1041, 6810, 4667 or 1178, which were flagged before the analysis by $\cos^2>0.2$ with the top damage direction (residual coordinate 334); \qOneENSens{} languages keep at least one clean draw (R5). The screen applies to control draws only; the groups are not screened, and feature 1041 belongs to English's group.
+
+\paragraph{GPTQ and calibration.} We run the authors' GPTQ update unmodified (one scale per output channel, symmetric, no activation reordering, damping \gptqDamp, block size \gptqBlock) through a sequential calibrator that quantizes each block stage by stage on the outputs of the stages already quantized. Calibration uses \calTokLang{} Wikipedia tokens per language, \calTokTotal{} in total, in \calPassages{} passages of BOS plus at most \calSeqLen{} tokens, excluding passages that overlap FLORES. The three calibration draws differ only in the order in which articles are sampled (largest article overlap between draws: Jaccard \drawJaccardMax). The ridge penalty of the repair maps (Appendix~\ref{app:q2}) is chosen by five-fold cross-validation on dev activations (global scale $c=\ridgeC$).
+
+\paragraph{Size and specificity of the removal edit.} The group edit is only slightly larger than the control edit, \rmNormGrpFp{} against \rmNormCtrlFp{} of $\|x\|$ at full precision (larger in \rmNormGrpGtFp{} of \nLang{} languages), yet it raises loss \rmHarmRatioFp{} times as much (control: \rmHarmCtrlFp{} nats/token). Removing another language's group raises the loss on English and Hindi text by only \offTgtEngFp{} and \offTgtHinFp{} nats/token on average (4 bits: \offTgtEngFour{} and \offTgtHinFour), above zero for \offTgtEngPos{} and \offTgtHinPos{} of the 26 groups but about the size of a control group's harm on its own language (\rmHarmCtrlFp). Excess harm grows with group size: from \kSixteenFp{} (16 features) to \fpHarmMean{} (64) and \kAllFp{} (every selective feature peaking in the language, \kAllMin{} to \kAllMax{} features) at full precision, and from \kSixteenFour{} to \kSixtyFourFour{} and \kAllFour{} at 4 bits.
+
+\paragraph{Activation survival of the language groups.} Under 4-bit GPTQ, \survKGroup\% of the active features in a language's group keep a correlation above 0.9 with their full-precision activations, against \survKCtrl\% for activity-matched controls (higher in \survKGroupGt{} of \nLang{} languages) and \survGptq\% for all active features. Language features survive better than average, yet about a third of them fail the survival test while the group as a whole stays causal (Section~\ref{sec:causal}).
+
+\paragraph{Loss gap and resource tier.} The 4-bit loss gap ranges from \gapMin{} (English) to \gapMax{} nats/token (Hausa) and does not follow resource tier: the medians are \tierGapHigh, \tierGapMid{} and \tierGapLow{} for the high, mid and low tiers (Spearman \tierGapRho, permutation $p=\tierGapP$).
+
+\paragraph{Restoration summaries.} Next to the mean share of \restoreGrpGptq\%, the group's median share is \qOneGroupMedianPct\% and the ratio of summed recoveries to summed gaps is \qOneGroupPooledPct\%. The code patch is large (its squared norm is \qOneCodeNormSq{} of $\|\Delta x\|^2$), yet its energy $R^2$ is only \qOneAllRsq; the error patch is as large as the damage itself (\qOneErrNormSq). The group's recovered share per unit of $R^2$ is \qOneGroupPerRsq, against \qOneNmPerRsq{} for norm-matched controls.
+
+\paragraph{Belebele.} The score is the log-probability of the correct option letter. Full-precision accuracy on the \belNLang{} covered languages is \belFpAcc\% (\belFpAccMin--\belFpAccMax\%; chance 25\%), and GPTQ at 4 bits averages \belGptq\% (minimum \belFourAccMin\%).
+
+\section{Provenance}
+\label{app:prov}
+% Values copied verbatim (first 12 hex characters) from out/srw/job_meta/ in the code repository (archive_index.csv and the per-job files).
+\paragraph{Where the records are.} Code, result tables and the checksum manifests of every job (\texttt{out/srw/job\_meta/}, summarised in \texttt{archive\_index.csv}) are in the anonymous repository linked in the abstract. Experiment-tracking logs are in the Weights \& Biases project \wandburl{}; Table~\ref{tab:prov} gives the run id of each job. Archived outputs are in the Hugging Face dataset \hfurl{}, one folder per job: \texttt{srw/q1\_full\_120402} (restoration, geometry), \texttt{srw/q2\_full\_120403} (low-rank repair), \texttt{srw/q3\_full\_120404} (output language), \texttt{srw/eng1041\_full\_121427} (feature 1041), \texttt{srw/d\_gptq\_s2\_121979} and \texttt{srw/d\_gptq\_s3\_121980} (GPTQ draws), and \texttt{srw/d\_noise\_n0\_122108} and \texttt{srw/d\_noise\_n1\_123299} (noise controls).
+
+Table~\ref{tab:prov} lists, per experiment, the batch-job id, the code snapshot, the sha256 of the frozen inputs that the job verified, the sha256 of the archived-output manifest, the archive commit id and the experiment-tracking run id. Snapshot entries name a plain copy of the working tree: the identifier in parentheses is the base commit, and the job ran on that commit plus uncommitted changes. Every commit identifier cited here resolves in the released repository, whose \texttt{REPRODUCIBILITY.md} explains how to check them. The restoration, low-rank and output-language jobs record the specification hash \texttt{a78b6f0def02}; the repository holds that exact copy (see its \texttt{REPRODUCIBILITY.md}). Gates in the later jobs reproduced the excess-harm values computed from these first inputs exactly (largest absolute difference zero), and every GPTQ job rebuilt or checked its weights against the recorded hash.
+
+\begin{table*}[t]
+\centering\scriptsize\setlength\tabcolsep{3pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.13\textwidth}>{\raggedright\arraybackslash}p{0.07\textwidth}>{\raggedright\arraybackslash}p{0.18\textwidth}>{\raggedright\arraybackslash}p{0.2\textwidth}>{\raggedright\arraybackslash}p{0.1\textwidth}>{\raggedright\arraybackslash}p{0.1\textwidth}>{\raggedright\arraybackslash}p{0.1\textwidth}@{}}
+\toprule
+Experiment & Job id & Code snapshot (base) & Frozen inputs (sha256) & Output manifest & Archive commit & Run id \\
+\midrule
+GPTQ build and gate & 119673 & plain copy, name not recorded (dc090fe45fe4) & GPTQ INT4 e595f8af1cb4; calibration pool 543234593913 & not recorded & not recorded & not recorded \\
+Excess harm, first GPTQ artifact (INT4, INT6 inputs) & 43862, 43866 & repo\_88cfa49 (88cfa49) & INT4 items 516f049f22cd & not recorded & not recorded & not recorded \\
+Restoration, geometry & 120402 & repo\_srw\_20261208e (dc090fe45fe4) & INT4 e595f8af1cb4; INT6 2f6bb0b908d6 & eabcb8ad31b6 & c1d7a3de577e & 5ef25f45 \\
+Low-rank repair & 120403 & repo\_srw\_20261208e (dc090fe45fe4) & INT4 e595f8af1cb4 & 3e50f7f4f0a0 & 035c3f0c0f5a & edd7391f \\
+Output language & 120404 & repo\_srw\_20261208e (dc090fe45fe4); labels: repo\_srw\_20261208f (76c2104) & INT4 e595f8af1cb4 & 63cd26748795 & 6234334897f0 & ea59499e; labels rlp35bu4 \\
+Feature 1041 & 121427 & repo\_srw\_20261208h (cf0d1b2) & INT4 e595f8af1cb4 & f0a2f8c9ceb0 & f8401a69c576 & 9570dd8e \\
+GPTQ draw s2 (and FP) & 121979 & repo\_srw\_20261209l (54e387d) & INT4 cc43b27b3c07; pool 23b626c7487e & 73cc009041ac & 173f4001cf73 & 2fb7ed1b \\
+GPTQ draw s3 & 121980 & repo\_srw\_20261209l (54e387d) & INT4 ca4fa1175fa9; pool ea60e3e6d969 & 5b2d7a3b46b1 & 2a510d8aab0e & 259c3df5 \\
+Noise n0 & 122108 & repo\_srw\_20261209l (54e387d) & noise fff9a44c5921 on INT4 e595f8af1cb4 & 5240c15d229f & e60f8e7a412a & d9acf227 \\
+Noise n1 & 123299 & repo\_srw\_20261209l (54e387d) & noise b47d1c97e107 on INT4 e595f8af1cb4 & 47d960353ae0 & 96a6dfa73d74 & cc98af9d \\
+BOS correction (prior study's code with BOS) & 23643 & not recorded & not recorded & not recorded & not recorded & 168a7bd4 \\
+\bottomrule
+\end{tabular}
+\caption{Provenance of every experiment (first 12 hexadecimal characters of each sha256 and archive commit). ``Not recorded'': the value was not written down at the time.}
+\label{tab:prov}
+\end{table*}
+\end{document}
