@@ -16,8 +16,8 @@
 \graphicspath{{../shared/figures/}}
 \newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
 
-\newcommand{\hfurl}{\url{https://huggingface.co/datasets/karma-skz/always-late-artifacts}}
-\newcommand{\wandburl}{\url{https://wandb.ai/karma-skz-/anlp-project}}
+\newcommand{\hfurl}{(link withheld for anonymity, to be released after the review period)}
+\newcommand{\wandburl}{(link withheld for anonymity, to be released after the review period)}
 
 \title{Murder on the Residual Express:\\Language Features Are Causal, Not Culpable, for Quantization Damage}
 \author{Anonymous submission}
@@ -27,7 +27,7 @@
 \begin{abstract}
 Quantizing a multilingual model to 4 bits harms some languages more than others. Can interpretability show where this damage sits? We test whether language-selective sparse autoencoder (SAE) features carry it, using Gemma-2-2B, a Gemma Scope SAE at layer 12, GPTQ and \nLang{} FLORES-200 languages. Every intervention has matched controls, and for five follow-up experiments we recorded predictions and decision rules before the data, four of them hashed or committed before the jobs ran. In the 4-bit model, restoring the 64 most active of a language's selective features to their full-precision values recovers \restoreGrpGptq\% of its loss gap. An oracle 64-dimensional subspace, the language's top damage directions on held-out data, recovers \qTwoOracleLangKSixtyFourPct\%, and the whole layer-12 residual \qOneFullPct\%. The damage is spread over many directions and arises mostly after layer 12. The features themselves remain causal for next-token prediction: removing them harms their own language in every language tested, at full precision, at 6 bits and at 4 bits in three GPTQ calibration draws. Controls also show that the small 4-bit rise in this effect appears under norm-matched weight noise too, and that dense features contaminate selectivity. Finally, prior feature-survival work on Gemma omitted the beginning-of-sequence token, which distorts its measurements.
 
-\smallskip\noindent Code: \url{https://anonymous.4open.science/r/EACL-SRW-27-work-D314/}. Run logs (wandb) and archived data (Hugging Face) are listed in Appendix~\ref{app:prov}.
+\smallskip\noindent Code: \url{https://anonymous.4open.science/r/EACL-SRW-27-work-D314/}. Run logs (wandb) and archived data (Hugging Face) are described in Appendix~\ref{app:prov}; their links are withheld for anonymity.
 \end{abstract}
 
 \section{Introduction}
@@ -207,7 +207,7 @@ Table~\ref{tab:scorecard} lists every pre-specified test and its outcome. For ea
 
 \paragraph{So what does this buy a practitioner?} Three things. Language features found at full precision keep their language-specific causal role in the 4-bit model, so removal experiments on the 4-bit model can reuse them. Repair should not target a few interpretable directions at one layer: the damage is spread over many directions and arises mostly after layer 12. And SAE audits of Gemma-2 need BOS.
 
-\paragraph{Reproducibility.} Every reported number traces to frozen inputs whose sha256 hashes each job verifies (GPTQ weights, calibration pools, input item files), the code snapshot that ran (a copy of the working tree named with its base commit), a batch-job id, archived outputs with a manifest hash, and an experiment-tracking run id, all listed in Appendix~\ref{app:prov}. Two later jobs re-ran the earlier excess-harm evaluation and reproduced its per-language values exactly. The code, specifications and result tables are in the anonymous repository linked in the abstract, and the logs and archived data are listed in Appendix~\ref{app:prov}. Further details and tables are in Appendices~\ref{app:langs}--\ref{app:prov}.
+\paragraph{Reproducibility.} Every reported number traces to frozen inputs whose sha256 hashes each job verifies (GPTQ weights, calibration pools, input item files), the code snapshot that ran (a copy of the working tree named with its base commit), a batch-job id, archived outputs with a manifest hash, and an experiment-tracking run id, all listed in Appendix~\ref{app:prov}. Two later jobs re-ran the earlier excess-harm evaluation and reproduced its per-language values exactly. The code, specifications and result tables are in the anonymous repository linked in the abstract, and the logs and archived data are described in Appendix~\ref{app:prov}. Further details and tables are in Appendices~\ref{app:langs}--\ref{app:prov}.
 
 \section{Conclusion}
 We asked whether the language features of a quantized multilingual model carry its damage. They do not carry much. Language-selective SAE features in Gemma-2-2B stay causal for their language under GPTQ at 6 and 4 bits, across three calibration draws. Yet restoring them repairs about \restoreGrpGptq\% of the 4-bit gap, the SAE's active span recovers no more per unit of energy than a random dictionary, and static language-conditional corrections add little. Along the way, matched controls for weight noise and feature density changed what we could conclude, and Gemma feature audits turned out to need BOS. Our results point repair of quantized multilingual models toward many directions and past layer 12, where most of the gap arises.
